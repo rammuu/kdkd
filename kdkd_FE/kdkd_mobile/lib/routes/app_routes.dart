@@ -1,0 +1,61 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:kdkd_mobile/feature/home/pages/home_page.dart';
+
+import '../feature/auth/pages/login/login_page.dart';
+
+class AppRoutes {
+  static const home = '/';
+  static const login = '/auth/login';
+}
+
+/// 공통 전환: 기본 슬라이드
+CustomTransitionPage<T> _slidePage<T>({
+  required Widget child,
+  required LocalKey key,
+  Offset begin = const Offset(1, 0), // 오른쪽 → 왼쪽
+}) {
+  return CustomTransitionPage<T>(
+    key: key,
+    child: child,
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      final tween = Tween(
+        begin: begin,
+        end: Offset.zero,
+      ).chain(CurveTween(curve: Curves.easeOutCubic));
+      return SlideTransition(position: animation.drive(tween), child: child);
+    },
+  );
+}
+
+/// 페이드 전환 (원하면 라우트별로 사용)
+CustomTransitionPage<T> _fadePage<T>({
+  required Widget child,
+  required LocalKey key,
+}) {
+  return CustomTransitionPage<T>(
+    key: key,
+    child: child,
+    transitionsBuilder: (context, a, sa, child) =>
+        FadeTransition(opacity: a, child: child),
+  );
+}
+
+final GoRouter appRouter = GoRouter(
+  initialLocation: AppRoutes.home,
+  routes: [
+    GoRoute(
+      path: AppRoutes.home,
+      pageBuilder: (context, state) => _slidePage(
+        child: const HomePage(),
+        key: state.pageKey,
+        begin: const Offset(0, 0),
+      ), // 홈은 전환 없음
+    ),
+    GoRoute(
+      path: AppRoutes.login,
+      pageBuilder: (context, state) =>
+          _slidePage(child: const LoginPage(), key: state.pageKey), // 로그인은 페이드
+    ),
+  ],
+);
