@@ -72,6 +72,7 @@ class LoginPage extends StatelessWidget {
           Text(
             "키득키득",
             style: TextStyle(
+              fontFamily: "Chop",
               color: Colors.white,
               fontSize: 24,
               fontWeight: FontWeight.bold,
