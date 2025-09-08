@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kdkd_mobile/core/theme/app_theme.dart';
 import 'package:kdkd_mobile/routes/app_routes.dart';
 
 import 'core/config/app_config.dart';
@@ -28,7 +29,7 @@ class MyApp extends ConsumerWidget {
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
       routerConfig: appRouter, // ✅ GoRouter 적용
-      theme: ThemeData(useMaterial3: true),
+      theme: buildAppTheme(),
     );
   }
 }

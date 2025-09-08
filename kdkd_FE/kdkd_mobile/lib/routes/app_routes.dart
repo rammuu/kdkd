@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kdkd_mobile/feature/common/pages/splash_page.dart';
 import 'package:kdkd_mobile/feature/home/pages/home_page.dart';
+import 'package:kdkd_mobile/feature/parent/pages/parent_main_page.dart';
 
 import '../feature/auth/pages/login/login_page.dart';
 
@@ -9,6 +10,8 @@ class AppRoutes {
   static const home = '/';
   static const login = '/auth/login';
   static const splash = '/splash';
+
+  static const parentMain = '/parent/main';
 }
 
 /// 공통 전환: 기본 슬라이드
@@ -44,7 +47,7 @@ CustomTransitionPage<T> _fadePage<T>({
 }
 
 final GoRouter appRouter = GoRouter(
-  initialLocation: AppRoutes.splash,
+  initialLocation: AppRoutes.parentMain,
   routes: [
     GoRoute(
       path: AppRoutes.home,
@@ -63,6 +66,14 @@ final GoRouter appRouter = GoRouter(
       path: AppRoutes.splash,
       pageBuilder: (context, state) =>
           _slidePage(child: const SplashPage(), key: state.pageKey), // 로그인은 페이드
+    ),
+
+    GoRoute(
+      path: AppRoutes.parentMain,
+      pageBuilder: (context, state) => _slidePage(
+        child: const ParentMainPage(),
+        key: state.pageKey,
+      ), // 로그인은 페이드
     ),
   ],
 );

@@ -24,9 +24,11 @@ ApiException mapDioError(Object err) {
   final msg = (err.response?.data is Map)
       ? (err.response?.data['message']?.toString() ?? err.message)
       : err.message;
-  if (status == 401)
+  if (status == 401) {
     return UnauthorizedException(msg ?? 'Unauthorized', status: status);
-  if (status != null && status >= 500)
+  }
+  if (status != null && status >= 500) {
     return ServerException(msg ?? 'Server error', status: status);
+  }
   return NetworkException(msg ?? 'Network error', status: status);
 }
