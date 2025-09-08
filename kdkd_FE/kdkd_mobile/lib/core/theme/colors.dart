@@ -34,4 +34,7 @@ class AppColors {
   static const lavenderPale = Color(0xFFE7E7FF);
   static const blueAccent = Color(0xFF007AFF);
   static const blueBackground = Color(0xFFE0EFFF);
+
+  // Shadows
+  static const basicShadow = Color(0x4D6C4CAF);
 }
