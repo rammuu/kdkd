@@ -5,6 +5,8 @@ ThemeData buildAppTheme() {
   final base = ThemeData(useMaterial3: true);
   return base.copyWith(
     colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primary),
+
+    scaffoldBackgroundColor: AppColors.grayBG,
     appBarTheme: const AppBarTheme(
       backgroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,
