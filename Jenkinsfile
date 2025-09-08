@@ -21,30 +21,32 @@ pipeline {
     stage('변경사항 감지') {
       steps {
         script {
-          sh "git fetch --all --prune || true"
+          def current = sh(script: "git rev-parse HEAD", returnStdout: true).trim()
 
           def isMaster = (env.CUR_BRANCH == env.DEPLOY_BRANCH)
-          def base = env.GIT_PREVIOUS_SUCCESSFUL_COMMIT
+          def base = (isMaster && env.GIT_PREVIOUS_SUCCESSFUL_COMMIT?.trim())
+                    ? env.GIT_PREVIOUS_SUCCESSFUL_COMMIT.trim()
+                    : sh(script: "git rev-parse HEAD~1 2>/dev/null || echo ${current}", returnStdout: true).trim()
 
-          if (isMaster && base?.trim()) {
-            echo "Using previous successful commit as base: ${base}"
+          env.DIFF_RANGE = (base == current) ? "" : "${base}..${current}"
+
+          if (env.DIFF_RANGE) {
+            env.CHANGED = sh(script: "git diff --name-only ${env.DIFF_RANGE}", returnStdout: true).trim()
           } else {
-            base = sh(script: "git rev-parse HEAD~1 2>/dev/null || git rev-parse HEAD", returnStdout: true).trim()
-            echo "Fallback base: ${base}"
+            // 최초 빌드
+            env.CHANGED = sh(script: "git ls-tree -r --name-only ${current}", returnStdout: true).trim()
           }
 
-          env.DIFF_RANGE = "${base}..${env.GIT_COMMIT}"
-          env.CHANGED = sh(script: "git diff --name-only ${env.DIFF_RANGE}", returnStdout: true).trim()
-
-          // 디렉터리 별 감지
           env.CHANGED_BACKEND   = sh(script: "echo \"$CHANGED\" | grep -E '^kdkd_BE/'                 || true", returnStdout: true).trim()
           env.CHANGED_FE_WEB    = sh(script: "echo \"$CHANGED\" | grep -E '^kdkd_FE/kdkd_web/'        || true", returnStdout: true).trim()
           env.CHANGED_FE_MOBILE = sh(script: "echo \"$CHANGED\" | grep -E '^kdkd_FE/kdkd_mobile/'     || true", returnStdout: true).trim()
 
           echo """Branch: ${env.CUR_BRANCH}
-DiffRange: ${env.DIFF_RANGE}
-Changed:
-${env.CHANGED}"""
+                  Base: ${base}
+                  Current: ${current}
+                  DiffRange: ${env.DIFF_RANGE ?: '(full scan)'}
+                  Changed:
+                  ${env.CHANGED}"""
         }
       }
     }
