@@ -8,12 +8,11 @@ class ParentMainPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(0xFFF5F8FF),
       appBar: CustomAppBar(
         isLogo: true,
         actionType: AppBarActionType.notification,
       ),
-      body: const Center(child: Text('Welcome to the Parent Main Page!')),
+      body: const Center(child: Text('')),
       bottomNavigationBar: CustomBottomNavBar(),
     );
   }

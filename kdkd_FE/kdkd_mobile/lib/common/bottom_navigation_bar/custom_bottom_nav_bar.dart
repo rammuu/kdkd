@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:kdkd_mobile/core/theme/colors.dart';
 
 class CustomBottomNavBar extends StatelessWidget {
   const CustomBottomNavBar({super.key});
@@ -23,7 +24,7 @@ class CustomBottomNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BottomNavigationBar(
-      backgroundColor: const Color(0xffF5F8FF),
+      backgroundColor: AppColors.grayBG,
       elevation: 0,
       type: BottomNavigationBarType.fixed,
       selectedIconTheme: const IconThemeData(size: 24),
