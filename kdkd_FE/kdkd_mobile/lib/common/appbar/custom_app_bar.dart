@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 
-enum AppBarActionType { notification, settings }
+enum AppBarActionType { notification, setting }
 
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   const CustomAppBar({
@@ -61,11 +61,11 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
           ),
         );
         break;
-      case AppBarActionType.settings:
+      case AppBarActionType.setting:
         appBarActions.add(
           IconButton(
             icon: SvgPicture.asset(
-              'assets/svgs/settings.svg',
+              'assets/svgs/setting.svg',
               width: 24,
               height: 24,
             ),

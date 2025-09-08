@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:kdkd_mobile/feature/child/pages/child_main_page.dart';
 import 'package:kdkd_mobile/feature/common/pages/splash_page.dart';
 import 'package:kdkd_mobile/feature/home/pages/home_page.dart';
-import 'package:kdkd_mobile/feature/parent/pages/parent_main_page.dart';
+import 'package:kdkd_mobile/feature/parent/pages/parent_root_page.dart';
 
 import '../feature/auth/pages/login/login_page.dart';
 
@@ -12,7 +12,7 @@ class AppRoutes {
   static const login = '/auth/login';
   static const splash = '/splash';
 
-  static const parentMain = '/parent/main';
+  static const parentRoot = '/parent';
   static const childMain = '/child/main';
 }
 
@@ -49,7 +49,7 @@ CustomTransitionPage<T> _fadePage<T>({
 }
 
 final GoRouter appRouter = GoRouter(
-  initialLocation: AppRoutes.childMain,
+  initialLocation: AppRoutes.parentRoot,
   routes: [
     GoRoute(
       path: AppRoutes.home,
@@ -71,9 +71,9 @@ final GoRouter appRouter = GoRouter(
     ),
 
     GoRoute(
-      path: AppRoutes.parentMain,
+      path: AppRoutes.parentRoot,
       pageBuilder: (context, state) =>
-          _slidePage(child: const ParentMainPage(), key: state.pageKey),
+          _slidePage(child: const ParentRootPage(), key: state.pageKey),
     ),
     GoRoute(
       path: AppRoutes.childMain,
