@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:kdkd_mobile/core/theme/colors.dart';
 
 class CustomTextField extends StatelessWidget {
   /// 라벨 표시 여부
@@ -19,25 +20,37 @@ class CustomTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 240,
-      height: 40,
-      child: TextField(
-        decoration: InputDecoration(
-          label: showLabel ? Text(labelText ?? '') : null,
-          hintText: placeholder,
-          contentPadding: const EdgeInsets.symmetric(
-            vertical: 0,
-            horizontal: 12,
-          ),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8.0),
-            borderSide: const BorderSide(color: Color(0xFFD9D9D9), width: 1.0),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8.0),
-            borderSide: const BorderSide(color: Color(0xFFD9D9D9), width: 1.0),
-          ),
+    return TextField(
+      decoration: InputDecoration(
+        labelText: showLabel ? labelText : null,
+        hintText: placeholder,
+        hintStyle: const TextStyle(
+          fontFamily: 'Pretendard',
+          fontStyle: FontStyle.normal,
+          fontWeight: FontWeight.w400,
+          fontSize: 16,
+          height: 1.2, // 24px line-height / 20px font-size
+          letterSpacing: -1.0,
+          color: AppColors.grayNeutral,
+        ),
+        labelStyle: const TextStyle(
+          fontFamily: 'Pretendard',
+          fontStyle: FontStyle.normal,
+          fontWeight: FontWeight.w700,
+          fontSize: 16,
+          height: 1.2, // 24px line-height / 20px font-size
+          letterSpacing: -1.0,
+          color: AppColors.darkGray,
+        ),
+        contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 12),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8.0),
+          borderSide: const BorderSide(color: Color(0xFFD9D9D9), width: 1.0),
+        ),
+
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8.0),
+          borderSide: const BorderSide(color: AppColors.primary, width: 2.0),
         ),
       ),
     );
