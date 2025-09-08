@@ -12,20 +12,22 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.centerTitle = true,
   });
 
+  /// 일반 텍스트 타이틀 (isLogo가 false일 때 사용)
   final String? title;
-  final bool isLogo;
-  final AppBarActionType? actionType;
-  final bool centerTitle;
 
-  // title (키득키득)
-  // actions ( 알림, 설정 )
-  // leading ( 뒤로가기 )
-  // centerTitle: true
+  /// 로고 텍스트("키득키득")를 표시할지 여부
+  final bool isLogo;
+
+  /// AppBar 우측 액션 버튼 타입 (알림 / 설정)
+  final AppBarActionType? actionType;
+
+  /// 타이틀 가운데 정렬 여부
+  final bool centerTitle;
 
   @override
   Widget build(BuildContext context) {
     Widget appBarTitle = isLogo
-        ? Text(
+        ? const Text(
             "키득키득",
             style: TextStyle(
               fontFamily: "Chab",
@@ -35,7 +37,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
           )
         : Text(
             title ?? '',
-            style: TextStyle(
+            style: const TextStyle(
               fontFamily: "Pretendard",
               fontSize: 16,
               fontWeight: FontWeight.w400,
@@ -54,7 +56,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
               height: 24,
             ),
             onPressed: () {
-              // !TODO 알림 페이지로 이동
+              // !TODO: 알림 페이지로 이동
             },
           ),
         );
@@ -68,7 +70,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
               height: 24,
             ),
             onPressed: () {
-              // !TODO 세팅 페이지로 이동
+              // !TODO: 세팅 페이지로 이동
             },
           ),
         );
