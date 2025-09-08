@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:kdkd_mobile/common/appbar/custom_app_bar.dart';
+import 'package:kdkd_mobile/common/text_field/custom_text_field.dart';
 
 class ChildMainPage extends StatelessWidget {
   const ChildMainPage({super.key});
@@ -6,8 +8,8 @@ class ChildMainPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text("Child Main Page")),
-      body: Column(children: [Text("Child Main Page")]),
+      appBar: CustomAppBar(title: "키득키득"),
+      body: Column(children: [CustomTextField()]),
     );
   }
 }
