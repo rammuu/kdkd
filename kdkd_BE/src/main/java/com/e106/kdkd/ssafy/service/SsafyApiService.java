@@ -1,4 +1,4 @@
-package com.e106.kdkd.accounts.service;
+package com.e106.kdkd.ssafy.service;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;

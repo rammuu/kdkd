@@ -1,6 +1,6 @@
-package com.e106.kdkd.accounts.controller;
+package com.e106.kdkd.ssafy.controller;
 
-import com.e106.kdkd.accounts.service.SsafyApiService;
+import com.e106.kdkd.ssafy.service.SsafyApiService;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
