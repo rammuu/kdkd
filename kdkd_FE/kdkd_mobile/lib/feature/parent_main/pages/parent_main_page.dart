@@ -33,7 +33,7 @@ class _RenderText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: 24, left: 24, right: 24),
+      padding: const EdgeInsets.only(top: 24, left: 36, right: 36),
       child: Text(title, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
     );
   }
@@ -46,7 +46,7 @@ class _RenderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: 16, left: 24, right: 24),
+      padding: const EdgeInsets.only(top: 16, left: 36, right: 36),
       child: AspectRatio(
         aspectRatio: 16 / 9,
         child: Container(
