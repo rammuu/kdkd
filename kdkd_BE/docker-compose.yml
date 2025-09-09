@@ -15,11 +15,20 @@ services:
     environment:
       JAVA_TOOL_OPTIONS: "-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0"
       SPRING_PROFILES_ACTIVE: "${SPRING_PROFILES_ACTIVE:-local}"
-      DB_HOST: "${DB_HOST?set DB_HOST}"
+
+      DB_HOST: "${DB_HOST?DB_HOST not set}"
       DB_PORT: "${DB_PORT:-3306}"
-      DB_NAME: "${DB_NAME?set DB_NAME}"
-      DB_USER: "${DB_USER?set DB_USER}"
-      DB_PASS: "${DB_PASS?set DB_PASS}"
+      DB_NAME: "${DB_NAME?DB_NAME not set}"
+      DB_USER: "${DB_USER?DB_USER not set}"
+      DB_PASS: "${DB_PASS?DB_PASS not set}"
+
+      SSAFY_API_BASE: "${SSAFY_API_BASE?SSAFY_API_BASE not set}"
+      SSAFY_ISSUE_PATH: "${SSAFY_ISSUE_PATH?SSAFY_ISSUE_PATH not set}"
+      SSAFY_REISSUE_PATH: "${SSAFY_REISSUE_PATH?SSAFY_REISSUE_PATH not set}"
+      SSAFY_MEMBER_PATH: "${SSAFY_MEMBER_PATH?SSAFY_MEMBER_PATH not set}"
+      SSAFY_MEMBER_SEARCH_PATH: "${SSAFY_MEMBER_SEARCH_PATH?SSAFY_MEMBER_SEARCH_PATH not set}"
+      SSAFY_MANAGER_ID: "${SSAFY_MANAGER_ID?SSAFY_MANAGER_ID not set}"
+      SSAFY_API_KEY: "${SSAFY_API_KEY?SSAFY_API_KEY not set}"
 
     healthcheck:
       test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/8080 && echo -e 'GET /actuator/health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 && timeout 3 cat <&3 | grep -q '\"status\":\"UP\"'"]
