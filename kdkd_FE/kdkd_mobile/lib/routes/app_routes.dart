@@ -51,7 +51,7 @@ CustomTransitionPage<T> _fadePage<T>({
 }
 
 final GoRouter appRouter = GoRouter(
-  initialLocation: AppRoutes.childMain,
+  initialLocation: AppRoutes.parentRoot,
   routes: [
     GoRoute(
       path: AppRoutes.home,
