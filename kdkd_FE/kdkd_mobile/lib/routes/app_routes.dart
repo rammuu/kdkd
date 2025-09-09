@@ -4,6 +4,7 @@ import 'package:kdkd_mobile/feature/child/pages/child_main_page.dart';
 import 'package:kdkd_mobile/feature/common/pages/splash_page.dart';
 import 'package:kdkd_mobile/feature/home/pages/home_page.dart';
 import 'package:kdkd_mobile/feature/parent_main/pages/parent_main_create_code_page.dart';
+import 'package:kdkd_mobile/feature/parent_main/pages/parent_main_history_page.dart';
 import 'package:kdkd_mobile/feature/parent_main/pages/parent_main_register_account_page.dart';
 import 'package:kdkd_mobile/feature/parent_main/pages/parent_root_page.dart';
 
@@ -19,6 +20,7 @@ class AppRoutes {
 
   static const parentMainRegisterAccount = '/parent/register-account';
   static const parentMainCreateCode = '/parent/create-code';
+  static const parentMainHistory = '/parent/history';
 }
 
 /// 공통 전환: 기본 슬라이드
@@ -47,7 +49,7 @@ CustomTransitionPage<T> _fadePage<T>({required Widget child, required LocalKey k
 }
 
 final GoRouter appRouter = GoRouter(
-  initialLocation: AppRoutes.parentMainCreateCode,
+  initialLocation: AppRoutes.parentMainHistory,
   routes: [
     GoRoute(
       path: AppRoutes.home,
@@ -76,6 +78,10 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: AppRoutes.parentMainCreateCode,
       pageBuilder: (context, state) => _slidePage(child: const ParentMainCreateCodePage(), key: state.pageKey),
+    ),
+    GoRoute(
+      path: AppRoutes.parentMainHistory,
+      pageBuilder: (context, state) => _slidePage(child: const ParentMainHistoryPage(), key: state.pageKey),
     ),
 
     GoRoute(
