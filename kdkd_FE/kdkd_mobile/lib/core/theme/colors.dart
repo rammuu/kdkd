@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 class AppColors {
   // Main Colors
   static const primary = Color(0xFF9B6BFF);
-  static const mint = Color(0xFF3DDC97);
+  static const mint = Color(0xFF72EAA0);
   static const yellow = Color(0xFFFFD93D);
   static const kakaoYellow = Color(0xFFFFE812);
   static const redError = Color(0xFFF82C2C);
@@ -37,4 +37,5 @@ class AppColors {
 
   // Shadows
   static const basicShadow = Color(0x4D6C4CAF);
+  static const btnShadow = Color(0x40000000);
 }

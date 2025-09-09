@@ -2,8 +2,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:kdkd_mobile/common/appbar/custom_app_bar.dart';
+import 'package:kdkd_mobile/common/button/custom_button_half_round.dart';
 import 'package:kdkd_mobile/common/container/custom_container.dart';
-import 'package:kdkd_mobile/common/text_field/custom_text_field.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 
 class ChildMainPage extends StatelessWidget {
@@ -13,42 +13,11 @@ class ChildMainPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: CustomAppBar(title: "키득키득", isLogo: true),
-      body: Center(
-        // 스크롤이 필요할 수 있으므로 SingleChildScrollView로 감쌌습니다.
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center, // 세로축 가운데 정렬
-          children: [
-            // SizedBox로 감싸서 원하는 크기 지정
-            SizedBox(
-              width: 240,
-              height: 40,
-              child: CustomTextField(
-                showLabel: true,
-                placeholder: "아이디를 입력하세요",
-                labelText: "아이디",
-              ),
-            ),
-            const SizedBox(height: 16), // 위젯 사이 간격
-            // 다른 크기로 재사용
-            SizedBox(
-              width: 300,
-              height: 50,
-              child: CustomTextField(placeholder: "비밀번호를 입력하세요"),
-            ),
-            const SizedBox(height: 16),
-            CustomContainer(child: Center(child: Text("기본 컨테이너"))),
-            const SizedBox(height: 16), // 위젯 사이 간격
-
-            CustomContainer(
-              width: 200,
-              height: 150,
-              child: Center(child: Text("커스텀 컨테이너")),
-            ),
-            const SizedBox(height: 16),
-            // 요청하신 '내 정보' 컨테이너 예시
-            _buildMyInfoContainer(),
-          ],
-        ),
+      body: const Center(child: Text("자녀 메인 페이지")),
+      // 화면 하단에 고정되는 버튼
+      bottomNavigationBar: CustomButtonHalfRound(
+        text: "신청하기",
+        onPressed: () {},
       ),
     );
   }
