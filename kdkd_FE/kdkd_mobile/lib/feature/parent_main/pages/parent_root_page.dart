@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:kdkd_mobile/common/appbar/custom_app_bar.dart';
 import 'package:kdkd_mobile/common/bottom_navigation_bar/custom_bottom_nav_bar.dart';
+<<<<<<< HEAD:kdkd_FE/kdkd_mobile/lib/feature/parent/pages/parent_root_page.dart
 import 'package:kdkd_mobile/common/button/custom_button_add.dart';
 import 'package:kdkd_mobile/common/modal/custom_bottom_modal.dart';
 import 'package:kdkd_mobile/feature/parent/pages/parent_main_page.dart';
+=======
+import 'package:kdkd_mobile/feature/parent_main/pages/parent_main_page.dart';
+>>>>>>> dev:kdkd_FE/kdkd_mobile/lib/feature/parent_main/pages/parent_root_page.dart
 
 class ParentRootPage extends StatefulWidget {
   const ParentRootPage({super.key});
@@ -62,9 +66,7 @@ class _ParentRootPageState extends State<ParentRootPage> {
       appBar: CustomAppBar(
         isLogo: _selectedIndex == 0,
         title: _selectedIndex == 0 ? null : _appBarTitles[_selectedIndex],
-        actionType: _selectedIndex == 3
-            ? AppBarActionType.setting
-            : AppBarActionType.notification,
+        actionType: _selectedIndex == 3 ? AppBarActionType.setting : AppBarActionType.notification,
       ),
       body: PageView(
         controller: _pageController,
