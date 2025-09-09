@@ -1,16 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:go_router/go_router.dart';
 
 enum AppBarActionType { notification, setting }
 
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   const CustomAppBar({
     super.key,
+    this.useBackspace = false,
     this.title,
     this.isLogo = false,
     this.actionType = AppBarActionType.notification,
     this.centerTitle = true,
   });
+
+  /// 뒤로가기 버튼 사용 여부
+  final bool useBackspace;
 
   /// 일반 텍스트 타이틀 (isLogo가 false일 때 사용)
   final String? title;
@@ -29,19 +34,11 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     Widget appBarTitle = isLogo
         ? const Text(
             "키득키득",
-            style: TextStyle(
-              fontFamily: "Chab",
-              fontSize: 24,
-              fontWeight: FontWeight.w500,
-            ),
+            style: TextStyle(fontFamily: "Chab", fontSize: 24, fontWeight: FontWeight.w500),
           )
         : Text(
             title ?? '',
-            style: const TextStyle(
-              fontFamily: "Pretendard",
-              fontSize: 16,
-              fontWeight: FontWeight.w400,
-            ),
+            style: const TextStyle(fontFamily: "Pretendard", fontSize: 16, fontWeight: FontWeight.w400),
           );
 
     List<Widget>? appBarActions = [];
@@ -50,11 +47,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       case AppBarActionType.notification:
         appBarActions.add(
           IconButton(
-            icon: SvgPicture.asset(
-              'assets/svgs/notification.svg',
-              width: 24,
-              height: 24,
-            ),
+            icon: SvgPicture.asset('assets/svgs/notification.svg', width: 24, height: 24),
             onPressed: () {
               // !TODO: 알림 페이지로 이동
             },
@@ -64,11 +57,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       case AppBarActionType.setting:
         appBarActions.add(
           IconButton(
-            icon: SvgPicture.asset(
-              'assets/svgs/setting.svg',
-              width: 24,
-              height: 24,
-            ),
+            icon: SvgPicture.asset('assets/svgs/setting.svg', width: 24, height: 24),
             onPressed: () {
               // !TODO: 세팅 페이지로 이동
             },
@@ -80,6 +69,15 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     }
 
     return AppBar(
+      leading: useBackspace
+          ? IconButton(
+              onPressed: () {
+                context.pop();
+              },
+              icon: SvgPicture.asset('assets/svgs/backspace.svg', width: 24, height: 24),
+            )
+          : null,
+
       centerTitle: centerTitle,
       title: appBarTitle,
       actions: appBarActions,

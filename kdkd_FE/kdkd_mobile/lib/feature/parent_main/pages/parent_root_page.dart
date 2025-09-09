@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:kdkd_mobile/common/appbar/custom_app_bar.dart';
 import 'package:kdkd_mobile/common/bottom_navigation_bar/custom_bottom_nav_bar.dart';
-import 'package:kdkd_mobile/feature/parent/pages/parent_main_page.dart';
+import 'package:kdkd_mobile/feature/parent_main/pages/parent_main_page.dart';
 
 class ParentRootPage extends StatefulWidget {
   const ParentRootPage({super.key});
