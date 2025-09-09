@@ -51,9 +51,7 @@ class _ParentRootPageState extends State<ParentRootPage> {
       appBar: CustomAppBar(
         isLogo: _selectedIndex == 0,
         title: _selectedIndex == 0 ? null : _appBarTitles[_selectedIndex],
-        actionType: _selectedIndex == 3
-            ? AppBarActionType.setting
-            : AppBarActionType.notification,
+        actionType: _selectedIndex == 3 ? AppBarActionType.setting : AppBarActionType.notification,
       ),
       body: PageView(
         controller: _pageController,
