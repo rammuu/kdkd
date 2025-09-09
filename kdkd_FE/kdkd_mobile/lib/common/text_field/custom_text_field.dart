@@ -88,7 +88,8 @@ class _CustomTextFieldState extends State<CustomTextField> {
         decoration: InputDecoration(
           label: widget.showLabel ? Text(widget.labelText ?? '') : null,
           hintText: widget.placeholder,
-          contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 12),
+          contentPadding:
+              const EdgeInsets.symmetric(vertical: 0, horizontal: 12),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8.0),
             borderSide: const BorderSide(color: Color(0xFFD9D9D9), width: 1.0),
