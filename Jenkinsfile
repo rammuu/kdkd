@@ -1,25 +1,28 @@
-// ── flutter & android sdk 간단 셋업 함수 ──
-def f(envDir) {
+def setupFlutterAndroid(envDir) {
   sh """
     set -e
     export FLUTTER_HOME='${envDir}/.flutter'
     export ANDROID_SDK_ROOT='${envDir}/.android-sdk'
     export PATH="\$FLUTTER_HOME/bin:\$ANDROID_SDK_ROOT/cmdline-tools/latest/bin:\$ANDROID_SDK_ROOT/platform-tools:\$PATH"
 
-    (which git >/dev/null 2>&1)   || (apt-get update && apt-get install -y git)
-    (which curl >/dev/null 2>&1)  || (apt-get update && apt-get install -y curl)
-    (which unzip >/dev/null 2>&1) || (apt-get update && apt-get install -y unzip)
+    # --- base tools (once) ---
+    if ! command -v git >/dev/null 2>&1 || ! command -v curl >/dev/null 2>&1 || ! command -v unzip >/dev/null 2>&1 || ! command -v rsync >/dev/null 2>&1 || ! command -v jq >/dev/null 2>&1; then
+      apt-get update -y
+      DEBIAN_FRONTEND=noninteractive apt-get install -y git curl unzip rsync jq
+    fi
 
+    # --- flutter (cached) ---
     if [ ! -x "\$FLUTTER_HOME/bin/flutter" ]; then
       rm -rf "\$FLUTTER_HOME"
-      git clone --depth=1 -b stable https://github.com/flutter/flutter "\$FLUTTER_HOME"
+      git clone --depth=1 -b ${env.FLUTTER_CHANNEL} https://github.com/flutter/flutter "\$FLUTTER_HOME"
+      "\$FLUTTER_HOME/bin/flutter" config --enable-web
     fi
-    "\$FLUTTER_HOME/bin/flutter" config --enable-web
 
+    # --- android cmdline-tools (versioned) ---
     mkdir -p "\$ANDROID_SDK_ROOT"
-    if [ ! -d "\$ANDROID_SDK_ROOT/cmdline-tools/latest" ]; then
+    if [ ! -d "\$ANDROID_SDK_ROOT/cmdline-tools/latest/bin" ]; then
       tmpzip=\$(mktemp /tmp/cmdtools.XXXXXX.zip)
-      curl -L -o "\$tmpzip" https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+      curl -L -o "\$tmpzip" "${env.ANDROID_CMDLINE_TOOLS_ZIP_URL}"
       mkdir -p "\$ANDROID_SDK_ROOT/cmdline-tools/_dl"
       unzip -q "\$tmpzip" -d "\$ANDROID_SDK_ROOT/cmdline-tools/_dl"
       rm -f "\$tmpzip"
@@ -29,7 +32,7 @@ def f(envDir) {
     fi
 
     yes | sdkmanager --licenses >/dev/null 2>&1 || true
-    sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0" >/dev/null || true
+    sdkmanager --install ${env.ANDROID_SDK_PACKAGES} >/dev/null || true
 
     "\$FLUTTER_HOME/bin/flutter" doctor || true
   """
@@ -45,10 +48,21 @@ pipeline {
 
   environment {
     DEPLOY_BRANCH = "master"
-    APP_DIR   = "/opt/kdkd/backend"
-    APP_JAR   = "/opt/kdkd/backend/app.jar"
-    APP_PORT  = "8080"
-    LOG_FILE  = "/var/log/kdkd/backend.log"
+
+    ANDROID_CLT_REV = "11076708"
+    ANDROID_CMDLINE_TOOLS_ZIP_URL = "https://dl.google.com/android/repository/commandlinetools-linux-${ANDROID_CLT_REV}_latest.zip"
+    ANDROID_SDK_PACKAGES = "\"platform-tools\" \"platforms;android-34\" \"build-tools;34.0.0\""
+
+    FLUTTER_CHANNEL = "stable"
+
+    GRADLE_USER_HOME = "/opt/jenkins-cache/gradle"
+    PUB_CACHE        = "/opt/jenkins-cache/flutter-pub"
+
+    BE_COMPOSE_DIR_DEFAULT = "kdkd_BE"
+    BE_COMPOSE_FILE_NAME   = "docker-compose.yml"
+
+    DOCKER_BUILDKIT = "1"
+    COMPOSE_DOCKER_CLI_BUILD = "1"
   }
 
   stages {
@@ -64,6 +78,22 @@ pipeline {
           env.CUR_BRANCH = guess.replaceFirst(/^origin\\//,'').replaceFirst(/^refs\\/heads\\//,'')
           echo "Detected branch: ${env.CUR_BRANCH}"
         }
+
+        sh '''
+          cat > /tmp/find_pubspec_dir.sh <<'EOS'
+          find_pubspec_dir() {
+            # 현재/하위 5단계에서 첫 pubspec.yaml의 디렉터리 반환
+            if [ -f pubspec.yaml ]; then
+              echo .
+              return 0
+            fi
+            local p
+            p="$(find . -maxdepth 5 -type f -name pubspec.yaml -print -quit 2>/dev/null)"
+            [ -n "$p" ] && dirname "$p" || echo ""
+          }
+          EOS
+          chmod +x /tmp/find_pubspec_dir.sh
+        '''
       }
     }
 
@@ -110,15 +140,19 @@ FORCE_ALL : ${env.FORCE_ALL}
       steps {
         dir('kdkd_BE') {
           sh """
+            set -e
+            mkdir -p "${GRADLE_USER_HOME}"
+            export GRADLE_USER_HOME="${GRADLE_USER_HOME}"
+
             chmod +x gradlew || true
-            ./gradlew clean bootJar -x test
+            ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx2g" clean bootJar -x test
           """
           archiveArtifacts artifacts: 'build/libs/*.jar', fingerprint: true
         }
       }
     }
 
-    stage('백엔드 - 배포') {
+    stage('백엔드 - docker-compose 배포') {
       when {
         allOf {
           expression { return env.CUR_BRANCH == env.DEPLOY_BRANCH }
@@ -131,57 +165,51 @@ FORCE_ALL : ${env.FORCE_ALL}
       steps {
         sh """
           set -e
+          # compose 파일 자동 탐색
+          BE_COMPOSE_DIR=""
+          for d in "${BE_COMPOSE_DIR_DEFAULT}" "kdkd_BE/deploy" "kdkd_BE/docker" "."; do
+            if [ -f "$d/${BE_COMPOSE_FILE_NAME}" ]; then BE_COMPOSE_DIR="$d"; break; fi
+          done
+          if [ -z "$BE_COMPOSE_DIR" ]; then
+            echo "[BE][ERROR] docker-compose.yml을 찾지 못했습니다."; exit 1
+          fi
+          echo "[BE] compose dir: $BE_COMPOSE_DIR"
 
-          JAR_SRC=\$(ls kdkd_BE/build/libs/*.jar | head -n1)
+          # docker & compose 가용성 체크
+          command -v docker >/dev/null 2>&1 || { echo "[BE][ERROR] docker 미설치"; exit 1; }
+          docker compose version >/dev/null 2>&1 || command -v docker-compose >/dev/null 2>&1 || { echo "[BE][ERROR] docker compose 미설치"; exit 1; }
 
-          if command -v sudo >/dev/null 2>&1 && [ -w /opt ] ; then
-            SUDO="sudo"
-            APP_DIR="/opt/kdkd/backend"
-            APP_JAR="\${APP_DIR}/app.jar"
-            USE_PID="false"
+          export DOCKER_BUILDKIT=${DOCKER_BUILDKIT}
+          export COMPOSE_DOCKER_CLI_BUILD=${COMPOSE_DOCKER_CLI_BUILD}
+
+          # .env 있으면 자동 로드
+          if [ -f "$BE_COMPOSE_DIR/.env" ]; then echo "[BE] .env detected"; fi
+
+          cd "$BE_COMPOSE_DIR"
+
+          # 이미지 빌드 & 컨테이너 재기동
+          if docker compose version >/dev/null 2>&1; then
+            docker compose pull || true
+            docker compose build --parallel
+            docker compose up -d --remove-orphans
           else
-            SUDO=""
-            APP_DIR="${WORKSPACE}/_deploy/backend"
-            APP_JAR="\${APP_DIR}/app.jar"
-            USE_PID="true"
+            docker-compose pull || true
+            docker-compose build
+            docker-compose up -d --remove-orphans
           fi
 
-          echo "[deploy] target=\$APP_JAR (sudo=\${SUDO:-no}, pidfile=\$USE_PID)"
+          # 상태 확인
+          (docker compose ps || docker-compose ps) || true
+          echo "[BE] checking ports in use:"
+          ss -lntp | awk 'NR==1 || /:8080|:80|:443/ {print}' || true
 
-          \$SUDO mkdir -p "\$APP_DIR"
-          if command -v install >/dev/null 2>&1 ; then
-            \$SUDO install -m 644 "\$JAR_SRC" "\$APP_JAR"
+          # Health Check
+          if docker compose version >/dev/null 2>&1; then
+            HC=\$(docker compose ps --format json | jq -r '.[].Health' 2>/dev/null | tr -d '\\n')
           else
-            \$SUDO cp -f "\$JAR_SRC" "\$APP_JAR"
-            \$SUDO chmod 644 "\$APP_JAR" || true
+            HC=\$(docker-compose ps --services | xargs -I{} docker inspect --format='{{json .State.Health}}' {} 2>/dev/null | tr -d '\\n')
           fi
-
-          if [ "\$USE_PID" = "true" ]; then
-            PIDFILE="\$APP_DIR/app.pid"
-            if [ -f "\$PIDFILE" ] && kill -0 \$(cat "\$PIDFILE") 2>/dev/null; then
-              echo "[deploy] stopping old pid \$(cat "\$PIDFILE")"
-              kill \$(cat "\$PIDFILE") || true
-              for i in 1 2 3 4 5 6 7 8 9 10; do
-                kill -0 \$(cat "\$PIDFILE") 2>/dev/null || break
-                sleep 1
-              done
-            fi
-          else
-            (\$SUDO pkill -f "java -jar \$APP_JAR" || true)
-            (\$SUDO fuser -k 8080/tcp || true)
-          fi
-
-          LOG_DIR="${WORKSPACE}/_deploy/logs"
-          mkdir -p "\$LOG_DIR"
-          if [ "\$USE_PID" = "true" ]; then
-            nohup bash -lc "JAVA_HOME=\${JAVA_HOME} PATH=\${JAVA_HOME}/bin:\$PATH java -jar '\$APP_JAR'" >> "\$LOG_DIR/backend.log" 2>&1 &
-            echo \$! > "\$APP_DIR/app.pid"
-          else
-            nohup bash -lc "JAVA_HOME=\${JAVA_HOME} PATH=\${JAVA_HOME}/bin:\$PATH java -jar '\$APP_JAR'" >> "\$LOG_DIR/backend.log" 2>&1 &
-          fi
-
-          sleep 2
-          pgrep -f "java -jar \$APP_JAR" >/dev/null && echo "[deploy] backend started." || (echo "[deploy] start failed" && exit 1)
+          echo "[BE] health: \${HC:-n/a}"
         """
       }
     }
@@ -193,48 +221,44 @@ FORCE_ALL : ${env.FORCE_ALL}
       } }
       steps {
         dir('kdkd_FE/kdkd_web') {
-          script { f(env.WORKSPACE) }
+          script { setupFlutterAndroid(env.WORKSPACE) }
           sh '''
             set -e
+            . /tmp/find_pubspec_dir.sh
+            export PUB_CACHE="'${PUB_CACHE}'"
+            mkdir -p "'${PUB_CACHE}'"
+
             echo "[web] PWD=$(pwd)"
-            echo "[web] ls -la (depth=1)"; ls -la || true
-            echo "[web] tree (depth=2)"; find . -maxdepth 2 -type d -print || true
-            echo "[web] find pubspec.yaml (depth=5)"; find . -maxdepth 5 -type f -name pubspec.yaml -print || true
-
-            MODULE_DIR="$( if [ -f pubspec.yaml ]; then echo .; \
-                          else find . -maxdepth 5 -type f -name pubspec.yaml -print -quit | xargs -r dirname; fi )"
-
-            if [ -z "$MODULE_DIR" ]; then
+            MODDIR="$(find_pubspec_dir)"
+            if [ -z "$MODDIR" ]; then
               echo "[web][WARN] pubspec.yaml not found → skip web build."
               exit 0
             fi
-
-            echo "[web] module dir: $MODULE_DIR"
-            cd "$MODULE_DIR"
+            echo "[web] module dir: $MODDIR"
+            cd "$MODDIR"
 
             flutter --version
             flutter pub get
             flutter build web --release
+
+            [ -d build/web ] && echo "[web] build/web OK" || { echo "[web][ERROR] build output missing"; exit 1; }
           '''
           script {
-            def hasOut = sh(script: '''
+            def outDir = sh(script: '''
               set -e
-              MODDIR="$( if [ -f pubspec.yaml ]; then echo .; \
-                        else find . -maxdepth 5 -type f -name pubspec.yaml -print -quit | xargs -r dirname; fi )"
-              [ -n "$MODDIR" ] && [ -d "$MODDIR/build/web" ] && echo yes || echo no
-            ''', returnStdout: true).trim()
-            if (hasOut == 'yes') {
-              def outDir = sh(script: '''
-                set -e
-                MODDIR="$( if [ -f pubspec.yaml ]; then echo .; \
-                          else find . -maxdepth 5 -type f -name pubspec.yaml -print -quit | xargs -r dirname; fi )"
+              . /tmp/find_pubspec_dir.sh
+              MODDIR="$(find_pubspec_dir)"
+              if [ -n "$MODDIR" ] && [ -d "$MODDIR/build/web" ]; then
                 echo "$MODDIR/build/web"
-              ''', returnStdout: true).trim()
-              env.WEB_OUTDIR = outDir
-              archiveArtifacts artifacts: "${outDir}/**", fingerprint: true
+              else
+                echo ""
+              fi
+            ''', returnStdout: true).trim()
+            env.WEB_OUTDIR = outDir ?: ''
+            if (env.WEB_OUTDIR) {
+              archiveArtifacts artifacts: "${env.WEB_OUTDIR}/**", fingerprint: true
             } else {
               echo "[web] no build output to archive (skipped)."
-              env.WEB_OUTDIR = ''
             }
           }
         }
@@ -260,7 +284,7 @@ FORCE_ALL : ${env.FORCE_ALL}
             exit 0
           fi
 
-          if command -v sudo >/dev/null 2>&1 && [ -w /var/www ] ; then
+          if command -v sudo >/dev/null 2>&1 && [ -d /var/www ]; then
             echo "[web] deploying with sudo to /var/www/kdkd/"
             sudo rsync -az --delete "$OUTDIR/" /var/www/kdkd/
             sudo nginx -t && sudo systemctl reload nginx
@@ -281,22 +305,22 @@ FORCE_ALL : ${env.FORCE_ALL}
       } }
       steps {
         dir('kdkd_FE/kdkd_mobile') {
-          script { f(env.WORKSPACE) }
+          script { setupFlutterAndroid(env.WORKSPACE) }
           sh '''
             set -e
+            . /tmp/find_pubspec_dir.sh
+            export PUB_CACHE="'${PUB_CACHE}'"
+            mkdir -p "'${PUB_CACHE}'"
+
             echo "[mobile] PWD=$(pwd)"
-            find . -maxdepth 5 -type f -name pubspec.yaml -print || true
-
-            MODULE_DIR="$( if [ -f pubspec.yaml ]; then echo .; \
-                          else find . -maxdepth 5 -type f -name pubspec.yaml -print -quit | xargs -r dirname; fi )"
-
-            if [ -z "$MODULE_DIR" ]; then
+            MODDIR="$(find_pubspec_dir)"
+            if [ -z "$MODDIR" ]; then
               echo "[mobile][WARN] pubspec.yaml not found → skip mobile build."
               exit 0
             fi
 
-            echo "[mobile] module dir: $MODULE_DIR"
-            cd "$MODULE_DIR"
+            echo "[mobile] module dir: $MODDIR"
+            cd "$MODDIR"
 
             flutter --version
             yes | sdkmanager --licenses >/dev/null || true
@@ -304,21 +328,18 @@ FORCE_ALL : ${env.FORCE_ALL}
             flutter build apk --release
           '''
           script {
-            def hasApk = sh(script: '''
-                set -e
-                MODDIR="$( if [ -f pubspec.yaml ]; then echo .; \
-                          else find . -maxdepth 5 -type f -name pubspec.yaml -print -quit | xargs -r dirname; fi )"
-                [ -n "$MODDIR" ] && ls "$MODDIR/build/app/outputs/flutter-apk/"*.apk >/dev/null 2>&1 && echo yes || echo no
-              ''', returnStdout: true).trim()
-            if (hasApk == 'yes') {
-                def apkGlob = sh(script: '''
-                  set -e
-                  MODDIR="$( if [ -f pubspec.yaml ]; then echo .; \
-                            else find . -maxdepth 5 -type f -name pubspec.yaml -print -quit | xargs -r dirname; fi )"
-                  GLOB="$MODDIR/build/app/outputs/flutter-apk/*.apk"
-                  # ./ 로 시작하면 제거 (archiveArtifacts는 ./ 패턴을 못 찾는 경우가 많음)
-                  echo "${GLOB#./}"
-                ''', returnStdout: true).trim()
+            def apkGlob = sh(script: '''
+              set -e
+              . /tmp/find_pubspec_dir.sh
+              MODDIR="$(find_pubspec_dir)"
+              if [ -n "$MODDIR" ] && ls "$MODDIR/build/app/outputs/flutter-apk/"*.apk >/dev/null 2>&1; then
+                G="$MODDIR/build/app/outputs/flutter-apk/*.apk"
+                echo "${G#./}"
+              else
+                echo ""
+              fi
+            ''', returnStdout: true).trim()
+            if (apkGlob) {
               archiveArtifacts artifacts: apkGlob, fingerprint: true
             } else {
               echo "[mobile] no apk to archive (skipped)."
@@ -332,6 +353,8 @@ FORCE_ALL : ${env.FORCE_ALL}
   post {
     success { echo "${env.CUR_BRANCH} 파이프라인 성공" }
     failure { echo "파이프라인 실패" }
-    always  { cleanWs(deleteDirs: true) }
+    always  {
+      cleanWs(deleteDirs: true)
+    }
   }
 }
