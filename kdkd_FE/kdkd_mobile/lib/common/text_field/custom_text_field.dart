@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:kdkd_mobile/core/theme/colors.dart';
-import 'package:kdkd_mobile/core/theme/fonts.dart';
 
 class CustomTextField extends StatefulWidget {
   /// 라벨 표시 여부
@@ -77,30 +75,6 @@ class _CustomTextFieldState extends State<CustomTextField> {
 
   @override
   Widget build(BuildContext context) {
-<<<<<<< HEAD
-    return TextField(
-      decoration: InputDecoration(
-        labelText: showLabel ? labelText : null,
-        hintText: placeholder,
-        hintStyle: AppFonts.bodyMedium.copyWith(
-          letterSpacing: -1.0,
-          color: AppColors.grayNeutral,
-        ),
-        labelStyle: AppFonts.titleSmall.copyWith(
-          fontSize: 16,
-          letterSpacing: -1.0,
-          color: AppColors.darkGray,
-        ),
-        contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 12),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8.0),
-          borderSide: const BorderSide(color: AppColors.grayBorder, width: 1.0),
-        ),
-
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8.0),
-          borderSide: const BorderSide(color: AppColors.primary, width: 2.0),
-=======
     return SizedBox(
       width: 240,
       height: 40,
@@ -114,7 +88,8 @@ class _CustomTextFieldState extends State<CustomTextField> {
         decoration: InputDecoration(
           label: widget.showLabel ? Text(widget.labelText ?? '') : null,
           hintText: widget.placeholder,
-          contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 12),
+          contentPadding:
+              const EdgeInsets.symmetric(vertical: 0, horizontal: 12),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8.0),
             borderSide: const BorderSide(color: Color(0xFFD9D9D9), width: 1.0),
@@ -123,7 +98,6 @@ class _CustomTextFieldState extends State<CustomTextField> {
             borderRadius: BorderRadius.circular(8.0),
             borderSide: const BorderSide(color: Color(0xFFD9D9D9), width: 1.0),
           ),
->>>>>>> dev
         ),
       ),
     );
