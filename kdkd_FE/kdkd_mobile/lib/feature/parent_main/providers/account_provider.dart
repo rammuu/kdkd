@@ -18,6 +18,10 @@ class AccountNotifier extends StateNotifier<AccountState> {
   void setBank(String value) => state = state.copyWith(bank: value);
   void setAccount(String value) => state = state.copyWith(account: value);
   void setPassword(String value) => state = state.copyWith(password: value);
+
+  void postAccount() {
+    print(state);
+  }
 }
 
 final accountProvider = StateNotifierProvider<AccountNotifier, AccountState>((ref) => AccountNotifier());
