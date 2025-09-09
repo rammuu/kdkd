@@ -163,7 +163,7 @@ FORCE_ALL : ${env.FORCE_ALL}
         }
       }
       steps {
-        sh """
+        sh '''
           set -e
           # compose 파일 자동 탐색
           BE_COMPOSE_DIR=""
@@ -210,7 +210,7 @@ FORCE_ALL : ${env.FORCE_ALL}
             HC=\$(docker-compose ps --services | xargs -I{} docker inspect --format='{{json .State.Health}}' {} 2>/dev/null | tr -d '\\n')
           fi
           echo "[BE] health: \${HC:-n/a}"
-        """
+        '''
       }
     }
 
