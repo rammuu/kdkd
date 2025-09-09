@@ -2,7 +2,6 @@ package com.e106.kdkd.global.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 
@@ -14,19 +13,16 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        // ✅ swagger & api-docs 허용
                         .requestMatchers(
                                 "/swagger-ui/**",
                                 "/v3/api-docs/**",
-                                "/swagger-ui.html"
+                                "/swagger-ui.html",
+                                "/api/ssafy/**"          // ← Swagger로 테스트할 프록시 API 오픈
                         ).permitAll()
-                        // 헬스체크 같은 공개 엔드포인트 있으면 여기에 추가
-                        // .requestMatchers("/api/health/**").permitAll()
-                        .anyRequest().authenticated()
+                        .anyRequest().permitAll()    // ← 개발 동안 전부 오픈 (운영에서 변경)
                 )
-                // 임시: 기본 로그인/베이식 인증 허용 (JWT 붙이기 전까지)
-                .httpBasic(Customizer.withDefaults())
-                .formLogin(Customizer.withDefaults());
+                .httpBasic(basic -> basic.disable())   // ← 기본 인증 팝업 비활성화
+                .formLogin(form -> form.disable());    // ← 폼 로그인 비활성화
 
         return http.build();
     }
