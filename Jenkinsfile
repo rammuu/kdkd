@@ -63,6 +63,8 @@ pipeline {
 
     DOCKER_BUILDKIT = "1"
     COMPOSE_DOCKER_CLI_BUILD = "1"
+
+    CACHE_ROOT = "/opt/jenkins-cache"
   }
 
   stages {
@@ -80,20 +82,18 @@ pipeline {
         }
 
         sh '''
-          cat > /tmp/find_pubspec_dir.sh <<'EOS'
-          find_pubspec_dir() {
-            # 현재/하위 5단계에서 첫 pubspec.yaml의 디렉터리 반환
-            if [ -f pubspec.yaml ]; then
-              echo .
-              return 0
-            fi
-            local p
-            p="$(find . -maxdepth 5 -type f -name pubspec.yaml -print -quit 2>/dev/null)"
-            [ -n "$p" ] && dirname "$p" || echo ""
-          }
-          EOS
-          chmod +x /tmp/find_pubspec_dir.sh
-        '''
+cat >/tmp/find_pubspec_dir.sh <<'EOS'
+find_pubspec_dir() {
+  if [ -f pubspec.yaml ]; then
+    echo .
+    return 0
+  fi
+  p="$(find . -maxdepth 5 -type f -name pubspec.yaml -print -quit 2>/dev/null)"
+  [ -n "$p" ] && dirname "$p" || echo ""
+}
+EOS
+chmod +x /tmp/find_pubspec_dir.sh
+'''
       }
     }
 
@@ -165,17 +165,14 @@ FORCE_ALL : ${env.FORCE_ALL}
       steps {
         sh '''
           set -e
-          # compose 파일 자동 탐색
-          BE_COMPOSE_DIR=""
-          for d in "${BE_COMPOSE_DIR_DEFAULT}" "kdkd_BE/deploy" "kdkd_BE/docker" "."; do
-            if [ -f "$d/${BE_COMPOSE_FILE_NAME}" ]; then BE_COMPOSE_DIR="$d"; break; fi
-          done
-          if [ -z "$BE_COMPOSE_DIR" ]; then
-            echo "[BE][ERROR] docker-compose.yml을 찾지 못했습니다."; exit 1
-          fi
-          echo "[BE] compose dir: $BE_COMPOSE_DIR"
+          # compose 파일 주소
+          BE_COMPOSE_DIR="kdkd_BE"
+          COMPOSE_FILE_NAME="${BE_COMPOSE_FILE_NAME:-docker-compose.yml}"
 
-          # docker & compose 가용성 체크
+          echo "[BE] compose dir: $BE_COMPOSE_DIR"
+          [ -f "$BE_COMPOSE_DIR/$COMPOSE_FILE_NAME" ] || { echo "[BE][ERROR] not found: $BE_COMPOSE_DIR/$COMPOSE_FILE_NAME"; exit 1; }
+
+          # docker, docker compose 가용성 체크
           command -v docker >/dev/null 2>&1 || { echo "[BE][ERROR] docker 미설치"; exit 1; }
           docker compose version >/dev/null 2>&1 || command -v docker-compose >/dev/null 2>&1 || { echo "[BE][ERROR] docker compose 미설치"; exit 1; }
 
@@ -225,13 +222,13 @@ FORCE_ALL : ${env.FORCE_ALL}
           sh '''
             set -e
             . /tmp/find_pubspec_dir.sh
-            export PUB_CACHE="'${PUB_CACHE}'"
-            mkdir -p "'${PUB_CACHE}'"
+            export PUB_CACHE="${PUB_CACHE}"
+            mkdir -p "${PUB_CACHE}"
 
             echo "[web] PWD=$(pwd)"
             MODDIR="$(find_pubspec_dir)"
             if [ -z "$MODDIR" ]; then
-              echo "[web][WARN] pubspec.yaml not found → skip web build."
+              echo "[web][WARN] pubspec.yaml not found, skip web build."
               exit 0
             fi
             echo "[web] module dir: $MODDIR"
@@ -289,7 +286,7 @@ FORCE_ALL : ${env.FORCE_ALL}
             sudo rsync -az --delete "$OUTDIR/" /var/www/kdkd/
             sudo nginx -t && sudo systemctl reload nginx
           else
-            echo "[web] sudo unavailable → workspace fallback"
+            echo "[web] sudo unavailable, workspace fallback"
             mkdir -p "${WORKSPACE}/_deploy/web"
             rsync -az --delete "$OUTDIR/" "${WORKSPACE}/_deploy/web/"
             echo "[web] served output at: ${WORKSPACE}/_deploy/web (fallback)"
@@ -305,12 +302,12 @@ FORCE_ALL : ${env.FORCE_ALL}
       } }
       steps {
         dir('kdkd_FE/kdkd_mobile') {
-          script { setupFlutterAndroid(env.WORKSPACE) }
+          script { setupFlutterAndroid(env.CACHE_ROOT) }
           sh '''
             set -e
             . /tmp/find_pubspec_dir.sh
-            export PUB_CACHE="'${PUB_CACHE}'"
-            mkdir -p "'${PUB_CACHE}'"
+            export PUB_CACHE="${PUB_CACHE}"
+            mkdir -p "${PUB_CACHE}"
 
             echo "[mobile] PWD=$(pwd)"
             MODDIR="$(find_pubspec_dir)"
