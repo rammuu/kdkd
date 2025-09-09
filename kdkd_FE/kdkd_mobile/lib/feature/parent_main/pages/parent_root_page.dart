@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:kdkd_mobile/common/appbar/custom_app_bar.dart';
 import 'package:kdkd_mobile/common/bottom_navigation_bar/custom_bottom_nav_bar.dart';
+import 'package:kdkd_mobile/common/button/custom_button_add.dart';
+import 'package:kdkd_mobile/common/modal/custom_bottom_modal.dart';
 import 'package:kdkd_mobile/feature/parent_main/pages/parent_main_page.dart';
 
 class ParentRootPage extends StatefulWidget {
@@ -45,13 +47,24 @@ class _ParentRootPageState extends State<ParentRootPage> {
     super.dispose();
   }
 
+  void _openBottomSheet(BuildContext context) {
+    CustomBottomModal.show(
+      context: context,
+      confirmText: "등록",
+      child: const Text("내용입니다"),
+      onConfirm: () => debugPrint("Bottom Confirm"),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: CustomAppBar(
         isLogo: _selectedIndex == 0,
         title: _selectedIndex == 0 ? null : _appBarTitles[_selectedIndex],
-        actionType: _selectedIndex == 3 ? AppBarActionType.setting : AppBarActionType.notification,
+        actionType: _selectedIndex == 3
+            ? AppBarActionType.setting
+            : AppBarActionType.notification,
       ),
       body: PageView(
         controller: _pageController,
@@ -66,6 +79,9 @@ class _ParentRootPageState extends State<ParentRootPage> {
         currentIndex: _selectedIndex,
         onTap: _onItemTapped,
       ),
+      floatingActionButton: _selectedIndex == 1
+          ? CustomButtonAdd(onPressed: () => _openBottomSheet(context))
+          : null,
     );
   }
 }
