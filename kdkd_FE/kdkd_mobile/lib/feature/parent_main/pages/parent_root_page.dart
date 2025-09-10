@@ -4,6 +4,7 @@ import 'package:kdkd_mobile/common/bottom_navigation_bar/custom_bottom_nav_bar.d
 import 'package:kdkd_mobile/common/button/custom_button_add.dart';
 import 'package:kdkd_mobile/common/modal/custom_bottom_modal.dart';
 import 'package:kdkd_mobile/feature/parent_main/pages/parent_main_page.dart';
+import 'package:kdkd_mobile/feature/parent_mission/pages/parent_mission_page.dart';
 
 class ParentRootPage extends StatefulWidget {
   const ParentRootPage({super.key});
@@ -19,7 +20,7 @@ class _ParentRootPageState extends State<ParentRootPage> {
   final List<Widget> _widgetOptions = <Widget>[
     const ParentMainPage(), // 홈
     const Center(child: Text('Wallet Page')), // 모으기
-    const Center(child: Text('Mission Page')), // 미션
+    const ParentMissionPage(), // 미션
     const Center(child: Text('Profile Page')), // 프로필
   ];
 
@@ -62,9 +63,7 @@ class _ParentRootPageState extends State<ParentRootPage> {
       appBar: CustomAppBar(
         isLogo: _selectedIndex == 0,
         title: _selectedIndex == 0 ? null : _appBarTitles[_selectedIndex],
-        actionType: _selectedIndex == 3
-            ? AppBarActionType.setting
-            : AppBarActionType.notification,
+        actionType: _selectedIndex == 3 ? AppBarActionType.setting : AppBarActionType.notification,
       ),
       body: PageView(
         controller: _pageController,
@@ -79,9 +78,7 @@ class _ParentRootPageState extends State<ParentRootPage> {
         currentIndex: _selectedIndex,
         onTap: _onItemTapped,
       ),
-      floatingActionButton: _selectedIndex == 1
-          ? CustomButtonAdd(onPressed: () => _openBottomSheet(context))
-          : null,
+      floatingActionButton: _selectedIndex == 1 ? CustomButtonAdd(onPressed: () => _openBottomSheet(context)) : null,
     );
   }
 }
