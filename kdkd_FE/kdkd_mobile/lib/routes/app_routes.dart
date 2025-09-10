@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:kdkd_mobile/feature/child/pages/child_main_page.dart';
+import 'package:kdkd_mobile/feature/child_main/pages/child_main_page.dart';
 import 'package:kdkd_mobile/feature/common/pages/splash_page.dart';
 import 'package:kdkd_mobile/feature/home/pages/home_page.dart';
 import 'package:kdkd_mobile/feature/parent_main/pages/parent_main_create_code_page.dart';
@@ -39,8 +39,10 @@ CustomTransitionPage<T> _slidePage<T>({
 }
 
 /// 페이드 전환 (원하면 라우트별로 사용)
-CustomTransitionPage<T> _fadePage<T>(
-    {required Widget child, required LocalKey key}) {
+CustomTransitionPage<T> _fadePage<T>({
+  required Widget child,
+  required LocalKey key,
+}) {
   return CustomTransitionPage<T>(
     key: key,
     child: child,
@@ -50,14 +52,15 @@ CustomTransitionPage<T> _fadePage<T>(
 }
 
 final GoRouter appRouter = GoRouter(
-  initialLocation: AppRoutes.parentMainCreateCode,
+  initialLocation: AppRoutes.childMain,
   routes: [
     GoRoute(
       path: AppRoutes.home,
       pageBuilder: (context, state) => _slidePage(
-          child: const HomePage(),
-          key: state.pageKey,
-          begin: const Offset(0, 0)), // 홈은 전환 없음
+        child: const HomePage(),
+        key: state.pageKey,
+        begin: const Offset(0, 0),
+      ), // 홈은 전환 없음
     ),
     GoRoute(
       path: AppRoutes.login,
@@ -77,17 +80,23 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: AppRoutes.parentMainRegisterAccount,
       pageBuilder: (context, state) => _slidePage(
-          child: const ParentMainRegisterAccountPage(), key: state.pageKey),
+        child: const ParentMainRegisterAccountPage(),
+        key: state.pageKey,
+      ),
     ),
     GoRoute(
       path: AppRoutes.parentMainCreateCode,
       pageBuilder: (context, state) => _slidePage(
-          child: const ParentMainCreateCodePage(), key: state.pageKey),
+        child: const ParentMainCreateCodePage(),
+        key: state.pageKey,
+      ),
     ),
     GoRoute(
       path: AppRoutes.childMain,
       pageBuilder: (context, state) => _slidePage(
-          child: const ChildMainPage(), key: state.pageKey), // 로그인은 페이드
+        child: const ChildMainPage(),
+        key: state.pageKey,
+      ), // 로그인은 페이드
     ),
   ],
 );

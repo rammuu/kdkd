@@ -86,7 +86,6 @@ class LoginPage extends StatelessWidget {
               ],
             ),
           ),
-
           SizedBox(height: 178),
           Container(
             width: 335,
@@ -120,7 +119,6 @@ class LoginPage extends StatelessWidget {
           Container(
             width: 335,
             height: 52,
-
             decoration: BoxDecoration(
               color: Color(0xffFFE812),
               borderRadius: BorderRadius.circular(10),
