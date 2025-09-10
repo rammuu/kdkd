@@ -3,7 +3,9 @@ import 'package:go_router/go_router.dart';
 import 'package:kdkd_mobile/feature/child/pages/child_main_page.dart';
 import 'package:kdkd_mobile/feature/common/pages/splash_page.dart';
 import 'package:kdkd_mobile/feature/home/pages/home_page.dart';
-import 'package:kdkd_mobile/feature/parent/pages/parent_root_page.dart';
+import 'package:kdkd_mobile/feature/parent_main/pages/parent_main_create_code_page.dart';
+import 'package:kdkd_mobile/feature/parent_main/pages/parent_main_register_account_page.dart';
+import 'package:kdkd_mobile/feature/parent_main/pages/parent_root_page.dart';
 
 import '../feature/auth/pages/login/login_page.dart';
 
@@ -14,6 +16,9 @@ class AppRoutes {
 
   static const parentRoot = '/parent';
   static const childMain = '/child/main';
+
+  static const parentMainRegisterAccount = '/parent/register-account';
+  static const parentMainCreateCode = '/parent/create-code';
 }
 
 /// 공통 전환: 기본 슬라이드
@@ -26,61 +31,52 @@ CustomTransitionPage<T> _slidePage<T>({
     key: key,
     child: child,
     transitionsBuilder: (context, animation, secondaryAnimation, child) {
-      final tween = Tween(
-        begin: begin,
-        end: Offset.zero,
-      ).chain(CurveTween(curve: Curves.easeOutCubic));
+      final tween = Tween(begin: begin, end: Offset.zero).chain(CurveTween(curve: Curves.easeOutCubic));
       return SlideTransition(position: animation.drive(tween), child: child);
     },
   );
 }
 
 /// 페이드 전환 (원하면 라우트별로 사용)
-CustomTransitionPage<T> _fadePage<T>({
-  required Widget child,
-  required LocalKey key,
-}) {
+CustomTransitionPage<T> _fadePage<T>({required Widget child, required LocalKey key}) {
   return CustomTransitionPage<T>(
     key: key,
     child: child,
-    transitionsBuilder: (context, a, sa, child) =>
-        FadeTransition(opacity: a, child: child),
+    transitionsBuilder: (context, a, sa, child) => FadeTransition(opacity: a, child: child),
   );
 }
 
 final GoRouter appRouter = GoRouter(
-  initialLocation: AppRoutes.parentRoot,
+  initialLocation: AppRoutes.login,
   routes: [
     GoRoute(
       path: AppRoutes.home,
-      pageBuilder: (context, state) => _slidePage(
-        child: const HomePage(),
-        key: state.pageKey,
-        begin: const Offset(0, 0),
-      ), // 홈은 전환 없음
+      pageBuilder: (context, state) =>
+          _slidePage(child: const HomePage(), key: state.pageKey, begin: const Offset(0, 0)), // 홈은 전환 없음
     ),
     GoRoute(
       path: AppRoutes.login,
-      pageBuilder: (context, state) =>
-          _slidePage(child: const LoginPage(), key: state.pageKey), // 로그인은 페이드
+      pageBuilder: (context, state) => _slidePage(child: const LoginPage(), key: state.pageKey), // 로그인은 페이드
     ),
     GoRoute(
       path: AppRoutes.splash,
-      pageBuilder: (context, state) =>
-          _slidePage(child: const SplashPage(), key: state.pageKey), // 로그인은 페이드
+      pageBuilder: (context, state) => _slidePage(child: const SplashPage(), key: state.pageKey), // 로그인은 페이드
     ),
-
     GoRoute(
       path: AppRoutes.parentRoot,
-      pageBuilder: (context, state) =>
-          _slidePage(child: const ParentRootPage(), key: state.pageKey),
+      pageBuilder: (context, state) => _slidePage(child: const ParentRootPage(), key: state.pageKey),
+    ),
+    GoRoute(
+      path: AppRoutes.parentMainRegisterAccount,
+      pageBuilder: (context, state) => _slidePage(child: const ParentMainRegisterAccountPage(), key: state.pageKey),
+    ),
+    GoRoute(
+      path: AppRoutes.parentMainCreateCode,
+      pageBuilder: (context, state) => _slidePage(child: const ParentMainCreateCodePage(), key: state.pageKey),
     ),
     GoRoute(
       path: AppRoutes.childMain,
-      pageBuilder: (context, state) => _slidePage(
-        child: const ChildMainPage(),
-        key: state.pageKey,
-      ), // 로그인은 페이드
+      pageBuilder: (context, state) => _slidePage(child: const ChildMainPage(), key: state.pageKey), // 로그인은 페이드
     ),
   ],
 );
