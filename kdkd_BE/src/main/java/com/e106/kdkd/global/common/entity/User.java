@@ -28,7 +28,7 @@ import java.time.LocalDateTime;
 )
 public class User {
     @Id
-    @Column(name = "user_uuid", length = 36, nullable = false)
+    @Column(name = "user_uuid", columnDefinition = "CHAR(36)", nullable = false)
     private String userUuid;
 
     @Column(length = 100, nullable = false)

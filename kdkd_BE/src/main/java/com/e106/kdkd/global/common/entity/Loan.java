@@ -29,6 +29,7 @@ public class Loan {
     @Column(name = "loan_amount", nullable = false)
     private Long loanAmount;
 
+    @Builder.Default
     @Column(name = "loan_repayment", nullable = false)
     private Long loanRepayment = 0L;
 

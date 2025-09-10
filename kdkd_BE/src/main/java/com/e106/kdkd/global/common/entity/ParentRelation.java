@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 @Table(name = "parent_relation")
 public class ParentRelation {
     @Id
-    @Column(name = "relation_uuid", length = 36)
+    @Column(name = "relation_uuid", columnDefinition = "CHAR(36)")
     private String relationUuid;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
