@@ -13,7 +13,8 @@ class GoogleLogin implements ISocialLogin {
       _googleSignIn
           .initialize(
         // clientId: "YOUR_WEB_CLIENT_ID.apps.googleusercontent.com",
-        serverClientId: "259625183858-9uliqh3j9srdi6i1osfbml1sl8m8l7fb.apps.googleusercontent.com",
+        // serverClientId: "259625183858-9uliqh3j9srdi6i1osfbml1sl8m8l7fb.apps.googleusercontent.com",
+        serverClientId: "678298547490-05m9olv676jb5jfjkltnrnfjllc1la64.apps.googleusercontent.com",
       )
           .then((_) {
         // 인증 이벤트 리스너

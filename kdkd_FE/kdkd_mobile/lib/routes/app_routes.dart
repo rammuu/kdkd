@@ -98,7 +98,6 @@ final GoRouter appRouter = GoRouter(
       path: AppRoutes.parentMainHistory,
       pageBuilder: (context, state) => _slidePage(child: const ParentMainHistoryPage(), key: state.pageKey),
     ),
-
     GoRoute(
       path: AppRoutes.childMain,
       pageBuilder: (context, state) => _slidePage(child: const ChildMainPage(), key: state.pageKey), // 로그인은 페이드
