@@ -8,10 +8,13 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
+
+import java.util.List;
 
 @Slf4j
 @Service
@@ -35,6 +38,156 @@ public class BankServiceImpl implements BankService {
 
     @Value("${SSAFY_DEMAND_DEPOSIT_CREATE_PATH}")
     private String createDepositPath;
+
+    @Value("${SSAFY_DEMAND_DEPOSIT_LIST_PATH}")
+    private String listPath;
+
+    @Value("${SSAFY_DEMAND_DEPOSIT_ACCOUNT_LIST_PATH}")
+    private String accountListPath;
+
+    @Value("${SSAFY_DEMAND_DEPOSIT_ACCOUNT_HOLDER_PATH}")
+    private String accountHolderPath;
+
+    @Override
+    public ResponseEnvelope<DemandDepositAccountHolder> inquireDemandDepositAccountHolderName(String accountNo) {
+        // 1) Header (userKey 필요)
+        RequestHeader header = HeaderFactory.of("inquireDemandDepositAccountHolderName", apiKey, userKey);
+
+        // 2) 요청 JSON: Header + accountNo
+        ObjectNode root = objectMapper.createObjectNode();
+        root.set("Header", objectMapper.valueToTree(header));
+        root.put("accountNo", accountNo);
+
+        try {
+            log.info("[BankAPI][inquireDemandDepositAccountHolderName] request JSON = \n{}",
+                    objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(root));
+
+            ResponseEnvelope<DemandDepositAccountHolder> resp = bankWebClient.post()
+                    .uri(baseUrl + accountHolderPath)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .bodyValue(root)
+                    .retrieve()
+                    .onStatus(s -> s.isError(), clientResponse ->
+                            clientResponse.bodyToMono(String.class).flatMap(errorBody -> {
+                                log.error("[BankAPI][inquireDemandDepositAccountHolderName] error body = \n{}", errorBody);
+                                try {
+                                    ResponseEnvelope<?> errorResp = objectMapper.readValue(
+                                            errorBody,
+                                            objectMapper.getTypeFactory()
+                                                    .constructParametricType(ResponseEnvelope.class, Object.class)
+                                    );
+                                    return Mono.error(new BankApiException(errorResp));
+                                } catch (Exception parseEx) {
+                                    return Mono.error(new RuntimeException("Bank API error, raw=" + errorBody, parseEx));
+                                }
+                            })
+                    )
+                    .bodyToMono(new ParameterizedTypeReference<ResponseEnvelope<DemandDepositAccountHolder>>() {})
+                    .block();
+
+            log.info("[BankAPI][inquireDemandDepositAccountHolderName] parsed response = {}", resp);
+            return resp;
+
+        } catch (Exception e) {
+            log.error("[BankAPI][inquireDemandDepositAccountHolderName] error", e);
+            throw new RuntimeException("Bank API call failed", e);
+        }
+    }
+
+
+    @Override
+    public ResponseEnvelope<List<DemandDepositAccountItem>> inquireDemandDepositAccountList() {
+        // 1) Header (userKey 포함)
+        RequestHeader header = HeaderFactory.of("inquireDemandDepositAccountList", apiKey, userKey);
+
+        // 2) 요청 JSON (Header만)
+        ObjectNode root = objectMapper.createObjectNode();
+        root.set("Header", objectMapper.valueToTree(header));
+
+        try {
+            log.info("[BankAPI][inquireDemandDepositAccountList] request JSON = \n{}",
+                    objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(root));
+
+            ResponseEnvelope<List<DemandDepositAccountItem>> resp = bankWebClient.post()
+                    .uri(baseUrl + accountListPath)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .bodyValue(root)
+                    .retrieve()
+                    .onStatus(s -> s.isError(), clientResponse ->
+                            clientResponse.bodyToMono(String.class).flatMap(errorBody -> {
+                                log.error("[BankAPI][inquireDemandDepositAccountList] error body = \n{}", errorBody);
+                                try {
+                                    ResponseEnvelope<?> errorResp = objectMapper.readValue(
+                                            errorBody,
+                                            objectMapper.getTypeFactory()
+                                                    .constructParametricType(ResponseEnvelope.class, Object.class)
+                                    );
+                                    return Mono.error(new BankApiException(errorResp));
+                                } catch (Exception parseEx) {
+                                    return Mono.error(new RuntimeException("Bank API error, raw=" + errorBody, parseEx));
+                                }
+                            })
+                    )
+                    .bodyToMono(new ParameterizedTypeReference<ResponseEnvelope<List<DemandDepositAccountItem>>>() {})
+                    .block();
+
+            log.info("[BankAPI][inquireDemandDepositAccountList] parsed response = {}", resp);
+            return resp;
+
+        } catch (Exception e) {
+            log.error("[BankAPI][inquireDemandDepositAccountList] error", e);
+            throw new RuntimeException("Bank API call failed", e);
+        }
+    }
+
+    @Override
+    public ResponseEnvelope<List<CreateDemandDepositRec>> inquireDemandDepositList() {
+        // Header (userKey 없음)
+        RequestHeader header = HeaderFactory.of("inquireDemandDepositList", apiKey);
+
+        // 평탄화 JSON: Header만
+        ObjectNode root = objectMapper.createObjectNode();
+        root.set("Header", objectMapper.valueToTree(header));
+
+        try {
+            String reqJson = objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(root);
+            log.info("[BankAPI][inquireDemandDepositList] request JSON = \n{}", reqJson);
+
+            // 단일 호출: 에러시 서버 바디 파싱 -> 예외
+            ResponseEnvelope<List<CreateDemandDepositRec>> resp = bankWebClient.post()
+                    .uri(baseUrl + listPath)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .bodyValue(root)
+                    .retrieve()
+                    .onStatus(s -> s.isError(), clientResponse ->
+                            clientResponse.bodyToMono(String.class).flatMap(errorBody -> {
+                                log.error("[BankAPI][inquireDemandDepositList] error body = \n{}", errorBody);
+                                try {
+                                    ResponseEnvelope<?> errorResp = objectMapper.readValue(
+                                            errorBody,
+                                            objectMapper.getTypeFactory()
+                                                    .constructParametricType(ResponseEnvelope.class, Object.class)
+                                    );
+                                    return Mono.error(new BankApiException(errorResp));
+                                } catch (Exception parseEx) {
+                                    return Mono.error(new RuntimeException("Bank API error, raw=" + errorBody, parseEx));
+                                }
+                            })
+                    )
+                    .bodyToMono(new ParameterizedTypeReference<ResponseEnvelope<List<CreateDemandDepositRec>>>() {})
+                    .block();
+
+            log.info("[BankAPI][inquireDemandDepositList] parsed response = {}", resp);
+            return resp;
+
+        } catch (Exception e) {
+            log.error("[BankAPI][inquireDemandDepositList] error", e);
+            throw new RuntimeException("Bank API call failed", e);
+        }
+    }
 
     @Override
     public ResponseEnvelope<CreateDemandDepositAccountRec> createDemandDepositAccount(String accountTypeUniqueNo) {
