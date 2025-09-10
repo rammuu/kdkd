@@ -169,7 +169,6 @@ FORCE_ALL : ${env.FORCE_ALL}
           BE_COMPOSE_DIR="kdkd_BE"
           COMPOSE_FILE_NAME="${BE_COMPOSE_FILE_NAME:-docker-compose.yml}"
 
-          echo "[BE] compose dir: $BE_COMPOSE_DIR"
           [ -f "$BE_COMPOSE_DIR/$COMPOSE_FILE_NAME" ] || { echo "[BE][ERROR] not found: $BE_COMPOSE_DIR/$COMPOSE_FILE_NAME"; exit 1; }
 
           # docker, docker compose 가용성 체크
@@ -179,34 +178,24 @@ FORCE_ALL : ${env.FORCE_ALL}
           export DOCKER_BUILDKIT=${DOCKER_BUILDKIT}
           export COMPOSE_DOCKER_CLI_BUILD=${COMPOSE_DOCKER_CLI_BUILD}
 
-          # .env 있으면 자동 로드
-          if [ -f "$BE_COMPOSE_DIR/.env" ]; then echo "[BE] .env detected"; fi
+          # .env 로드
+          mkdir -p "$BE_COMPOSE_DIR"
+          tr -d '\\r' < "$ENVFILE" > "$BE_COMPOSE_DIR/.env"
 
           cd "$BE_COMPOSE_DIR"
 
           # 이미지 빌드 & 컨테이너 재기동
           if docker compose version >/dev/null 2>&1; then
-            docker compose pull || true
-            docker compose build --parallel
-            docker compose up -d --remove-orphans
+            docker compose --env-file .env pull || true
+            docker compose --env-file .env build --parallel
+            docker compose --env-file .env up -d --remove-orphans
+            docker compose --env-file .env ps
           else
-            docker-compose pull || true
-            docker-compose build
-            docker-compose up -d --remove-orphans
+            docker-compose --env-file .env pull || true
+            docker-compose --env-file .env build
+            docker-compose --env-file .env up -d --remove-orphans
+            docker-compose --env-file .env ps
           fi
-
-          # 상태 확인
-          (docker compose ps || docker-compose ps) || true
-          echo "[BE] checking ports in use:"
-          ss -lntp | awk 'NR==1 || /:8080|:80|:443/ {print}' || true
-
-          # Health Check
-          if docker compose version >/dev/null 2>&1; then
-            HC=\$(docker compose ps --format json | jq -r '.[].Health' 2>/dev/null | tr -d '\\n')
-          else
-            HC=\$(docker-compose ps --services | xargs -I{} docker inspect --format='{{json .State.Health}}' {} 2>/dev/null | tr -d '\\n')
-          fi
-          echo "[BE] health: \${HC:-n/a}"
         '''
       }
     }
