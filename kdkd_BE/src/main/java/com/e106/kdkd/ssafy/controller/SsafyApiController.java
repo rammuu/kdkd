@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/api/ssafy")
-@Tag(name = "Ssafy API", description = "SSAFY API 키 발급/재발급 , 회원 등록/검색")
+@Tag(name = "Ssafy API", description = "SSAFY key 발급 및 회원관리")
 public class SsafyApiController {
 
     private final SsafyApiService ssafyApiService; // 인터페이스 타입으로 주입
@@ -23,7 +23,7 @@ public class SsafyApiController {
     }
 
     @GetMapping("/reissue")
-    @Operation(summary = "SSAFY Api key 재발급")
+    @Operation(summary = "SSAFY Api key 재발급, 누르지마시오.")
     public ResponseEntity<?> reIssue() {
         return ResponseEntity.ok(ssafyApiService.reIssueApiKey());
     }
@@ -34,7 +34,7 @@ public class SsafyApiController {
         return ResponseEntity.ok(ssafyApiService.enrollMember(req.getUserEmail()));
     }
 
-    @PostMapping("/member/search")
+    @GetMapping("/member/search")
     @Operation(summary = "SSAFY 회원 조회")
     public ResponseEntity<?> search(@RequestBody SsafyMemberEnrollRequest req) {
         return ResponseEntity.ok(ssafyApiService.searchMember(req.getUserEmail()));
