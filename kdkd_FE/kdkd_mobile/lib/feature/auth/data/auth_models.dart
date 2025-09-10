@@ -4,13 +4,13 @@ class LoginRequest {
   Map<String, dynamic> toJson() => {'email': email, 'password': password};
 }
 
-class AuthToken {
+class AuthModel {
   final String accessToken, refreshToken;
-  const AuthToken({required this.accessToken, required this.refreshToken});
-  factory AuthToken.fromJson(Map<String, dynamic> j) =>
-      AuthToken(accessToken: j['accessToken'], refreshToken: j['refreshToken']);
+  const AuthModel({required this.accessToken, required this.refreshToken});
+  factory AuthModel.fromJson(Map<String, dynamic> j) =>
+      AuthModel(accessToken: j['accessToken'], refreshToken: j['refreshToken']);
   Map<String, dynamic> toJson() => {
-    'accessToken': accessToken,
-    'refreshToken': refreshToken,
-  };
+        'accessToken': accessToken,
+        'refreshToken': refreshToken,
+      };
 }
