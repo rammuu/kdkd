@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kdkd_mobile/common/appbar/custom_app_bar.dart';
 import 'package:kdkd_mobile/common/modal/custom_bottom_modal.dart';
-import 'package:kdkd_mobile/common/text_field/custom_text_field.dart';
+import 'package:kdkd_mobile/common/text_field/custom_text_field_with_label.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/feature/parent_main/providers/account_provider.dart';
 
@@ -27,39 +27,45 @@ class ParentMainRegisterAccountPage extends ConsumerWidget {
 
               // 은행 선택
               // ! 백엔드에 어떻게 넘겨줄지 논의 필요
-              _RenderInput(
-                title: "은행",
-                value: account.bank,
-                readOnly: true,
-                onTap: () async {
-                  final selectedBank = await showBankPicker(context);
+              SliverToBoxAdapter(
+                child: CustomTextFieldWithLabel(
+                  title: "은행",
+                  value: account.bank,
+                  readOnly: true,
+                  onTap: () async {
+                    final selectedBank = await showBankPicker(context);
 
-                  if (selectedBank != null) {
-                    ref.read(accountProvider.notifier).setBank(selectedBank);
-                  }
-                },
+                    if (selectedBank != null) {
+                      ref.read(accountProvider.notifier).setBank(selectedBank);
+                    }
+                  },
+                ),
               ),
 
               // 계좌번호
               // !TODO 계좌번호 자동 하이픈 추가, 길이 제한
-              _RenderInput(
-                title: "계좌번호",
-                value: account.account,
-                keyboardType: TextInputType.number,
-                onChanged: (value) {
-                  ref.read(accountProvider.notifier).setAccount(value);
-                },
+              SliverToBoxAdapter(
+                child: CustomTextFieldWithLabel(
+                  title: "계좌번호",
+                  value: account.account,
+                  keyboardType: TextInputType.number,
+                  onChanged: (value) {
+                    ref.read(accountProvider.notifier).setAccount(value);
+                  },
+                ),
               ),
 
               // 비밀번호
-              _RenderInput(
-                title: "비밀번호",
-                value: account.password,
-                keyboardType: TextInputType.number,
-                obscureText: true,
-                onChanged: (value) {
-                  ref.read(accountProvider.notifier).setPassword(value);
-                },
+              SliverToBoxAdapter(
+                child: CustomTextFieldWithLabel(
+                  title: "비밀번호",
+                  value: account.password,
+                  keyboardType: TextInputType.number,
+                  obscureText: true,
+                  onChanged: (value) {
+                    ref.read(accountProvider.notifier).setPassword(value);
+                  },
+                ),
               ),
 
               // 등록 버튼
@@ -148,53 +154,6 @@ class _RenderCard extends StatelessWidget {
             // ! Add Button 추가
             child: const Center(),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _RenderInput extends StatelessWidget {
-  const _RenderInput({
-    super.key,
-    required this.title,
-    this.value,
-    this.onChanged,
-    this.onTap,
-    this.keyboardType,
-    this.obscureText = false,
-    this.readOnly = false,
-  });
-
-  final String title;
-  final String? value;
-  final ValueChanged<String>? onChanged;
-  final VoidCallback? onTap;
-  final TextInputType? keyboardType;
-  final bool obscureText;
-  final bool readOnly;
-
-  @override
-  Widget build(BuildContext context) {
-    return SliverToBoxAdapter(
-      child: Padding(
-        padding: const EdgeInsets.only(top: 24, left: 36, right: 36),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              title,
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.darkGray),
-            ),
-            CustomTextField(
-              value: value,
-              onChanged: onChanged,
-              onTap: onTap,
-              readOnly: readOnly,
-              keyboardType: keyboardType,
-              obscureText: obscureText,
-            ),
-          ],
         ),
       ),
     );
