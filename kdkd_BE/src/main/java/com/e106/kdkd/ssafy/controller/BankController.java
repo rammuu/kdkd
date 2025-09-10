@@ -1,9 +1,8 @@
 package com.e106.kdkd.ssafy.controller;
 
-import com.e106.kdkd.ssafy.dto.CreateDemandDepositAccountRec;
-import com.e106.kdkd.ssafy.dto.CreateDemandDepositRec;
-import com.e106.kdkd.ssafy.dto.ResponseEnvelope;
+import com.e106.kdkd.ssafy.dto.*;
 import com.e106.kdkd.ssafy.service.BankService;
+import com.e106.kdkd.ssafy.util.BankApiException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -14,6 +13,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/banks")
 @RequiredArgsConstructor
@@ -21,6 +22,31 @@ import org.springframework.web.bind.annotation.*;
 public class BankController {
 
     private final BankService bankService;
+
+    @Operation(summary = "수시입출금 계좌 소유주명 조회")
+    @GetMapping("/demand-deposit/account/holder")
+    public ResponseEntity<ResponseEnvelope<DemandDepositAccountHolder>> inquireDemandDepositAccountHolderName(
+            @Parameter(description = "조회할 계좌번호", required = true, example = "0016174648358792")
+            @RequestParam String accountNo
+    ) {
+        var res = bankService.inquireDemandDepositAccountHolderName(accountNo);
+        return ResponseEntity.ok(res);
+    }
+
+
+    @Operation(summary = "수시입출금 계좌 목록 조회")
+    @GetMapping("/demand-deposit/accounts")
+    public ResponseEntity<ResponseEnvelope<List<DemandDepositAccountItem>>> inquireDemandDepositAccountList() {
+        var res = bankService.inquireDemandDepositAccountList();
+        return ResponseEntity.ok(res);
+    }
+
+    @Operation(summary = "수시입출금 상품 목록 조회")
+    @GetMapping("/demand-deposit/list")
+    public ResponseEntity<ResponseEnvelope<List<CreateDemandDepositRec>>> inquireDemandDepositList() {
+        var res = bankService.inquireDemandDepositList();
+        return ResponseEntity.ok(res);
+    }
 
     @Operation(
             summary = "수시입출금 상품 등록",
@@ -49,6 +75,12 @@ public class BankController {
     ) {
         var res = bankService.createDemandDepositAccount(accountTypeUniqueNo);
         return ResponseEntity.ok(res);
+    }
+
+    // 기존 createDemandDepositAccount(...) 및 @ExceptionHandler(BankApiException) 유지
+    @ExceptionHandler(BankApiException.class)
+    public ResponseEntity<ResponseEnvelope<?>> handleBankApiException(BankApiException e) {
+        return ResponseEntity.badRequest().body(e.getErrorResponse());
     }
 
 }
