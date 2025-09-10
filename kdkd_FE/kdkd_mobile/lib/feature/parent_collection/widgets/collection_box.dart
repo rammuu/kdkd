@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
+import 'package:kdkd_mobile/routes/app_routes.dart';
 
 class CollectionBox extends StatelessWidget {
   const CollectionBox({super.key});
@@ -65,71 +67,76 @@ class _CollectionBoxItem extends StatelessWidget {
     final progress = saved / price;
     final remaining = price - saved;
 
-    return Container(
-      width: 320,
-      margin: const EdgeInsets.symmetric(horizontal: 8),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, 4))],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 44.43,
-                height: 18.88,
-                decoration: BoxDecoration(
-                  color: AppColors.violet,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Center(
-                  child: const Text(
-                    'D-7',
-                    style: TextStyle(
-                      color: AppColors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
+    return GestureDetector(
+      onTap: () {
+        context.push(AppRoutes.parentCollectionDetail);
+      },
+      child: Container(
+        width: 320,
+        margin: const EdgeInsets.symmetric(horizontal: 8),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, 4))],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 44.43,
+                  height: 18.88,
+                  decoration: BoxDecoration(
+                    color: AppColors.violet,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Center(
+                    child: const Text(
+                      'D-7',
+                      style: TextStyle(
+                        color: AppColors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                name,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
+                const SizedBox(width: 8),
+                Text(
+                  name,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
+              ],
+            ),
+            Spacer(),
+            Text(
+              '목표금액 $price원 까지',
+              style: const TextStyle(
+                color: AppColors.black,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                letterSpacing: -.5,
               ),
-            ],
-          ),
-          Spacer(),
-          Text(
-            '목표금액 $price원 까지',
-            style: const TextStyle(
-              color: AppColors.black,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              letterSpacing: -.5,
             ),
-          ),
-          const SizedBox(height: 4),
-          const SizedBox(height: 4),
-          Text(
-            '$remaining 원 남았어요!',
-            style: const TextStyle(
-              color: AppColors.black,
-              fontWeight: FontWeight.bold,
-              fontSize: 20,
-              letterSpacing: -.5,
+            const SizedBox(height: 4),
+            const SizedBox(height: 4),
+            Text(
+              '$remaining 원 남았어요!',
+              style: const TextStyle(
+                color: AppColors.black,
+                fontWeight: FontWeight.bold,
+                fontSize: 20,
+                letterSpacing: -.5,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
