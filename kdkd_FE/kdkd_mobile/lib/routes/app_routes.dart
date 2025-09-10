@@ -27,6 +27,8 @@ class AppRoutes {
   static const parentMainRegisterAccount = '/parent/register-account';
   static const parentMainCreateCode = '/parent/create-code';
   static const parentMainHistory = '/parent/history';
+
+  static const parentMission = '/parent/mission';
 }
 
 /// 공통 전환: 기본 슬라이드
@@ -55,7 +57,7 @@ CustomTransitionPage<T> _fadePage<T>({required Widget child, required LocalKey k
 }
 
 final GoRouter appRouter = GoRouter(
-  initialLocation: AppRoutes.parentMainHistory,
+  initialLocation: AppRoutes.parentRoot,
   routes: [
     GoRoute(
       path: AppRoutes.home,
