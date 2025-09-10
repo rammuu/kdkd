@@ -36,7 +36,7 @@ public class SsafyApiController {
 
     @GetMapping("/member/search")
     @Operation(summary = "SSAFY 회원 조회")
-    public ResponseEntity<?> search(@RequestBody SsafyMemberEnrollRequest req) {
-        return ResponseEntity.ok(ssafyApiService.searchMember(req.getUserEmail()));
+    public ResponseEntity<?> search(@RequestParam("userEmail") String userEmail) {
+        return ResponseEntity.ok(ssafyApiService.searchMember(userEmail));
     }
 }
