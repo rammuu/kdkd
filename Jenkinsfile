@@ -163,40 +163,42 @@ FORCE_ALL : ${env.FORCE_ALL}
         }
       }
       steps {
-        sh '''
-          set -e
-          # compose 파일 주소
-          BE_COMPOSE_DIR="kdkd_BE"
-          COMPOSE_FILE_NAME="${BE_COMPOSE_FILE_NAME:-docker-compose.yml}"
+        withCredentials([file(credentialsId: 'env_secretfile_credential', variable: 'ENVFILE')]) {
+          sh '''
+            set -e
+            # compose 파일 주소
+            BE_COMPOSE_DIR="kdkd_BE"
+            COMPOSE_FILE_NAME="${BE_COMPOSE_FILE_NAME:-docker-compose.yml}"
 
-          [ -f "$BE_COMPOSE_DIR/$COMPOSE_FILE_NAME" ] || { echo "[BE][ERROR] not found: $BE_COMPOSE_DIR/$COMPOSE_FILE_NAME"; exit 1; }
+            [ -f "$BE_COMPOSE_DIR/$COMPOSE_FILE_NAME" ] || { echo "[BE][ERROR] not found: $BE_COMPOSE_DIR/$COMPOSE_FILE_NAME"; exit 1; }
 
-          # docker, docker compose 가용성 체크
-          command -v docker >/dev/null 2>&1 || { echo "[BE][ERROR] docker 미설치"; exit 1; }
-          docker compose version >/dev/null 2>&1 || command -v docker-compose >/dev/null 2>&1 || { echo "[BE][ERROR] docker compose 미설치"; exit 1; }
+            # docker, docker compose 가용성 체크
+            command -v docker >/dev/null 2>&1 || { echo "[BE][ERROR] docker 미설치"; exit 1; }
+            docker compose version >/dev/null 2>&1 || command -v docker-compose >/dev/null 2>&1 || { echo "[BE][ERROR] docker compose 미설치"; exit 1; }
 
-          export DOCKER_BUILDKIT=${DOCKER_BUILDKIT}
-          export COMPOSE_DOCKER_CLI_BUILD=${COMPOSE_DOCKER_CLI_BUILD}
+            export DOCKER_BUILDKIT=${DOCKER_BUILDKIT}
+            export COMPOSE_DOCKER_CLI_BUILD=${COMPOSE_DOCKER_CLI_BUILD}
 
-          # .env 로드
-          mkdir -p "$BE_COMPOSE_DIR"
-          tr -d '\\r' < "$ENVFILE" > "$BE_COMPOSE_DIR/.env"
+            # .env 로드
+            mkdir -p "$BE_COMPOSE_DIR"
+            tr -d '\\r' < "$ENVFILE" > "$BE_COMPOSE_DIR/.env"
 
-          cd "$BE_COMPOSE_DIR"
+            cd "$BE_COMPOSE_DIR"
 
-          # 이미지 빌드 & 컨테이너 재기동
-          if docker compose version >/dev/null 2>&1; then
-            docker compose --env-file .env pull || true
-            docker compose --env-file .env build --parallel
-            docker compose --env-file .env up -d --remove-orphans
-            docker compose --env-file .env ps
-          else
-            docker-compose --env-file .env pull || true
-            docker-compose --env-file .env build
-            docker-compose --env-file .env up -d --remove-orphans
-            docker-compose --env-file .env ps
-          fi
-        '''
+            # 이미지 빌드 & 컨테이너 재기동
+            if docker compose version >/dev/null 2>&1; then
+              docker compose --env-file .env pull || true
+              docker compose --env-file .env build --parallel
+              docker compose --env-file .env up -d --remove-orphans
+              docker compose --env-file .env ps
+            else
+              docker-compose --env-file .env pull || true
+              docker-compose --env-file .env build
+              docker-compose --env-file .env up -d --remove-orphans
+              docker-compose --env-file .env ps
+            fi
+          '''
+        }
       }
     }
 
