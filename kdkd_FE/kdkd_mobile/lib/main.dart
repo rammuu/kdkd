@@ -6,6 +6,8 @@ import 'package:kdkd_mobile/routes/app_routes.dart';
 import 'core/config/app_config.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+
   runApp(
     ProviderScope(
       overrides: [
@@ -16,7 +18,6 @@ void main() {
           ),
         ),
       ],
-      
       child: const MyApp(),
     ),
   );
@@ -29,7 +30,7 @@ class MyApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
-      routerConfig: appRouter, // ✅ GoRouter 적용
+      routerConfig: appRouter,
       theme: buildAppTheme(),
     );
   }
