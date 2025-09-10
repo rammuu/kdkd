@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
 @Table(name = "save_box")
 public class SaveBox {
     @Id
-    @Column(name = "box_uuid", length = 36)
+    @Column(name = "box_uuid", columnDefinition = "CHAR(36)")
     private String boxUuid;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
