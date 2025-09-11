@@ -34,7 +34,8 @@ class _RenderText extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(top: 24, left: 36, right: 36),
-      child: Text(title, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
+      child: Text(title,
+          style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
     );
   }
 }
@@ -50,7 +51,8 @@ class _RenderCard extends StatelessWidget {
       child: AspectRatio(
         aspectRatio: 16 / 9,
         child: Container(
-          decoration: BoxDecoration(color: AppColors.violet, borderRadius: BorderRadius.circular(16)),
+          decoration: BoxDecoration(
+              color: AppColors.violet, borderRadius: BorderRadius.circular(16)),
           // ! Add Button 추가
           child: Center(),
         ),
