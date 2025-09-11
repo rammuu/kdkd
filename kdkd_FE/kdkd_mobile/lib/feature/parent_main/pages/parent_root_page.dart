@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:kdkd_mobile/common/appbar/custom_app_bar.dart';
 import 'package:kdkd_mobile/common/bottom_navigation_bar/custom_bottom_nav_bar.dart';
 import 'package:kdkd_mobile/common/modal/custom_bottom_modal.dart';
+import 'package:kdkd_mobile/feature/common/pages/profile_page.dart';
 import 'package:kdkd_mobile/feature/parent_collection/pages/parent_collection_page.dart';
 import 'package:kdkd_mobile/feature/parent_main/pages/parent_main_page.dart';
 import 'package:kdkd_mobile/feature/parent_mission/pages/parent_mission_page.dart';
@@ -21,7 +22,7 @@ class _ParentRootPageState extends State<ParentRootPage> {
     const ParentMainPage(), // 홈
     const ParentCollectionPage(), // 모으기
     const ParentMissionPage(), // 미션
-    const Center(child: Text('Profile Page')), // 프로필
+    const ProfilePage(), // 프로필
   ];
 
   static const List<String> _appBarTitles = [
