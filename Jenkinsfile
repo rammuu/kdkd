@@ -202,87 +202,39 @@ FORCE_ALL : ${env.FORCE_ALL}
       }
     }
 
-    stage('프론트엔드 웹 - 빌드') {
-      when { anyOf {
-        expression { return env.CHANGED_FE_WEB?.trim() }
-        expression { return env.FORCE_ALL == 'true' }
-      } }
+    stage('프론트엔드 웹 - 빌드 및 docker-compose 배포') {
+      when { anyOf { expression { env.CHANGED_FE_WEB?.trim() }; expression { env.FORCE_ALL == 'true' } } }
       steps {
-        dir('kdkd_FE/kdkd_web') {
-          script { setupFlutterAndroid(env.WORKSPACE) }
+        withCredentials([file(credentialsId: 'env_secretfile_credential_front', variable: 'ENVFILE')]) {
           sh '''
-            set -e
-            . /tmp/find_pubspec_dir.sh
-            export PUB_CACHE="${PUB_CACHE}"
-            mkdir -p "${PUB_CACHE}"
+            set -euo pipefail
 
-            echo "[web] PWD=$(pwd)"
-            MODDIR="$(find_pubspec_dir)"
-            if [ -z "$MODDIR" ]; then
-              echo "[web][WARN] pubspec.yaml not found, skip web build."
-              exit 0
-            fi
-            echo "[web] module dir: $MODDIR"
-            cd "$MODDIR"
+            CDIR="kdkd_FE/kdkd_web"
+            [ -d "$CDIR" ] || { echo "[FE][ERROR] not found: $CDIR"; exit 1; }
+            cd "$CDIR"
 
-            flutter --version
-            flutter pub get
-            flutter build web --release
+            tr -d '\\r' < "$ENVFILE" > .env.production
 
-            [ -d build/web ] && echo "[web] build/web OK" || { echo "[web][ERROR] build output missing"; exit 1; }
+            [ -f Dockerfile ]   || { echo "[FE][ERROR] Dockerfile missing"; exit 1; }
+            [ -f nginx.conf ]   || { echo "[FE][ERROR] nginx.conf missing"; exit 1; }
+
+            IMAGE_NAME="${DOCKER_IMAGE_NAME:-kdkd-frontend}"
+            CONTAINER_NAME="${CONTAINER_NAME:-kdkd-fe}"
+            HOST_PORT="${FE_HOST_PORT:-81}"
+            INNER_PORT=80
+
+            docker build -t "${IMAGE_NAME}:${BUILD_NUMBER}" .
+            # 기존 컨테이너 정리
+            docker stop "${CONTAINER_NAME}" 2>/dev/null || true
+            docker rm   "${CONTAINER_NAME}" 2>/dev/null || true
+            # 실행
+            docker run -d --name "${CONTAINER_NAME}" \
+              -p "${HOST_PORT}:${INNER_PORT}" \
+              --restart unless-stopped \
+              "${IMAGE_NAME}:${BUILD_NUMBER}"
+            docker ps --filter "name=${CONTAINER_NAME}"
           '''
-          script {
-            def outDir = sh(script: '''
-              set -e
-              . /tmp/find_pubspec_dir.sh
-              MODDIR="$(find_pubspec_dir)"
-              if [ -n "$MODDIR" ] && [ -d "$MODDIR/build/web" ]; then
-                echo "$MODDIR/build/web"
-              else
-                echo ""
-              fi
-            ''', returnStdout: true).trim()
-            env.WEB_OUTDIR = outDir ?: ''
-            if (env.WEB_OUTDIR) {
-              archiveArtifacts artifacts: "${env.WEB_OUTDIR}/**", fingerprint: true
-            } else {
-              echo "[web] no build output to archive (skipped)."
-            }
-          }
         }
-      }
-    }
-
-    stage('프론트엔드 웹 - Nginx 배포') {
-      when {
-        allOf {
-          expression { return env.CUR_BRANCH == env.DEPLOY_BRANCH }
-          anyOf {
-            expression { return env.CHANGED_FE_WEB?.trim() }
-            expression { return env.FORCE_ALL == 'true' }
-          }
-        }
-      }
-      steps {
-        sh '''
-          set -e
-          OUTDIR="${WEB_OUTDIR:-kdkd_FE/kdkd_web/build/web}"
-          if [ ! -d "$OUTDIR" ]; then
-            echo "[web][WARN] build dir not found: $OUTDIR → skip deploy."
-            exit 0
-          fi
-
-          if command -v sudo >/dev/null 2>&1 && [ -d /var/www ]; then
-            echo "[web] deploying with sudo to /var/www/kdkd/"
-            sudo rsync -az --delete "$OUTDIR/" /var/www/kdkd/
-            sudo nginx -t && sudo systemctl reload nginx
-          else
-            echo "[web] sudo unavailable, workspace fallback"
-            mkdir -p "${WORKSPACE}/_deploy/web"
-            rsync -az --delete "$OUTDIR/" "${WORKSPACE}/_deploy/web/"
-            echo "[web] served output at: ${WORKSPACE}/_deploy/web (fallback)"
-          fi
-        '''
       }
     }
 
