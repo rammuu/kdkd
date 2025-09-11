@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:kdkd_mobile/common/appbar/custom_app_bar.dart';
-import 'package:kdkd_mobile/common/card/custom_card.dart';
 import 'package:kdkd_mobile/common/default_layout.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
+import 'package:kdkd_mobile/core/theme/fonts.dart';
+import 'package:kdkd_mobile/feature/child_main/widgets/render_card_stack.dart';
 
 class ChildMainPage extends StatefulWidget {
   const ChildMainPage({super.key});
@@ -99,65 +100,38 @@ class _ChildMainPageState extends State<ChildMainPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _RenderCardStack(
+                RenderCardStack(
                   stackHeight: stackHeight,
                   savingsAccounts: savingsAccounts,
                   onCardSwiped: _onCardSwiped,
                 ),
+                SizedBox(height: 36),
+                Text(
+                  "강오리님은 빌리기중입니다 남은 기간은 D-30일 입니다",
+                  style: AppFonts.thinbasic,
+                ),
+                SizedBox(
+                  height: 7,
+                ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Text(
+                      "빌린금액",
+                      style: AppFonts.titleLarge,
+                    ),
+                    SizedBox(
+                      width: 16,
+                    ),
+                    Text(
+                      "150,000원",
+                      style: AppFonts.titleLarge,
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _RenderCardStack extends StatelessWidget {
-  const _RenderCardStack({
-    required this.stackHeight,
-    required this.savingsAccounts,
-    required this.onCardSwiped,
-  });
-
-  final double stackHeight;
-  final List<Map<String, dynamic>> savingsAccounts;
-  final VoidCallback onCardSwiped;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onVerticalDragEnd: (details) {
-        // 위로 스와이프하는 동작을 감지 (velocity가 음수)
-        if (details.primaryVelocity! < -500) {
-          onCardSwiped();
-        }
-      },
-      child: SizedBox(
-        height: stackHeight, // 계산된 높이를 Stack에 적용
-        child: Stack(
-          children: List.generate(savingsAccounts.length, (index) {
-            final account = savingsAccounts[index];
-
-            return AnimatedPositioned(
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.easeInOut,
-              key: ValueKey(account['accountNumber']),
-              top: (index * 16.0),
-              left: 0,
-              right: 0,
-              child: CustomCard(
-                accountName: account["accountName"]!,
-                accountNumber: account["accountNumber"]!,
-                balance: account["balance"]!,
-                characterImagePath:
-                    (account["characterImagePath"] as String).isEmpty
-                        ? null
-                        : account["characterImagePath"],
-                color: account["color"],
-              ),
-            );
-          }).reversed.toList(),
         ),
       ),
     );

@@ -1,0 +1,54 @@
+import 'package:flutter/material.dart';
+import 'package:kdkd_mobile/common/card/custom_card.dart';
+
+class RenderCardStack extends StatelessWidget {
+  const RenderCardStack({
+    super.key,
+    required this.stackHeight,
+    required this.savingsAccounts,
+    required this.onCardSwiped,
+  });
+
+  final double stackHeight;
+  final List<Map<String, dynamic>> savingsAccounts;
+  final VoidCallback onCardSwiped;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onVerticalDragEnd: (details) {
+        // 위로 스와이프하는 동작을 감지 (velocity가 음수)
+        if (details.primaryVelocity! < -500) {
+          onCardSwiped();
+        }
+      },
+      child: SizedBox(
+        height: stackHeight, // 계산된 높이를 Stack에 적용
+        child: Stack(
+          children: List.generate(savingsAccounts.length, (index) {
+            final account = savingsAccounts[index];
+
+            return AnimatedPositioned(
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.easeInOut,
+              key: ValueKey(account['accountNumber']),
+              top: (index * 16.0),
+              left: 0,
+              right: 0,
+              child: CustomCard(
+                accountName: account["accountName"]!,
+                accountNumber: account["accountNumber"]!,
+                balance: account["balance"]!,
+                characterImagePath:
+                    (account["characterImagePath"] as String).isEmpty
+                        ? null
+                        : account["characterImagePath"],
+                color: account["color"],
+              ),
+            );
+          }).reversed.toList(),
+        ),
+      ),
+    );
+  }
+}
