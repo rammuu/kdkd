@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
+import 'package:kdkd_mobile/routes/app_routes.dart';
 
-class CollectionPatternButton extends StatelessWidget {
-  const CollectionPatternButton({super.key, required this.buttonAreaHeight, required this.buttonAreaMargin});
+class CollectionAnalysisButton extends StatelessWidget {
+  const CollectionAnalysisButton({super.key, required this.buttonAreaHeight, required this.buttonAreaMargin});
 
   final double buttonAreaHeight;
   final double buttonAreaMargin;
@@ -16,7 +18,9 @@ class CollectionPatternButton extends StatelessWidget {
       color: AppColors.grayBG, // Match the background color
       child: ElevatedButton(
         onPressed: () {
-          // TODO: Navigate to spending pattern page
+          // TODO: Navigate to analysis pattern page
+
+          context.push(AppRoutes.parentCollectionAnalysis);
         },
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.violet,

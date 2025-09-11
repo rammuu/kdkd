@@ -6,6 +6,7 @@ import 'package:kdkd_mobile/feature/auth/pages/sign_up_step_3_page.dart';
 import 'package:kdkd_mobile/feature/child/pages/child_main_page.dart';
 import 'package:kdkd_mobile/feature/common/pages/splash_page.dart';
 import 'package:kdkd_mobile/feature/home/pages/home_page.dart';
+import 'package:kdkd_mobile/feature/parent_collection/pages/parent_collection_analysis_page.dart';
 import 'package:kdkd_mobile/feature/parent_collection/pages/parent_collection_detail_page.dart';
 import 'package:kdkd_mobile/feature/parent_collection/pages/parent_collection_spend_detail_page.dart';
 import 'package:kdkd_mobile/feature/parent_main/pages/parent_main_create_code_page.dart';
@@ -33,6 +34,7 @@ class AppRoutes {
   static const parentMission = '/parent/mission';
   static const parentCollectionDetail = '/parent/collection/detail';
   static const parentCollectionSpendDetail = '/parent/collection/spend/detail';
+  static const parentCollectionAnalysis = '/parent/collection/analysis';
 }
 
 /// 공통 전환: 기본 슬라이드
@@ -111,6 +113,10 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: AppRoutes.parentCollectionSpendDetail,
       pageBuilder: (context, state) => _slidePage(child: const ParentCollectionSpendDetailPage(), key: state.pageKey),
+    ),
+    GoRoute(
+      path: AppRoutes.parentCollectionAnalysis,
+      pageBuilder: (context, state) => _slidePage(child: const ParentCollectionAnalysisPage(), key: state.pageKey),
     ),
     GoRoute(
       path: AppRoutes.childMain,
