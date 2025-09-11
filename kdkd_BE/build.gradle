@@ -37,6 +37,8 @@ dependencies {
 	testImplementation 'org.springframework.security:spring-security-test'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.6.0'
+	implementation 'org.springframework:spring-webflux:6.2.10'
+	implementation 'org.springframework.boot:spring-boot-starter-validation'
 
 	//S3
 	implementation 'software.amazon.awssdk:s3:2.25.39' // AWS SDK v2 S3 클라이언트 (기본 업/다운로드, presigned URL 등 핵심 기능)

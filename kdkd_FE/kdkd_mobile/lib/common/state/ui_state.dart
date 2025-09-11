@@ -24,9 +24,8 @@ class Success<T> extends UiState<T> {
 
 class Failure<T> extends UiState<T> {
   final Object error;
-  final StackTrace stackTrace;
   final String? message;
-  const Failure(this.error, this.stackTrace, {this.message});
+  const Failure(this.error, {this.message});
 }
 
 extension UiStateX<T> on UiState<T> {
@@ -36,7 +35,7 @@ extension UiStateX<T> on UiState<T> {
     required R Function() idle,
     required R Function() loading,
     required R Function(T data, bool isFallback, bool fromCache) success,
-    required R Function(Object e, StackTrace st, String? msg) failure,
+    required R Function(Object e, String? msg) failure,
     R Function(T prev)? refreshing,
   }) {
     final s = this;
@@ -49,8 +48,8 @@ extension UiStateX<T> on UiState<T> {
         return (refreshing ?? (_) => loading())(previous);
       case Success<T>(:final data, :final isFallback, :final fromCache):
         return success(data, isFallback, fromCache);
-      case Failure<T>(:final error, :final stackTrace, :final message):
-        return failure(error, stackTrace, message);
+      case Failure<T>(:final error, :final message):
+        return failure(error, message);
     }
   }
 }
