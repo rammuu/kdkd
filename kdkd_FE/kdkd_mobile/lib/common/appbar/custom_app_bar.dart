@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
 
-enum AppBarActionType { notification, setting }
+enum AppBarActionType { notification, setting, none }
 
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   const CustomAppBar({
@@ -64,6 +64,8 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
           ),
         );
         break;
+      case AppBarActionType.none:
+        appBarActions = null;
       default:
         appBarActions = null;
     }
@@ -77,7 +79,6 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
               icon: SvgPicture.asset('assets/svgs/backspace.svg', width: 24, height: 24),
             )
           : null,
-
       centerTitle: centerTitle,
       title: appBarTitle,
       actions: appBarActions,
