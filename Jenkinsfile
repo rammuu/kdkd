@@ -66,7 +66,7 @@ pipeline {
 
     CACHE_ROOT = "/opt/jenkins-cache"
 
-    APK_PUB_DIR = "/var/lib/jenkins/downloads"
+    APK_PUB_VOL = "kdkd-downloads-vol"
   }
 
   stages {
@@ -227,7 +227,7 @@ FORCE_ALL : ${env.FORCE_ALL}
 
             export DOCKER_BUILDKIT=0
 
-            mkdir -p "${APK_PUB_DIR}"
+            docker volume create "${APK_PUB_VOL}" >/dev/null 2>&1 || true
 
             docker build -t "${IMAGE_NAME}:${BUILD_NUMBER}" .
 
@@ -237,7 +237,7 @@ FORCE_ALL : ${env.FORCE_ALL}
             # 실행
             docker run -d --name "${CONTAINER_NAME}" \
               -p "${HOST_PORT}:${INNER_PORT}" \
-              -v "${APK_PUB_DIR}:/usr/share/nginx/html/downloads:ro" \
+              -v "${APK_PUB_VOL}:/usr/share/nginx/html/downloads:ro" \
               --restart unless-stopped \
               "${IMAGE_NAME}:${BUILD_NUMBER}"
             docker ps --filter "name=${CONTAINER_NAME}"
@@ -297,15 +297,15 @@ FORCE_ALL : ${env.FORCE_ALL}
       }
     }
 
-    stage('프론트엔드 모바일 - APK 배포') {
-      when {
-        anyOf {
-          expression { return env.CHANGED_FE_MOBILE?.trim() }
-          expression { return env.FORCE_ALL == 'true' }
-        }
-      }
-      steps {
-        sh '''
+stage('프론트엔드 모바일 - APK 배포') {
+  when {
+    anyOf {
+      expression { return env.CHANGED_FE_MOBILE?.trim() }
+      expression { return env.FORCE_ALL == 'true' }
+    }
+  }
+  steps {
+    sh '''
       set -eu
       . /tmp/find_pubspec_dir.sh
       MODDIR="$(find_pubspec_dir)"
@@ -314,31 +314,24 @@ FORCE_ALL : ${env.FORCE_ALL}
       APK="$(ls -1 "$MODDIR"/build/app/outputs/flutter-apk/*.apk | head -n1 || true)"
       [ -f "$APK" ] || { echo "[mobile] no apk built"; exit 0; }
 
-      DEST="${APK_PUB_DIR}"
+      APK_PUB_VOL="kdkd-downloads-vol"
       BASENAME="kdkd-${BUILD_NUMBER}.apk"
 
-      # 공개 폴더 생성(권한은 Jenkins 유저)
-      install -d "${DEST}"
-      cp -f "$APK" "${DEST}/${BASENAME}"
-      ln -sfn "${BASENAME}" "${DEST}/app-latest.apk"
-
-      # 메타데이터 생성
-      SHA256=$(sha256sum "${DEST}/${BASENAME}" | awk '{print $1}')
-      SIZE=$(stat -c %s "${DEST}/${BASENAME}")
-
+      SHA256=$(sha256sum "$APK" | awk '{print $1}')
+      SIZE=$(stat -c %s "$APK")
       VN="" ; VC=""
       if command -v apkanalyzer >/dev/null 2>&1; then
-        MANI="$(apkanalyzer manifest print "${DEST}/${BASENAME}" || true)"
+        MANI="$(apkanalyzer manifest print "$APK" || true)"
         VN="$(printf "%s" "$MANI" | awk -F\\" '/android:versionName=/{print $2; exit}')"
         VC="$(printf "%s" "$MANI" | awk -F\\" '/android:versionCode=/{print $2; exit}')"
       fi
       if [ -z "${VN}" ] && command -v aapt >/dev/null 2>&1; then
-        VN="$(aapt dump badging "${DEST}/${BASENAME}" | awk -F"'" '/versionName=/{print $4; exit}')"
-        VC="$(aapt dump badging "${DEST}/${BASENAME}" | awk -F"'" '/versionCode=/{print $2; exit}')"
+        VN="$(aapt dump badging "$APK" | awk -F"'" '/versionName=/{print $4; exit}')"
+        VC="$(aapt dump badging "$APK" | awk -F"'" '/versionCode=/{print $2; exit}')"
       fi
       VN="${VN:-unknown}" ; VC="${VC:-0}"
 
-      cat > "${DEST}/metadata.json" <<EOF
+      cat > metadata.json <<EOF
 {
   "buildNumber": ${BUILD_NUMBER},
   "versionName": "${VN}",
@@ -352,13 +345,31 @@ FORCE_ALL : ${env.FORCE_ALL}
 }
 EOF
 
-      # 오래된 APK 정리(최근 10개 유지)
-      ls -1t "${DEST}"/kdkd-*.apk 2>/dev/null | tail -n +11 | xargs -r rm -f
+      docker volume create "${APK_PUB_VOL}" >/dev/null 2>&1 || true
 
-      echo "[mobile] published: /downloads/${BASENAME} (and app-latest.apk)"
+      cat "$APK" | docker run --rm -i \
+        -e BASENAME="${BASENAME}" \
+        -v "${APK_PUB_VOL}:/dst" \
+        alpine:3.20 sh -lc 'cat > "/dst/$BASENAME"'
+
+      cat metadata.json | docker run --rm -i \
+        -v "${APK_PUB_VOL}:/dst" \
+        alpine:3.20 sh -lc 'cat > /dst/metadata.json'
+
+      # 오래된 파일 정리
+      docker run --rm \
+        -e BASENAME="${BASENAME}" \
+        -v "${APK_PUB_VOL}:/dst" \
+        alpine:3.20 sh -lc '
+          set -e
+          ln -sf "$BASENAME" /dst/app-latest.apk
+          ls -1t /dst/kdkd-*.apk 2>/dev/null | tail -n +11 | xargs -r rm -f
+        '
+
+      echo "[mobile] published: /downloads/${BASENAME} (and app-latest.apk, metadata.json)"
     '''
-      }
-    }
+  }
+}
   } // stages
 
   post {
