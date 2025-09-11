@@ -9,24 +9,36 @@ class CollectionBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final collectionItems = [
-      {'name': '자전거', 'price': 150000, 'saved': 75000, 'image': 'assets/images/kids_duck.png'},
-      {'name': '게임기', 'price': 500000, 'saved': 100000, 'image': 'assets/images/kids_duck.png'},
-      {'name': '운동화', 'price': 120000, 'saved': 110000, 'image': 'assets/images/kids_duck.png'},
+      {
+        'name': '자전거',
+        'price': 150000,
+        'saved': 75000,
+        'image': 'assets/images/kids_duck.png',
+      },
+      {
+        'name': '게임기',
+        'price': 500000,
+        'saved': 100000,
+        'image': 'assets/images/kids_duck.png',
+      },
+      {
+        'name': '운동화',
+        'price': 120000,
+        'saved': 110000,
+        'image': 'assets/images/kids_duck.png',
+      },
     ];
 
     return SliverToBoxAdapter(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 36.0),
-            child: Text(
-              '모으기 상자',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                letterSpacing: -1,
-              ),
+          Text(
+            '모으기 상자',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              letterSpacing: -1,
             ),
           ),
           const SizedBox(height: 16),
@@ -34,7 +46,7 @@ class CollectionBox extends StatelessWidget {
             height: 126.62,
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 28),
+              // padding: const EdgeInsets.symmetric(horizontal: 28),
               itemCount: collectionItems.length,
               itemBuilder: (context, index) {
                 final item = collectionItems[index];
@@ -60,7 +72,12 @@ class _CollectionBoxItem extends StatelessWidget {
   final int saved;
   final String image;
 
-  const _CollectionBoxItem({required this.name, required this.price, required this.saved, required this.image});
+  const _CollectionBoxItem({
+    required this.name,
+    required this.price,
+    required this.saved,
+    required this.image,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -73,12 +90,18 @@ class _CollectionBoxItem extends StatelessWidget {
       },
       child: Container(
         width: 320,
-        margin: const EdgeInsets.symmetric(horizontal: 8),
+        margin: const EdgeInsets.only(right: 8),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
-          boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, 4))],
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
