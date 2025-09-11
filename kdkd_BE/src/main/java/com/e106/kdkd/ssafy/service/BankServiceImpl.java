@@ -48,6 +48,383 @@ public class BankServiceImpl implements BankService {
     @Value("${SSAFY_DEMAND_DEPOSIT_ACCOUNT_HOLDER_PATH}")
     private String accountHolderPath;
 
+    @Value("${SSAFY_DEMAND_DEPOSIT_ACCOUNT_BALANCE_PATH}")
+    private String accountBalancePath;
+
+    @Value("${SSAFY_DEMAND_DEPOSIT_ACCOUNT_DEPOSIT_PATH}")
+    private String accountDepositPath;
+
+    @Value("${SSAFY_DEMAND_DEPOSIT_ACCOUNT_WITHDRAWAL_PATH}")
+    private String accountWithdrawalPath;
+
+    @Value("${SSAFY_DEMAND_DEPOSIT_ACCOUNT_TRANSFER_PATH}")
+    private String accountTransferPath;
+
+    @Value("${SSAFY_DEMAND_DEPOSIT_TX_LIST_PATH}")
+    private String txListPath;
+
+    @Value("${SSAFY_DEMAND_DEPOSIT_TX_SINGLE_PATH}")
+    private String txSinglePath;
+
+    @Value("${SSAFY_DEMAND_DEPOSIT_ACCOUNT_DELETE_PATH}")
+    private String accountDeletePath;
+
+    @Override
+    public ResponseEnvelope<DemandDepositAccountDeleteRec> deleteDemandDepositAccount(
+            String accountNo, String refundAccountNo) {
+
+        // 1) Header (userKey 포함)
+        RequestHeader header = HeaderFactory.of("deleteDemandDepositAccount", apiKey, userKey);
+
+        // 2) 요청 JSON: Header + 필드 2개
+        var root = objectMapper.createObjectNode();
+        root.set("Header", objectMapper.valueToTree(header));
+        root.put("accountNo", accountNo);
+        root.put("refundAccountNo", refundAccountNo);
+
+        try {
+            log.info("[BankAPI][deleteDemandDepositAccount] request JSON = \n{}",
+                    objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(root));
+
+            ResponseEnvelope<DemandDepositAccountDeleteRec> resp = bankWebClient.post()
+                    .uri(baseUrl + accountDeletePath)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .bodyValue(root)
+                    .retrieve()
+                    .onStatus(s -> s.isError(), clientResponse ->
+                            clientResponse.bodyToMono(String.class).flatMap(errorBody -> {
+                                log.error("[BankAPI][deleteDemandDepositAccount] error body = \n{}", errorBody);
+                                try {
+                                    ResponseEnvelope<?> errorResp = objectMapper.readValue(
+                                            errorBody,
+                                            objectMapper.getTypeFactory()
+                                                    .constructParametricType(ResponseEnvelope.class, Object.class)
+                                    );
+                                    return reactor.core.publisher.Mono.error(new com.e106.kdkd.ssafy.util.BankApiException(errorResp));
+                                } catch (Exception parseEx) {
+                                    return reactor.core.publisher.Mono.error(new RuntimeException("Bank API error, raw=" + errorBody, parseEx));
+                                }
+                            })
+                    )
+                    .bodyToMono(new ParameterizedTypeReference<ResponseEnvelope<DemandDepositAccountDeleteRec>>() {})
+                    .block();
+
+            log.info("[BankAPI][deleteDemandDepositAccount] parsed response = {}", resp);
+            return resp;
+
+        } catch (Exception e) {
+            log.error("[BankAPI][deleteDemandDepositAccount] error", e);
+            throw new RuntimeException("Bank API call failed", e);
+        }
+    }
+
+    @Override
+    public ResponseEnvelope<TransactionHistoryItem> inquireTransactionHistory(String accountNo, String transactionUniqueNo) {
+        // 1) Header (userKey 포함)
+        RequestHeader header = HeaderFactory.of("inquireTransactionHistory", apiKey, userKey);
+
+        // 2) 요청 JSON
+        var root = objectMapper.createObjectNode();
+        root.set("Header", objectMapper.valueToTree(header));
+        root.put("accountNo", accountNo);
+        root.put("transactionUniqueNo", transactionUniqueNo);
+
+        try {
+            log.info("[BankAPI][inquireTransactionHistory] request JSON = \n{}",
+                    objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(root));
+
+            ResponseEnvelope<TransactionHistoryItem> resp = bankWebClient.post()
+                    .uri(baseUrl + txSinglePath)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .bodyValue(root)
+                    .retrieve()
+                    .onStatus(s -> s.isError(), clientResponse ->
+                            clientResponse.bodyToMono(String.class).flatMap(errorBody -> {
+                                log.error("[BankAPI][inquireTransactionHistory] error body = \n{}", errorBody);
+                                try {
+                                    ResponseEnvelope<?> errorResp = objectMapper.readValue(
+                                            errorBody,
+                                            objectMapper.getTypeFactory()
+                                                    .constructParametricType(ResponseEnvelope.class, Object.class)
+                                    );
+                                    return reactor.core.publisher.Mono.error(new com.e106.kdkd.ssafy.util.BankApiException(errorResp));
+                                } catch (Exception parseEx) {
+                                    return reactor.core.publisher.Mono.error(new RuntimeException("Bank API error, raw=" + errorBody, parseEx));
+                                }
+                            })
+                    )
+                    .bodyToMono(new ParameterizedTypeReference<ResponseEnvelope<TransactionHistoryItem>>() {})
+                    .block();
+
+            log.info("[BankAPI][inquireTransactionHistory] parsed response = {}", resp);
+            return resp;
+
+        } catch (Exception e) {
+            log.error("[BankAPI][inquireTransactionHistory] error", e);
+            throw new RuntimeException("Bank API call failed", e);
+        }
+    }
+    @Override
+    public ResponseEnvelope<TransactionHistoryRec> inquireTransactionHistoryList(
+            String accountNo, String startDate, String endDate, String transactionType, String orderByType) {
+
+        // 1) Header (userKey 포함)
+        RequestHeader header = HeaderFactory.of("inquireTransactionHistoryList", apiKey, userKey);
+
+        // 2) 요청 JSON: Header + 필드들
+        var root = objectMapper.createObjectNode();
+        root.set("Header", objectMapper.valueToTree(header));
+        root.put("accountNo", accountNo);
+        root.put("startDate", startDate);
+        root.put("endDate", endDate);
+        root.put("transactionType", transactionType); // "A"/"1"/"2"
+        root.put("orderByType", orderByType);         // "ASC"/"DESC"
+
+        try {
+            log.info("[BankAPI][inquireTransactionHistoryList] request JSON = \n{}",
+                    objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(root));
+
+            ResponseEnvelope<TransactionHistoryRec> resp = bankWebClient.post()
+                    .uri(baseUrl + txListPath)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .bodyValue(root)
+                    .retrieve()
+                    .onStatus(s -> s.isError(), clientResponse ->
+                            clientResponse.bodyToMono(String.class).flatMap(errorBody -> {
+                                log.error("[BankAPI][inquireTransactionHistoryList] error body = \n{}", errorBody);
+                                try {
+                                    ResponseEnvelope<?> errorResp = objectMapper.readValue(
+                                            errorBody,
+                                            objectMapper.getTypeFactory()
+                                                    .constructParametricType(ResponseEnvelope.class, Object.class)
+                                    );
+                                    return reactor.core.publisher.Mono.error(new com.e106.kdkd.ssafy.util.BankApiException(errorResp));
+                                } catch (Exception parseEx) {
+                                    return reactor.core.publisher.Mono.error(new RuntimeException("Bank API error, raw=" + errorBody, parseEx));
+                                }
+                            })
+                    )
+                    .bodyToMono(new ParameterizedTypeReference<ResponseEnvelope<TransactionHistoryRec>>() {})
+                    .block();
+
+            log.info("[BankAPI][inquireTransactionHistoryList] parsed response = {}", resp);
+            return resp;
+
+        } catch (Exception e) {
+            log.error("[BankAPI][inquireTransactionHistoryList] error", e);
+            throw new RuntimeException("Bank API call failed", e);
+        }
+    }
+
+    @Override
+    public ResponseEnvelope<List<DemandDepositAccountTransferItem>> updateDemandDepositAccountTransfer(
+            String depositAccountNo,
+            String depositTransactionSummary,
+            String transactionBalance,
+            String withdrawalAccountNo,
+            String withdrawalTransactionSummary
+    ) {
+        // 1) Header (userKey 포함)
+        RequestHeader header = HeaderFactory.of("updateDemandDepositAccountTransfer", apiKey, userKey);
+
+        // 2) 요청 JSON: Header + 필드들
+        var root = objectMapper.createObjectNode();
+        root.set("Header", objectMapper.valueToTree(header));
+        root.put("depositAccountNo", depositAccountNo);
+        root.put("depositTransactionSummary", depositTransactionSummary);
+        root.put("transactionBalance", transactionBalance);
+        root.put("withdrawalAccountNo", withdrawalAccountNo);
+        root.put("withdrawalTransactionSummary", withdrawalTransactionSummary);
+
+        try {
+            log.info("[BankAPI][updateDemandDepositAccountTransfer] request JSON = \n{}",
+                    objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(root));
+
+            ResponseEnvelope<List<DemandDepositAccountTransferItem>> resp = bankWebClient.post()
+                    .uri(baseUrl + accountTransferPath)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .bodyValue(root)
+                    .retrieve()
+                    .onStatus(s -> s.isError(), clientResponse ->
+                            clientResponse.bodyToMono(String.class).flatMap(errorBody -> {
+                                log.error("[BankAPI][updateDemandDepositAccountTransfer] error body = \n{}", errorBody);
+                                try {
+                                    ResponseEnvelope<?> errorResp = objectMapper.readValue(
+                                            errorBody,
+                                            objectMapper.getTypeFactory()
+                                                    .constructParametricType(ResponseEnvelope.class, Object.class)
+                                    );
+                                    return Mono.error(new BankApiException(errorResp));
+                                } catch (Exception parseEx) {
+                                    return Mono.error(new RuntimeException("Bank API error, raw=" + errorBody, parseEx));
+                                }
+                            })
+                    )
+                    .bodyToMono(new ParameterizedTypeReference<ResponseEnvelope<List<DemandDepositAccountTransferItem>>>() {})
+                    .block();
+
+            log.info("[BankAPI][updateDemandDepositAccountTransfer] parsed response = {}", resp);
+            return resp;
+
+        } catch (Exception e) {
+            log.error("[BankAPI][updateDemandDepositAccountTransfer] error", e);
+            throw new RuntimeException("Bank API call failed", e);
+        }
+    }
+
+    @Override
+    public ResponseEnvelope<DemandDepositAccountWithdrawalRec> updateDemandDepositAccountWithdrawal(
+            String accountNo, String transactionBalance, String transactionSummary) {
+
+        // 1) Header (userKey 포함)
+        RequestHeader header = HeaderFactory.of("updateDemandDepositAccountWithdrawal", apiKey, userKey);
+
+        // 2) 요청 JSON: Header + 필드 3개
+        var root = objectMapper.createObjectNode();
+        root.set("Header", objectMapper.valueToTree(header));
+        root.put("accountNo", accountNo);
+        root.put("transactionBalance", transactionBalance);
+        root.put("transactionSummary", transactionSummary);
+
+        try {
+            log.info("[BankAPI][updateDemandDepositAccountWithdrawal] request JSON = \n{}",
+                    objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(root));
+
+            ResponseEnvelope<DemandDepositAccountWithdrawalRec> resp = bankWebClient.post()
+                    .uri(baseUrl + accountWithdrawalPath)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .bodyValue(root)
+                    .retrieve()
+                    .onStatus(s -> s.isError(), clientResponse ->
+                            clientResponse.bodyToMono(String.class).flatMap(errorBody -> {
+                                log.error("[BankAPI][updateDemandDepositAccountWithdrawal] error body = \n{}", errorBody);
+                                try {
+                                    ResponseEnvelope<?> errorResp = objectMapper.readValue(
+                                            errorBody,
+                                            objectMapper.getTypeFactory()
+                                                    .constructParametricType(ResponseEnvelope.class, Object.class)
+                                    );
+                                    return reactor.core.publisher.Mono.error(new com.e106.kdkd.ssafy.util.BankApiException(errorResp));
+                                } catch (Exception parseEx) {
+                                    return reactor.core.publisher.Mono.error(new RuntimeException("Bank API error, raw=" + errorBody, parseEx));
+                                }
+                            })
+                    )
+                    .bodyToMono(new ParameterizedTypeReference<ResponseEnvelope<DemandDepositAccountWithdrawalRec>>() {})
+                    .block();
+
+            log.info("[BankAPI][updateDemandDepositAccountWithdrawal] parsed response = {}", resp);
+            return resp;
+
+        } catch (Exception e) {
+            log.error("[BankAPI][updateDemandDepositAccountWithdrawal] error", e);
+            throw new RuntimeException("Bank API call failed", e);
+        }
+    }
+
+    @Override
+    public ResponseEnvelope<DemandDepositAccountDepositRec> updateDemandDepositAccountDeposit(
+            String accountNo, String transactionBalance, String transactionSummary) {
+
+        // 1) Header (userKey 포함)
+        RequestHeader header = HeaderFactory.of("updateDemandDepositAccountDeposit", apiKey, userKey);
+
+        // 2) 요청 JSON: Header + 필드 3개
+        var root = objectMapper.createObjectNode();
+        root.set("Header", objectMapper.valueToTree(header));
+        root.put("accountNo", accountNo);
+        root.put("transactionBalance", transactionBalance);
+        root.put("transactionSummary", transactionSummary);
+
+        try {
+            log.info("[BankAPI][updateDemandDepositAccountDeposit] request JSON = \n{}",
+                    objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(root));
+
+            ResponseEnvelope<DemandDepositAccountDepositRec> resp = bankWebClient.post()
+                    .uri(baseUrl + accountDepositPath)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .bodyValue(root)
+                    .retrieve()
+                    .onStatus(s -> s.isError(), clientResponse ->
+                            clientResponse.bodyToMono(String.class).flatMap(errorBody -> {
+                                log.error("[BankAPI][updateDemandDepositAccountDeposit] error body = \n{}", errorBody);
+                                try {
+                                    ResponseEnvelope<?> errorResp = objectMapper.readValue(
+                                            errorBody,
+                                            objectMapper.getTypeFactory()
+                                                    .constructParametricType(ResponseEnvelope.class, Object.class)
+                                    );
+                                    return Mono.error(new BankApiException(errorResp));
+                                } catch (Exception parseEx) {
+                                    return Mono.error(new RuntimeException("Bank API error, raw=" + errorBody, parseEx));
+                                }
+                            })
+                    )
+                    .bodyToMono(new ParameterizedTypeReference<ResponseEnvelope<DemandDepositAccountDepositRec>>() {})
+                    .block();
+
+            log.info("[BankAPI][updateDemandDepositAccountDeposit] parsed response = {}", resp);
+            return resp;
+
+        } catch (Exception e) {
+            log.error("[BankAPI][updateDemandDepositAccountDeposit] error", e);
+            throw new RuntimeException("Bank API call failed", e);
+        }
+    }
+
+    @Override
+    public ResponseEnvelope<DemandDepositAccountBalance> inquireDemandDepositAccountBalance(String accountNo) {
+        // 1) Header (userKey 포함)
+        RequestHeader header = HeaderFactory.of("inquireDemandDepositAccountBalance", apiKey, userKey);
+
+        // 2) 요청 JSON: Header + accountNo
+        var root = objectMapper.createObjectNode();
+        root.set("Header", objectMapper.valueToTree(header));
+        root.put("accountNo", accountNo);
+
+        try {
+            log.info("[BankAPI][inquireDemandDepositAccountBalance] request JSON = \n{}",
+                    objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(root));
+
+            ResponseEnvelope<DemandDepositAccountBalance> resp = bankWebClient.post()
+                    .uri(baseUrl + accountBalancePath)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .bodyValue(root)
+                    .retrieve()
+                    .onStatus(s -> s.isError(), clientResponse ->
+                            clientResponse.bodyToMono(String.class).flatMap(errorBody -> {
+                                log.error("[BankAPI][inquireDemandDepositAccountBalance] error body = \n{}", errorBody);
+                                try {
+                                    ResponseEnvelope<?> errorResp = objectMapper.readValue(
+                                            errorBody,
+                                            objectMapper.getTypeFactory()
+                                                    .constructParametricType(ResponseEnvelope.class, Object.class)
+                                    );
+                                    return Mono.error(new BankApiException(errorResp));
+                                } catch (Exception parseEx) {
+                                    return Mono.error(new RuntimeException("Bank API error, raw=" + errorBody, parseEx));
+                                }
+                            })
+                    )
+                    .bodyToMono(new ParameterizedTypeReference<ResponseEnvelope<DemandDepositAccountBalance>>() {})
+                    .block();
+
+            log.info("[BankAPI][inquireDemandDepositAccountBalance] parsed response = {}", resp);
+            return resp;
+
+        } catch (Exception e) {
+            log.error("[BankAPI][inquireDemandDepositAccountBalance] error", e);
+            throw new RuntimeException("Bank API call failed", e);
+        }
+    }
+
     @Override
     public ResponseEnvelope<DemandDepositAccountHolder> inquireDemandDepositAccountHolderName(String accountNo) {
         // 1) Header (userKey 필요)
