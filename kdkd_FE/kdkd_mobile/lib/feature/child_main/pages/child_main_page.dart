@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:kdkd_mobile/common/appbar/custom_app_bar.dart';
 import 'package:kdkd_mobile/common/default_layout.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
@@ -89,56 +88,50 @@ class _ChildMainPageState extends State<ChildMainPage> {
     // Stack이 차지할 총 높이 계산 (첫 번째 카드 높이 + 나머지 카드들의 중첩 간격)
     final stackHeight = cardHeight + (savingsAccounts.length - 1) * 16.0;
 
-    return Scaffold(
-      appBar: const CustomAppBar(
-        isLogo: true,
-        actionType: AppBarActionType.notification,
-      ),
-      body: SafeArea(
-        child: DefaultLayout(
-          child: Padding(
-            padding: const EdgeInsets.only(top: 26.0),
-            child: CustomScrollView(
-              slivers: [
-                SliverToBoxAdapter(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      RenderCardStack(
-                        stackHeight: stackHeight,
-                        savingsAccounts: savingsAccounts,
-                        onCardSwiped: _onCardSwiped,
-                      ),
-                      SizedBox(height: 36),
-                      Text(
-                        "강오리님은 빌리기중입니다 남은 기간은 D-30일 입니다",
-                        style: AppFonts.thinbasic,
-                      ),
-                      SizedBox(
-                        height: 7,
-                      ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          Text(
-                            "빌린금액",
-                            style: AppFonts.titleLarge,
-                          ),
-                          SizedBox(
-                            width: 16,
-                          ),
-                          Text(
-                            "150,000원",
-                            style: AppFonts.titleLarge,
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+    return SafeArea(
+      child: DefaultLayout(
+        child: Padding(
+          padding: const EdgeInsets.only(top: 26.0),
+          child: CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    RenderCardStack(
+                      stackHeight: stackHeight,
+                      savingsAccounts: savingsAccounts,
+                      onCardSwiped: _onCardSwiped,
+                    ),
+                    SizedBox(height: 36),
+                    Text(
+                      "강오리님은 빌리기중입니다 남은 기간은 D-30일 입니다",
+                      style: AppFonts.thinbasic,
+                    ),
+                    SizedBox(
+                      height: 7,
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        Text(
+                          "빌린금액",
+                          style: AppFonts.titleLarge,
+                        ),
+                        SizedBox(
+                          width: 16,
+                        ),
+                        Text(
+                          "150,000원",
+                          style: AppFonts.titleLarge,
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-                CollectionBox(),
-              ],
-            ),
+              ),
+              CollectionBox(),
+            ],
           ),
         ),
       ),

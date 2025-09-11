@@ -3,12 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:kdkd_mobile/feature/auth/pages/sign_up_step_1_page.dart';
 import 'package:kdkd_mobile/feature/auth/pages/sign_up_step_2_page.dart';
 import 'package:kdkd_mobile/feature/auth/pages/sign_up_step_3_page.dart';
-
-import 'package:kdkd_mobile/feature/child_main/pages/child_main_page.dart';
-
-
+import 'package:kdkd_mobile/feature/child_main/pages/child_root_page.dart';
 import 'package:kdkd_mobile/feature/common/pages/setting_page.dart';
-
 import 'package:kdkd_mobile/feature/common/pages/splash_page.dart';
 import 'package:kdkd_mobile/feature/home/pages/home_page.dart';
 import 'package:kdkd_mobile/feature/parent_collection/pages/parent_collection_analysis_page.dart';
@@ -30,7 +26,7 @@ class AppRoutes {
   static const splash = '/splash';
 
   static const parentRoot = '/parent';
-  static const childMain = '/child/main';
+  static const childRoot = '/child';
 
   static const parentMainRegisterAccount = '/parent/register-account';
   static const parentMainCreateCode = '/parent/create-code';
@@ -54,8 +50,7 @@ CustomTransitionPage<T> _slidePage<T>({
     key: key,
     child: child,
     transitionsBuilder: (context, animation, secondaryAnimation, child) {
-      final tween = Tween(begin: begin, end: Offset.zero)
-          .chain(CurveTween(curve: Curves.easeOutCubic));
+      final tween = Tween(begin: begin, end: Offset.zero).chain(CurveTween(curve: Curves.easeOutCubic));
       return SlideTransition(position: animation.drive(tween), child: child);
     },
   );
@@ -69,13 +64,12 @@ CustomTransitionPage<T> _fadePage<T>({
   return CustomTransitionPage<T>(
     key: key,
     child: child,
-    transitionsBuilder: (context, a, sa, child) =>
-        FadeTransition(opacity: a, child: child),
+    transitionsBuilder: (context, a, sa, child) => FadeTransition(opacity: a, child: child),
   );
 }
 
 final GoRouter appRouter = GoRouter(
-  initialLocation: AppRoutes.childMain,
+  initialLocation: AppRoutes.childRoot,
   routes: [
     GoRoute(
       path: AppRoutes.home,
@@ -87,68 +81,73 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: AppRoutes.login,
-      pageBuilder: (context, state) =>
-          _slidePage(child: const LoginPage(), key: state.pageKey), // 로그인은 페이드
+      pageBuilder: (context, state) => _slidePage(child: const LoginPage(), key: state.pageKey), // 로그인은 페이드
     ),
     GoRoute(
       path: AppRoutes.signUpStep1,
-      pageBuilder: (context, state) =>
-          _slidePage(child: const SignUpStep1Page(), key: state.pageKey),
+      pageBuilder: (context, state) => _slidePage(child: const SignUpStep1Page(), key: state.pageKey),
     ),
     GoRoute(
       path: AppRoutes.signUpStep2,
-      pageBuilder: (context, state) =>
-          _slidePage(child: const SignUpStep2Page(), key: state.pageKey),
+      pageBuilder: (context, state) => _slidePage(child: const SignUpStep2Page(), key: state.pageKey),
     ),
     GoRoute(
       path: AppRoutes.signUpStep3,
-      pageBuilder: (context, state) =>
-          _slidePage(child: const SignUpStep3Page(), key: state.pageKey),
+      pageBuilder: (context, state) => _slidePage(child: const SignUpStep3Page(), key: state.pageKey),
     ),
     GoRoute(
       path: AppRoutes.splash,
-      pageBuilder: (context, state) =>
-          _slidePage(child: const SplashPage(), key: state.pageKey),
+      pageBuilder: (context, state) => _slidePage(child: const SplashPage(), key: state.pageKey),
     ),
     GoRoute(
       path: AppRoutes.parentRoot,
-      pageBuilder: (context, state) =>
-          _slidePage(child: const ParentRootPage(), key: state.pageKey),
+      pageBuilder: (context, state) => _slidePage(child: const ParentRootPage(), key: state.pageKey),
     ),
     GoRoute(
       path: AppRoutes.parentMainRegisterAccount,
       pageBuilder: (context, state) => _slidePage(
-          child: const ParentMainRegisterAccountPage(), key: state.pageKey),
+        child: const ParentMainRegisterAccountPage(),
+        key: state.pageKey,
+      ),
     ),
     GoRoute(
       path: AppRoutes.parentMainCreateCode,
       pageBuilder: (context, state) => _slidePage(
-          child: const ParentMainCreateCodePage(), key: state.pageKey),
+        child: const ParentMainCreateCodePage(),
+        key: state.pageKey,
+      ),
     ),
     GoRoute(
       path: AppRoutes.parentMainHistory,
-      pageBuilder: (context, state) =>
-          _slidePage(child: const ParentMainHistoryPage(), key: state.pageKey),
+      pageBuilder: (context, state) => _slidePage(child: const ParentMainHistoryPage(), key: state.pageKey),
     ),
     GoRoute(
       path: AppRoutes.parentCollectionDetail,
       pageBuilder: (context, state) => _slidePage(
-          child: const ParentCollectionDetailPage(), key: state.pageKey),
+        child: const ParentCollectionDetailPage(),
+        key: state.pageKey,
+      ),
     ),
     GoRoute(
       path: AppRoutes.parentCollectionSpendDetail,
       pageBuilder: (context, state) => _slidePage(
-          child: const ParentCollectionSpendDetailPage(), key: state.pageKey),
+        child: const ParentCollectionSpendDetailPage(),
+        key: state.pageKey,
+      ),
     ),
     GoRoute(
       path: AppRoutes.parentCollectionAnalysis,
       pageBuilder: (context, state) => _slidePage(
-          child: const ParentCollectionAnalysisPage(), key: state.pageKey),
+        child: const ParentCollectionAnalysisPage(),
+        key: state.pageKey,
+      ),
     ),
     GoRoute(
-      path: AppRoutes.childMain,
+      path: AppRoutes.childRoot,
       pageBuilder: (context, state) => _slidePage(
-          child: const ChildMainPage(), key: state.pageKey), // 로그인은 페이드
+        child: const ChildRootPage(),
+        key: state.pageKey,
+      ), // 로그인은 페이드
     ),
     GoRoute(
       path: AppRoutes.setting,
