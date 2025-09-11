@@ -7,7 +7,9 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.apache.commons.io.FilenameUtils;
 import org.hibernate.annotations.CreationTimestamp;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
 
@@ -47,4 +49,15 @@ public class FileMetadata {
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
+
+    public FileMetadata(MultipartFile file, FileCategory category, RelatedType relatedType, String relatedId, Integer sequence) {
+        this.fileName = file.getOriginalFilename();
+        this.fileCategory = category;
+        this.relatedType = relatedType;
+        this.relatedUuid = relatedId;
+        this.sequence = sequence;
+        this.fileExtension = FilenameUtils.getExtension(file.getOriginalFilename());
+        this.createdAt = LocalDateTime.now();
+    }
+
 }

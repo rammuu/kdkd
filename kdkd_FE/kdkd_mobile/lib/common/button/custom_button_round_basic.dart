@@ -9,6 +9,8 @@ class CustomButtonRoundBasic extends StatelessWidget {
   final double? height;
   final Color? color;
   final TextStyle? textStyle;
+  final double paddingVertical;
+  final double paddingHorizontal;
 
   const CustomButtonRoundBasic({
     super.key,
@@ -18,6 +20,8 @@ class CustomButtonRoundBasic extends StatelessWidget {
     this.height = 31,
     this.color = AppColors.violet,
     this.textStyle,
+    this.paddingHorizontal = 14,
+    this.paddingVertical = 7,
   });
 
   @override
@@ -43,15 +47,17 @@ class CustomButtonRoundBasic extends StatelessWidget {
         foregroundColor: WidgetStateProperty.all(AppColors.white),
         shadowColor: WidgetStateProperty.all(AppColors.btnShadow),
         elevation: WidgetStateProperty.resolveWith<double?>((states) {
-          if (states.contains(WidgetState.pressed))
-            return 2.0; // 눌렸을 때 그림자 깊이 감소
+          if (states.contains(WidgetState.pressed)) return 2.0; // 눌렸을 때 그림자 깊이 감소
           return 4.0; // 기본 그림자 깊이
         }),
         fixedSize: WidgetStateProperty.all(
           (width != null && height != null) ? Size(width!, height!) : null,
         ),
         padding: WidgetStateProperty.all(
-          const EdgeInsets.symmetric(vertical: 7, horizontal: 14),
+          EdgeInsets.symmetric(
+            vertical: paddingVertical,
+            horizontal: paddingHorizontal,
+          ),
         ),
         shape: WidgetStateProperty.all(
           RoundedRectangleBorder(borderRadius: BorderRadius.circular(40)),
