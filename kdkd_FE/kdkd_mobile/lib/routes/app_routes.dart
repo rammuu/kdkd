@@ -4,6 +4,7 @@ import 'package:kdkd_mobile/feature/auth/pages/sign_up_step_1_page.dart';
 import 'package:kdkd_mobile/feature/auth/pages/sign_up_step_2_page.dart';
 import 'package:kdkd_mobile/feature/auth/pages/sign_up_step_3_page.dart';
 import 'package:kdkd_mobile/feature/child/pages/child_main_page.dart';
+import 'package:kdkd_mobile/feature/common/pages/setting_page.dart';
 import 'package:kdkd_mobile/feature/common/pages/splash_page.dart';
 import 'package:kdkd_mobile/feature/home/pages/home_page.dart';
 import 'package:kdkd_mobile/feature/parent_collection/pages/parent_collection_analysis_page.dart';
@@ -35,6 +36,8 @@ class AppRoutes {
   static const parentCollectionDetail = '/parent/collection/detail';
   static const parentCollectionSpendDetail = '/parent/collection/spend/detail';
   static const parentCollectionAnalysis = '/parent/collection/analysis';
+
+  static const setting = '/setting';
 }
 
 /// 공통 전환: 기본 슬라이드
@@ -121,6 +124,10 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: AppRoutes.childMain,
       pageBuilder: (context, state) => _slidePage(child: const ChildMainPage(), key: state.pageKey), // 로그인은 페이드
+    ),
+    GoRoute(
+      path: AppRoutes.setting,
+      pageBuilder: (context, state) => _slidePage(child: const SettingPage(), key: state.pageKey), // 로그인은 페이드
     ),
   ],
 );
