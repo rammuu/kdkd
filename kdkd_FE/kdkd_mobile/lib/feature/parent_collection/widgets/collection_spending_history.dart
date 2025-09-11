@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
+import 'package:kdkd_mobile/routes/app_routes.dart';
 
 class CollectionSpendingHistory extends StatelessWidget {
   const CollectionSpendingHistory({super.key});
@@ -42,21 +44,26 @@ class _SpendingHistoryItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isExpense = amount < 0;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12.0),
-      child: Row(
-        children: [
-          Text(date, style: const TextStyle(color: AppColors.grayMedium, fontSize: 12)),
-          const SizedBox(width: 16),
-          Expanded(child: Text(store, style: const TextStyle(fontWeight: FontWeight.w500))),
-          Text(
-            '$amount원',
-            style: TextStyle(
-              color: isExpense ? Colors.black : AppColors.primary,
-              fontWeight: FontWeight.bold,
+    return GestureDetector(
+      onTap: () {
+        context.push(AppRoutes.parentCollectionSpendDetail);
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12.0),
+        child: Row(
+          children: [
+            Text(date, style: const TextStyle(color: AppColors.grayMedium, fontSize: 12)),
+            const SizedBox(width: 16),
+            Expanded(child: Text(store, style: const TextStyle(fontWeight: FontWeight.w500))),
+            Text(
+              '$amount원',
+              style: TextStyle(
+                color: isExpense ? Colors.black : AppColors.primary,
+                fontWeight: FontWeight.bold,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

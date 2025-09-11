@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:kdkd_mobile/common/button/custom_button_add.dart';
 import 'package:kdkd_mobile/common/modal/custom_bottom_modal.dart';
 import 'package:kdkd_mobile/common/modal/custom_popup_modal.dart';
-import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/feature/parent_mission/widgets/mission_add_form.dart';
 import 'package:kdkd_mobile/feature/parent_mission/widgets/mission_detail_popup.dart';
 
@@ -107,11 +107,7 @@ class _ParentMissionPageState extends State<ParentMissionPage> {
         Positioned(
           bottom: 36.0,
           right: 36.0,
-          child: FloatingActionButton(
-            onPressed: _showAddMissionModal,
-            backgroundColor: AppColors.primary,
-            child: const Icon(Icons.add, color: Colors.white),
-          ),
+          child: CustomButtonAdd(onPressed: _showAddMissionModal),
         ),
       ],
     );

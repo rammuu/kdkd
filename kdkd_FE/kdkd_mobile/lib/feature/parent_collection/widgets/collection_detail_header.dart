@@ -113,7 +113,6 @@ class CollectionDetailHeader extends StatelessWidget {
         ),
         // 총금액, 만기일 - 배경 white
         Container(
-          height: 116,
           padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 16),
           color: Colors.white,
           child: Column(
