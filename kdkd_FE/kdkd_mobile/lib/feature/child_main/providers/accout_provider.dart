@@ -24,13 +24,15 @@ class AccountListNotifier extends StateNotifier<UiState<List<AccountInfo>>> {
       final accounts = await _repository.fetchAccounts();
       state = Success(accounts);
     } catch (e, st) {
-      state = Failure(e, st);
+      state = Failure(e);
     }
   }
 }
 
 // 계좌 목록 상태를 제공하는 Provider
-final accountListProvider = StateNotifierProvider<AccountListNotifier, UiState<List<AccountInfo>>>((ref) {
+final accountListProvider =
+    StateNotifierProvider<AccountListNotifier, UiState<List<AccountInfo>>>(
+        (ref) {
   return AccountListNotifier(ref.watch(accountRepositoryProvider));
 });
 
@@ -47,12 +49,14 @@ class AccountBalanceNotifier extends StateNotifier<UiState<AccountBalance>> {
       final balance = await _repository.fetchBalance(accountNumber);
       state = Success(balance);
     } catch (e, st) {
-      state = Failure(e, st);
+      state = Failure(e);
     }
   }
 }
 
 // 특정 계좌의 잔액 상태를 제공하는 Provider
-final accountBalanceProvider = StateNotifierProvider<AccountBalanceNotifier, UiState<AccountBalance>>((ref) {
+final accountBalanceProvider =
+    StateNotifierProvider<AccountBalanceNotifier, UiState<AccountBalance>>(
+        (ref) {
   return AccountBalanceNotifier(ref.watch(accountRepositoryProvider));
 });
