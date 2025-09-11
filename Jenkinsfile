@@ -207,7 +207,7 @@ FORCE_ALL : ${env.FORCE_ALL}
       steps {
         withCredentials([file(credentialsId: 'env_secretfile_credential_front', variable: 'ENVFILE')]) {
           sh '''
-            set -euo pipefail
+            set -eu
 
             CDIR="kdkd_FE/kdkd_web"
             [ -d "$CDIR" ] || { echo "[FE][ERROR] not found: $CDIR"; exit 1; }
@@ -223,6 +223,7 @@ FORCE_ALL : ${env.FORCE_ALL}
             HOST_PORT="${FE_HOST_PORT:-81}"
             INNER_PORT=80
 
+            export DOCKER_BUILDKIT=0
             docker build -t "${IMAGE_NAME}:${BUILD_NUMBER}" .
             # 기존 컨테이너 정리
             docker stop "${CONTAINER_NAME}" 2>/dev/null || true
