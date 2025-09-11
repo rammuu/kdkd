@@ -4,6 +4,7 @@ import 'package:kdkd_mobile/common/default_layout.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
 import 'package:kdkd_mobile/feature/child_main/widgets/render_card_stack.dart';
+import 'package:kdkd_mobile/feature/parent_collection/widgets/collection_box.dart';
 
 class ChildMainPage extends StatefulWidget {
   const ChildMainPage({super.key});
@@ -97,38 +98,45 @@ class _ChildMainPageState extends State<ChildMainPage> {
         child: DefaultLayout(
           child: Padding(
             padding: const EdgeInsets.only(top: 26.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                RenderCardStack(
-                  stackHeight: stackHeight,
-                  savingsAccounts: savingsAccounts,
-                  onCardSwiped: _onCardSwiped,
+            child: CustomScrollView(
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      RenderCardStack(
+                        stackHeight: stackHeight,
+                        savingsAccounts: savingsAccounts,
+                        onCardSwiped: _onCardSwiped,
+                      ),
+                      SizedBox(height: 36),
+                      Text(
+                        "강오리님은 빌리기중입니다 남은 기간은 D-30일 입니다",
+                        style: AppFonts.thinbasic,
+                      ),
+                      SizedBox(
+                        height: 7,
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          Text(
+                            "빌린금액",
+                            style: AppFonts.titleLarge,
+                          ),
+                          SizedBox(
+                            width: 16,
+                          ),
+                          Text(
+                            "150,000원",
+                            style: AppFonts.titleLarge,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-                SizedBox(height: 36),
-                Text(
-                  "강오리님은 빌리기중입니다 남은 기간은 D-30일 입니다",
-                  style: AppFonts.thinbasic,
-                ),
-                SizedBox(
-                  height: 7,
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    Text(
-                      "빌린금액",
-                      style: AppFonts.titleLarge,
-                    ),
-                    SizedBox(
-                      width: 16,
-                    ),
-                    Text(
-                      "150,000원",
-                      style: AppFonts.titleLarge,
-                    ),
-                  ],
-                ),
+                CollectionBox(),
               ],
             ),
           ),
