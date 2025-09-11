@@ -112,6 +112,8 @@ public class SsafyApiServiceImpl implements SsafyApiService {
         request.put("apiKey", apiKey);
         request.put("userId", userEmail);
 
+        System.out.println("request = " + request);
+
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         headers.setAccept(java.util.List.of(MediaType.APPLICATION_JSON));

@@ -1,11 +1,31 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_naver_map/flutter_naver_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:kdkd_mobile/core/theme/app_theme.dart';
 import 'package:kdkd_mobile/routes/app_routes.dart';
 
 import 'core/config/app_config.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await initializeDateFormatting('ko_KR');
+
+  await FlutterNaverMap().init(
+    clientId: '2r0an6fpqn',
+    onAuthFailed: (ex) {
+      switch (ex) {
+        case NQuotaExceededException(:final message):
+          print("사용량 초과 (message: $message)");
+          break;
+        case NUnauthorizedClientException() || NClientUnspecifiedException() || NAnotherAuthFailedException():
+          print("인증 실패: $ex");
+          break;
+      }
+    },
+  );
+
   runApp(
     ProviderScope(
       overrides: [
@@ -16,7 +36,6 @@ void main() {
           ),
         ),
       ],
-      
       child: const MyApp(),
     ),
   );
@@ -29,7 +48,7 @@ class MyApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
-      routerConfig: appRouter, // ✅ GoRouter 적용
+      routerConfig: appRouter,
       theme: buildAppTheme(),
     );
   }
