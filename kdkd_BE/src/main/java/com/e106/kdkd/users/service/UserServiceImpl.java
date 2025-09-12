@@ -1,0 +1,140 @@
+package com.e106.kdkd.users.service;
+
+import com.e106.kdkd.global.common.entity.User;
+import com.e106.kdkd.global.common.enums.Provider;
+import com.e106.kdkd.global.util.RefreshTokenService;
+import com.e106.kdkd.users.repository.UserRepository;
+import java.time.LocalDateTime;
+import java.util.Optional;
+import java.util.UUID;
+import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+public class UserServiceImpl implements UserService {
+
+    private final UserRepository userRepository;
+    private final RefreshTokenService refreshTokenService;
+
+    @Override
+    @Transactional
+    public User findOrCreateForGoogleAnonymize(String googleSub, String email, String name,
+        boolean emailVerified) {
+        if (email == null || email.isBlank()) {
+            throw new IllegalArgumentException("email required");
+        }
+        if (!emailVerified) {
+            throw new IllegalArgumentException("Google email not verified");
+        }
+
+        // 1) provider+providerId 로 활성 사용자 먼저 조회
+        Optional<User> byProviderActive = userRepository.findByProviderAndProviderIdAndDeletedAtIsNull(
+            Provider.GOOGLE, googleSub);
+        if (byProviderActive.isPresent()) {
+            return byProviderActive.get();
+        }
+
+        // 2) provider+providerId 로 soft-deleted 포함 조회 (익명화 대상 확인)
+        Optional<User> byProviderAny = userRepository.findByProviderAndProviderId(Provider.GOOGLE,
+            googleSub);
+        if (byProviderAny.isPresent()) {
+            User existing = byProviderAny.get();
+            if (existing.getDeletedAt() != null) {
+                anonymizeUserForRecreate(existing);
+                return createNewGoogleUser(googleSub, email, name);
+            } else {
+                // 논리적으로 위에 active 조회에서 이미 잡혀야 하므로 보수적으로 기존 반환
+                return existing;
+            }
+        }
+
+        // 3) 이메일로 활성 사용자 조회 (충돌 방지)
+        Optional<User> byEmailActive = userRepository.findByEmailAndDeletedAtIsNull(email);
+        if (byEmailActive.isPresent()) {
+            throw new IllegalStateException("Email already in use");
+        }
+
+        // 4) 이메일로 soft-deleted 계정이 있는지 확인 -> 익명화 후 신규 생성
+        Optional<User> byEmailAny = userRepository.findByEmail(email);
+        if (byEmailAny.isPresent() && byEmailAny.get().getDeletedAt() != null) {
+            anonymizeUserForRecreate(byEmailAny.get());
+            return createNewGoogleUser(googleSub, email, name);
+        }
+
+        // 5) 신규 생성
+        return createNewGoogleUser(googleSub, email, name);
+    }
+
+    /**
+     * 기존 user 레코드를 익명화(비식별화) - email, name 등 PII를 대체 - provider 정보 제거 - deletedAt 기록 - refresh
+     * token (Redis) 전부 삭제
+     */
+    @Transactional
+    protected void anonymizeUserForRecreate(User old) {
+        if (old == null) {
+            return;
+        }
+
+        String origUuid = old.getUserUuid();
+        String anonEmail = "deleted+" + origUuid + "@deleted.example";
+        String anonName =
+            "deleted_user_" + (origUuid.length() >= 8 ? origUuid.substring(0, 8) : origUuid);
+
+        old.setEmail(anonEmail);
+        old.setName(anonName);
+
+        try {
+            old.setBirthdate(null);
+        } catch (Exception ignored) {
+        }
+
+        old.setProvider(null);
+        old.setProviderId(null);
+
+        old.setDeletedAt(LocalDateTime.now());
+        old.setUpdatedAt(LocalDateTime.now());
+
+        userRepository.save(old);
+
+        // Redis에 저장된 refresh token 전체 삭제(운영에서는 실패 시 재시도/모니터링 고려)
+        try {
+            refreshTokenService.deleteAllByUser(origUuid);
+        } catch (Exception ignored) {
+        }
+    }
+
+    /**
+     * 내부 헬퍼: 구글용 신규 사용자 생성
+     */
+    @Transactional
+    protected User createNewGoogleUser(String googleSub, String email, String name) {
+        User u = User.builder()
+            .userUuid(UUID.randomUUID().toString())
+            .provider(Provider.GOOGLE)
+            .providerId(googleSub)
+            .email(email)
+            .name(name)
+            .build();
+        try {
+            return userRepository.save(u);
+        } catch (DataIntegrityViolationException ex) {
+            // 경쟁 상황: 누군가가 거의 동시에 동일한 레코드를 만들었을 수 있음 -> 재조회 시도
+            Optional<User> maybeByProvider = userRepository.findByProviderAndProviderId(
+                Provider.GOOGLE, googleSub);
+            if (maybeByProvider.isPresent()) {
+                return maybeByProvider.get();
+            }
+
+            Optional<User> maybeByEmail = userRepository.findByEmail(email);
+            if (maybeByEmail.isPresent()) {
+                return maybeByEmail.get();
+            }
+
+            // 재시도에도 실패하면 예외로 전파
+            throw new IllegalStateException("Failed to create user due to integrity violation", ex);
+        }
+    }
+}
