@@ -86,30 +86,41 @@ class MissionDetailModal extends StatelessWidget {
         const SizedBox(
           height: 24,
         ),
-        Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                border: Border.all(
-                  color: AppColors.primary,
-                ),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: SvgPicture.asset(
-                'assets/svgs/camera.svg',
-                width: 32,
-                height: 32,
-              ),
+        SelectPictureWidget(),
+      ],
+    );
+  }
+}
+
+class SelectPictureWidget extends StatelessWidget {
+  const SelectPictureWidget({
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            border: Border.all(
+              color: AppColors.primary,
             ),
-            const SizedBox(
-              width: 16,
-            ),
-            Text(
-              '사진을 추가해보세요',
-              style: AppFonts.bodyMedium,
-            ),
-          ],
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: SvgPicture.asset(
+            'assets/svgs/camera.svg',
+            width: 32,
+            height: 32,
+          ),
+        ),
+        const SizedBox(
+          width: 16,
+        ),
+        Text(
+          '사진을 추가해보세요',
+          style: AppFonts.bodyMedium,
         ),
       ],
     );
