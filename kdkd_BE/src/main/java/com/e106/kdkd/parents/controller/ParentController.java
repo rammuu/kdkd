@@ -4,6 +4,7 @@ import com.e106.kdkd.parents.dto.response.ChildAccount;
 import com.e106.kdkd.parents.dto.response.ChildPayment;
 import com.e106.kdkd.parents.dto.response.ChildPaymentDetail;
 import com.e106.kdkd.parents.service.ParentService;
+import io.swagger.v3.oas.annotations.Hidden;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
@@ -41,6 +42,7 @@ public class ParentController {
 
     @GetMapping("/children/accounts")
     @Operation(summary = "자녀 계좌 목록 조회")
+    @Hidden
     public ResponseEntity<?> getChildAccounts(
     ) {
         log.debug("자녀 계좌 목록 조회");
@@ -51,6 +53,7 @@ public class ParentController {
 
     @GetMapping("/parents/{childUuid}/payments")
     @Operation(summary = "자녀 결제 내역 조회")
+    @Hidden
     public ResponseEntity<?> getChildPayments(
         @PathVariable String childUuid
     ) {
@@ -64,6 +67,7 @@ public class ParentController {
 
     @GetMapping("/parents/{childUuid}/payments/{payUuid}")
     @Operation(summary = "자녀 결제 내역 상세 조회")
+    @Hidden
     public ResponseEntity<?> getChildPaymentDetail(
         @PathVariable String childUuid,
         @PathVariable String payUuid
@@ -79,6 +83,7 @@ public class ParentController {
 
     @GetMapping("/parents/{childUuid}/pattern")
     @Operation(summary = "자녀 소비 패턴 조회")
+    @Hidden
     public ResponseEntity<?> getChildPattern(
         @PathVariable String childUuid,
         @RequestParam String year,
@@ -92,6 +97,7 @@ public class ParentController {
 
     @GetMapping("/parents/{childUuid}/feedback")
     @Operation(summary = "자녀 소비 내역 AI 피드백 조회")
+    @Hidden
     public ResponseEntity<?> getAiFeedback(
         @PathVariable String childUuid
     ) {
