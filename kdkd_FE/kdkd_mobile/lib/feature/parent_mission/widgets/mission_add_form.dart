@@ -15,23 +15,23 @@ class MissionAddForm extends StatelessWidget {
         const CustomTextFieldWithLabel(
           title: "자녀",
         ),
-        const _DottedLineSeparator(),
+        const DottedLineSeparator(),
         const CustomTextFieldWithLabel(
           title: "미션 이름",
         ),
-        const _DottedLineSeparator(),
+        const DottedLineSeparator(),
         const CustomTextFieldWithLabel(
           title: "미션 설명",
         ),
-        const _DottedLineSeparator(),
+        const DottedLineSeparator(),
         const CustomTextFieldWithLabel(
           title: "성공 보상",
         ),
-        const _DottedLineSeparator(),
+        const DottedLineSeparator(),
         const CustomTextFieldWithLabel(
           title: "시작일",
         ),
-        const _DottedLineSeparator(),
+        const DottedLineSeparator(),
         const CustomTextFieldWithLabel(
           title: "종료일",
         ),
@@ -40,8 +40,8 @@ class MissionAddForm extends StatelessWidget {
   }
 }
 
-class _DottedLineSeparator extends StatelessWidget {
-  const _DottedLineSeparator({super.key});
+class DottedLineSeparator extends StatelessWidget {
+  const DottedLineSeparator({super.key});
 
   @override
   Widget build(BuildContext context) {
