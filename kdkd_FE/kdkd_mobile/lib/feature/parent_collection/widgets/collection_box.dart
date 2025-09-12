@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kdkd_mobile/common/progess/custom_progress_bar.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/routes/app_routes.dart';
 
@@ -50,7 +51,7 @@ class CollectionBox extends StatelessWidget {
               itemCount: collectionItems.length,
               itemBuilder: (context, index) {
                 final item = collectionItems[index];
-                return _CollectionBoxItem(
+                return CollectionBoxItem(
                   name: item['name'] as String,
                   price: item['price'] as int,
                   saved: item['saved'] as int,
@@ -66,17 +67,22 @@ class CollectionBox extends StatelessWidget {
   }
 }
 
-class _CollectionBoxItem extends StatelessWidget {
+class CollectionBoxItem extends StatelessWidget {
   final String name;
   final int price;
   final int saved;
   final String image;
+  final bool isHorizontal;
+  final bool showProgress;
 
-  const _CollectionBoxItem({
+  const CollectionBoxItem({
+    super.key,
     required this.name,
     required this.price,
     required this.saved,
     required this.image,
+    this.isHorizontal = true,
+    this.showProgress = false,
   });
 
   @override
@@ -90,7 +96,12 @@ class _CollectionBoxItem extends StatelessWidget {
       },
       child: Container(
         width: 320,
-        margin: const EdgeInsets.only(right: 8),
+        margin: isHorizontal
+            ? const EdgeInsets.only(right: 8)
+            : EdgeInsets.symmetric(
+                horizontal: 36,
+                vertical: 8,
+              ),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: Colors.white,
@@ -137,7 +148,7 @@ class _CollectionBoxItem extends StatelessWidget {
                 ),
               ],
             ),
-            Spacer(),
+            const SizedBox(height: 12),
             Text(
               '목표금액 $price원 까지',
               style: const TextStyle(
@@ -158,6 +169,7 @@ class _CollectionBoxItem extends StatelessWidget {
                 letterSpacing: -.5,
               ),
             ),
+            showProgress ? CustomProgressBar(value: .5) : SizedBox(),
           ],
         ),
       ),
