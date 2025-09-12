@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kdkd_mobile/routes/app_routes.dart';
 
 enum AppBarActionType { notification, setting, none }
 
@@ -59,7 +60,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
           IconButton(
             icon: SvgPicture.asset('assets/svgs/setting.svg', width: 24, height: 24),
             onPressed: () {
-              // !TODO: 세팅 페이지로 이동
+              context.push(AppRoutes.setting);
             },
           ),
         );
