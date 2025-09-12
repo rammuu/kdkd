@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:kdkd_mobile/common/default_layout.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
+import 'package:kdkd_mobile/feature/child_main/widgets/character_display.dart';
+import 'package:kdkd_mobile/feature/child_main/widgets/mission_card.dart';
 import 'package:kdkd_mobile/feature/child_main/widgets/render_card_stack.dart';
 import 'package:kdkd_mobile/feature/parent_collection/widgets/collection_box.dart';
 
@@ -131,6 +133,34 @@ class _ChildMainPageState extends State<ChildMainPage> {
                 ),
               ),
               CollectionBox(),
+              SliverToBoxAdapter(child: const SizedBox(height: 24)),
+              SliverToBoxAdapter(child: CharacterDisplay()),
+              const SliverToBoxAdapter(child: SizedBox(height: 36)),
+              SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "오늘의 미션",
+                      style: AppFonts.titleLarge,
+                    ),
+                    const SizedBox(height: 16),
+                    const MissionCard(
+                      title: "심부름 다녀오기",
+                      description: "엄마가 부탁한 두부 사오기",
+                      date: "오늘까지",
+                      imagePath: "assets/images/kids_duck.png",
+                    ),
+                    const SizedBox(height: 12),
+                    const MissionCard(
+                      title: "숙제하기",
+                      description: "수학 익힘책 20쪽까지 풀기",
+                      date: "오늘까지",
+                      imagePath: "assets/images/kids_duck.png",
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
