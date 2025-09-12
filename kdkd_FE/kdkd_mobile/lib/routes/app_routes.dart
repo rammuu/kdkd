@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:kdkd_mobile/feature/auth/pages/sign_up_step_1_page.dart';
 import 'package:kdkd_mobile/feature/auth/pages/sign_up_step_2_page.dart';
 import 'package:kdkd_mobile/feature/auth/pages/sign_up_step_3_page.dart';
+import 'package:kdkd_mobile/feature/child_collection/pages/child_collection_detail_page.dart';
 import 'package:kdkd_mobile/feature/child_main/pages/child_root_page.dart';
 import 'package:kdkd_mobile/feature/common/pages/setting_page.dart';
 import 'package:kdkd_mobile/feature/common/pages/splash_page.dart';
@@ -36,6 +37,8 @@ class AppRoutes {
   static const parentCollectionDetail = '/parent/collection/detail';
   static const parentCollectionSpendDetail = '/parent/collection/spend/detail';
   static const parentCollectionAnalysis = '/parent/collection/analysis';
+
+  static const childCollectionDetail = '/child/collection/detail';
 
   static const setting = '/setting';
 }
@@ -148,6 +151,13 @@ final GoRouter appRouter = GoRouter(
         child: const ChildRootPage(),
         key: state.pageKey,
       ), // 로그인은 페이드
+    ),
+    GoRoute(
+      path: AppRoutes.childCollectionDetail,
+      pageBuilder: (context, state) => _slidePage(
+        child: const ChildCollectionDetailPage(),
+        key: state.pageKey,
+      ),
     ),
     GoRoute(
       path: AppRoutes.setting,
