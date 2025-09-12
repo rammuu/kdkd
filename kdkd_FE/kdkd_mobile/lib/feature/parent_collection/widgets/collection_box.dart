@@ -52,6 +52,9 @@ class CollectionBox extends StatelessWidget {
               itemBuilder: (context, index) {
                 final item = collectionItems[index];
                 return CollectionBoxItem(
+                  onTap: () {
+                    context.push(AppRoutes.parentCollectionDetail);
+                  },
                   name: item['name'] as String,
                   price: item['price'] as int,
                   saved: item['saved'] as int,
@@ -74,6 +77,7 @@ class CollectionBoxItem extends StatelessWidget {
   final String image;
   final bool isHorizontal;
   final bool showProgress;
+  final VoidCallback onTap;
 
   const CollectionBoxItem({
     super.key,
@@ -83,6 +87,7 @@ class CollectionBoxItem extends StatelessWidget {
     required this.image,
     this.isHorizontal = true,
     this.showProgress = false,
+    required this.onTap,
   });
 
   @override
@@ -91,9 +96,10 @@ class CollectionBoxItem extends StatelessWidget {
     final remaining = price - saved;
 
     return GestureDetector(
-      onTap: () {
-        context.push(AppRoutes.parentCollectionDetail);
-      },
+      onTap: onTap,
+      //  () {
+      //   context.push(AppRoutes.parentCollectionDetail);
+      // },
       child: Container(
         width: 320,
         margin: isHorizontal

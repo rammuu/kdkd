@@ -141,6 +141,13 @@ class CollectionDetailHeader extends StatelessWidget {
                   ),
                 ],
               ),
+              SizedBox(
+                width: double.infinity,
+                child: CustomButtonRoundBasic(
+                  color: AppColors.mint,
+                  text: '추가입금',
+                ),
+              ),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [

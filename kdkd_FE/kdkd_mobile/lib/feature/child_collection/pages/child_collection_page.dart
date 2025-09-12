@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:kdkd_mobile/common/button/custom_button_add.dart';
 import 'package:kdkd_mobile/common/modal/custom_bottom_modal.dart';
 import 'package:kdkd_mobile/common/text_field/custom_text_field.dart';
@@ -9,6 +10,7 @@ import 'package:kdkd_mobile/feature/child_mission/widgets/mission_detail_modal.d
 import 'package:kdkd_mobile/feature/child_mission/widgets/mission_filter_section.dart';
 import 'package:kdkd_mobile/feature/parent_collection/widgets/collection_box.dart';
 import 'package:kdkd_mobile/feature/parent_mission/widgets/mission_add_form.dart';
+import 'package:kdkd_mobile/routes/app_routes.dart';
 
 class ChildCollectionPage extends StatefulWidget {
   const ChildCollectionPage({super.key});
@@ -107,6 +109,9 @@ class _ChildCollectionPageState extends State<ChildCollectionPage> {
                   if (index.isEven) {
                     final item = collectionItems[itemIndex];
                     return CollectionBoxItem(
+                      onTap: () {
+                        context.push(AppRoutes.childCollectionDetail);
+                      },
                       name: item['name'] as String,
                       price: item['price'] as int,
                       saved: item['saved'] as int,
