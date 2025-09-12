@@ -13,9 +13,11 @@ public interface ParentService {
 
     List<ChildPayment> queryChildPayments(String childUuid);
 
-    void isLinked(String parentUuid, String childUuid);
+//    void isLinked(String parentUuid, String childUuid);
 
     ChildPaymentDetail queryChildPaymentDetail(String childUuid, String payUuid);
+
+    void checkRelation(String parentUuid, String childUuid);
 
 
 }
