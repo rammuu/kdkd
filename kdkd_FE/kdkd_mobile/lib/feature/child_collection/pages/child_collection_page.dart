@@ -48,25 +48,24 @@ class _ChildCollectionPageState extends State<ChildCollectionPage> {
                 });
               },
             ),
-            SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 10.0),
-              sliver: SliverList(
-                delegate: SliverChildBuilderDelegate(
-                  (context, index) {
-                    final itemIndex = index ~/ 2;
-                    if (index.isEven) {
-                      final item = collectionItems[itemIndex];
-                      return CollectionBoxItem(
-                        name: item['name'] as String,
-                        price: item['price'] as int,
-                        saved: item['saved'] as int,
-                        image: item['image'] as String,
-                      );
-                    }
-                    return const SizedBox(height: 16); // Separator
-                  },
-                  childCount: collectionItems.isEmpty ? 0 : collectionItems.length * 2 - 1,
-                ),
+            SliverList(
+              delegate: SliverChildBuilderDelegate(
+                (context, index) {
+                  final itemIndex = index ~/ 2;
+                  if (index.isEven) {
+                    final item = collectionItems[itemIndex];
+                    return CollectionBoxItem(
+                      name: item['name'] as String,
+                      price: item['price'] as int,
+                      saved: item['saved'] as int,
+                      image: item['image'] as String,
+                      isHorizontal: false,
+                      showProgress: true,
+                    );
+                  }
+                  return const SizedBox(height: 16); // Separator
+                },
+                childCount: collectionItems.isEmpty ? 0 : collectionItems.length * 2 - 1,
               ),
             ),
           ],
