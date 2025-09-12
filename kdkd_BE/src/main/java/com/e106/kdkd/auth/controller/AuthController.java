@@ -1,11 +1,16 @@
 package com.e106.kdkd.auth.controller;
 
 
+import com.e106.kdkd.auth.dto.internal.TempSignupData;
 import com.e106.kdkd.auth.dto.request.GoogleLoginRequest;
+import com.e106.kdkd.auth.dto.request.OnboardRequest;
 import com.e106.kdkd.auth.dto.request.RefreshRequest;
 import com.e106.kdkd.auth.dto.response.AuthResponse;
+import com.e106.kdkd.auth.dto.response.SignupTokenResponse;
 import com.e106.kdkd.auth.service.GoogleTokenVerifierService;
+import com.e106.kdkd.auth.service.TempSignupService;
 import com.e106.kdkd.global.common.entity.User;
+import com.e106.kdkd.global.common.enums.Provider;
 import com.e106.kdkd.global.util.JWTService;
 import com.e106.kdkd.global.util.RefreshTokenService;
 import com.e106.kdkd.users.repository.UserRepository;
@@ -14,11 +19,12 @@ import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import java.io.IOException;
-import java.security.GeneralSecurityException;
+import java.time.Instant;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -33,6 +39,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
     private final GoogleTokenVerifierService googleVerifier;
+    private final TempSignupService tempSignupService;
     private final UserService userService;
     private final JWTService jwtService;
     private final RefreshTokenService refreshTokenService;
@@ -55,57 +62,100 @@ public class AuthController {
             // 2) payload에서 정보 추출
             String googleSub = payload.getSubject();
             String email = payload.getEmail();
-            String name = payload.get("name") != null ? payload.get("name").toString() : null;
             boolean emailVerified = Boolean.TRUE.equals(payload.getEmailVerified());
 
-            if (email == null || !emailVerified) {
+            if (!emailVerified) {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(Map.of("error", "email_not_verified"));
             }
 
-            // 3) 사용자 처리 (익명화 정책 포함)
-            User user = userService.findOrCreateForGoogleAnonymize(googleSub, email, name,
-                emailVerified);
+            // 1) 기존 사용자 체크 (활성 사용자만)
+            Optional<User> existing = userRepository.findByProviderAndProviderIdAndDeletedAtIsNull(
+                Provider.GOOGLE, googleSub);
+            if (existing.isPresent()) {
+                User user = existing.get();
+                String access = jwtService.createAccessToken(user);
+                String refresh = refreshTokenService.createAndSave(user.getUserUuid());
 
-            // 4) 토큰 발급
-            String accessToken = jwtService.createAccessToken(user);
-            String refreshToken = refreshTokenService.createAndSave(user.getUserUuid());
-
-            long expiresIn = 0L;
-            try {
-                var parsed = jwtService.parseToken(accessToken);
-                var exp = parsed.getBody().getExpiration();
-                if (exp != null) {
-                    expiresIn = (exp.getTime() - System.currentTimeMillis()) / 1000L;
-                    if (expiresIn < 0) {
-                        expiresIn = 0L;
-                    }
-                }
-            } catch (Exception ignored) {
+                long expiresInSec =
+                    (jwtService.parseToken(access).getBody().getExpiration().getTime()
+                        - Instant.now().toEpochMilli()) / 1000;
+                AuthResponse resp = AuthResponse.builder()
+                    .accessToken(access)
+                    .refreshToken(refresh)
+                    .userUuid(user.getUserUuid())
+                    .expiresIn(expiresInSec)
+                    .build();
+                return ResponseEntity.ok(resp);
             }
 
-            AuthResponse resp = AuthResponse.builder()
-                .accessToken(accessToken)
-                .refreshToken(refreshToken)
-                .userUuid(user.getUserUuid())
-                .expiresIn(expiresIn)
+            // 2) 신규: 임시 signup token 생성
+            String signupToken = tempSignupService.createAndSave(googleSub, email);
+            SignupTokenResponse resp = SignupTokenResponse.builder()
+                .onboardingRequired(true)
+                .signupToken(signupToken)
+                .isNewUser(true)
                 .build();
-
             return ResponseEntity.ok(resp);
 
         } catch (IllegalArgumentException ex) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(Map.of("error", "invalid_request"));
-        } catch (GeneralSecurityException | IOException ex) {
+            return ResponseEntity.badRequest().body(Map.of("error", ex.getMessage()));
+        } catch (Exception ex) {
+            // google token 검증 실패, 네트워크 문제 등
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("error", "invalid_google_token"));
-        } catch (IllegalStateException ex) {
+        }
+    }
+
+    @Operation(summary = "온보딩 완료", description = "signupToken과 사용자가 입력한 정보(role, name, birthdate)를 받아 실제 계정을 생성하고 토큰을 발급합니다.")
+    @PostMapping("/onboard")
+    public ResponseEntity<?> onboard(@Valid @RequestBody OnboardRequest req) {
+        // 1) signupToken 검증 및 소비
+        Optional<TempSignupData> opt = tempSignupService.verifyAndConsume(req.getSignupToken());
+        if (opt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(Map.of("error", "invalid_or_expired_signup_token"));
+        }
+        TempSignupData signup = opt.get();
+
+        // 2) 이메일 충돌 체크 (활성 계정)
+        if (userRepository.existsByEmailAndDeletedAtIsNull(signup.getEmail())) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(Map.of("error", "email_conflict"));
-        } catch (Exception ex) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(Map.of("error", "internal_server_error"));
         }
+        // 3) 실제 사용자 생성
+        User user = User.builder()
+            .userUuid(UUID.randomUUID().toString())
+            .provider(Provider.GOOGLE)
+            .providerId(signup.getGoogleSub())
+            .email(signup.getEmail())
+            .name(req.getName())
+            .birthdate(req.getBirthdate() == null ? null : req.getBirthdate())
+            .role(req.getRole())
+            .build();
+
+        try {
+            userRepository.save(user);
+        } catch (DataIntegrityViolationException ex) {
+            // 경쟁 상태: 다른 프로세스가 동일 이메일로 생성했을 수 있음
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(Map.of("error", "email_conflict"));
+        }
+
+        // 4) 토큰 발급 (새로 생성)
+        String access = jwtService.createAccessToken(user);
+        String refresh = refreshTokenService.createAndSave(user.getUserUuid());
+        long expiresInSec =
+            (jwtService.parseToken(access).getBody().getExpiration().getTime() - Instant.now()
+                .toEpochMilli()) / 1000;
+        AuthResponse resp = AuthResponse.builder()
+            .accessToken(access)
+            .refreshToken(refresh)
+            .userUuid(user.getUserUuid())
+            .expiresIn(expiresInSec)
+            .build();
+
+        return ResponseEntity.ok(resp);
     }
 
     @Operation(
