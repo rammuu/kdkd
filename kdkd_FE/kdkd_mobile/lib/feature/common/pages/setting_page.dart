@@ -54,6 +54,12 @@ class SettingPage extends StatelessWidget {
                 },
                 desc: '매월 15일',
               ),
+              SettingItem(
+                title: '대출하기',
+                // 하단 모달
+                onTap: () {},
+                desc: '매월 15일',
+              ),
             ],
           ),
           _SettingCategory(

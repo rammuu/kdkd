@@ -11,7 +11,7 @@ class MissionList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SliverPadding(
-      padding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 36),
+      padding: const EdgeInsets.only(bottom: 16.0, left: 36, right: 36),
       sliver: SliverList(
         delegate: SliverChildBuilderDelegate(
           (context, index) {
