@@ -6,8 +6,8 @@ import 'package:kdkd_mobile/core/theme/colors.dart';
 
 class CollectionDetailHeader extends StatelessWidget {
   final Map<String, dynamic> collectionItem;
-
-  const CollectionDetailHeader({super.key, required this.collectionItem});
+  final VoidCallback? onPressCancel;
+  const CollectionDetailHeader({super.key, required this.collectionItem, this.onPressCancel});
 
   @override
   Widget build(BuildContext context) {
@@ -161,7 +161,7 @@ class CollectionDetailHeader extends StatelessWidget {
                     ),
                   ),
                   CustomButtonRoundBasic(
-                    onPressed: () {},
+                    onPressed: onPressCancel,
                     text: '해지',
                     width: 67,
                     height: 27,

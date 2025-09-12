@@ -40,7 +40,9 @@ class ParentCollectionDetailPage extends StatelessWidget {
             elevation: 0,
             titleSpacing: 0,
             flexibleSpace: FlexibleSpaceBar(
-              background: CollectionDetailHeader(collectionItem: collectionItem),
+              background: CollectionDetailHeader(
+                collectionItem: collectionItem,
+              ),
             ),
             toolbarHeight: 320, // Adjusted height
           ),
