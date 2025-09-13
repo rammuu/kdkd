@@ -9,4 +9,10 @@ public interface ParentRelationRepository extends JpaRepository<ParentRelation, 
 
     Boolean existsByParent_UserUuidAndChild_UserUuid(String parentUuid, String childUuid);
 
+    Long countByParent_UserUuidAndChild_UserUuid(String parentUuid, String childUuid);
+
+    ParentRelation findByParent_UserUuidAndChild_UserUuid(String parentUuid, String childUuid);
+
+    ParentRelation findByChild_UserUuid(String childUuid);
+
 }

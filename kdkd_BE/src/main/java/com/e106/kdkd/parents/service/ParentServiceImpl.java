@@ -9,9 +9,10 @@ import com.e106.kdkd.global.exception.UserNotFoundException;
 import com.e106.kdkd.parents.dto.response.ChildAccount;
 import com.e106.kdkd.parents.dto.response.ChildPayment;
 import com.e106.kdkd.parents.dto.response.ChildPaymentDetail;
-import com.e106.kdkd.parents.exception.ParentNotRelatedChildException;
+import com.e106.kdkd.parents.exception.RelationNotFoundException;
 import com.e106.kdkd.parents.repository.ParentRelationRepository;
 import com.e106.kdkd.users.repository.UserRepository;
+import jakarta.persistence.NonUniqueResultException;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -71,16 +72,28 @@ public class ParentServiceImpl implements ParentService {
         return null;
     }
 
-    @Override
-    public void isLinked(String parentUuid, String childUuid) {
-        if (!parentRelationRepository.existsByParent_UserUuidAndChild_UserUuid(parentUuid,
-            childUuid)) {
-            throw new ParentNotRelatedChildException("해당 자녀에 대한 접근 권한이 없는 부모입니다.");
-        }
-    }
+//    @Override
+//    public void isLinked(String parentUuid, String childUuid) {
+//        if (!parentRelationRepository.existsByParent_UserUuidAndChild_UserUuid(parentUuid,
+//            childUuid)) {
+//            throw new ParentNotRelatedChildException("해당 자녀에 대한 접근 권한이 없는 부모입니다.");
+//        }
+//    }
 
     @Override
     public ChildPaymentDetail queryChildPaymentDetail(String childUuid, String payUuid) {
         return null;
+    }
+
+    @Override
+    public void checkRelation(String parentUuid, String childUuid) {
+        Long count = parentRelationRepository.countByParent_UserUuidAndChild_UserUuid(parentUuid,
+            childUuid);
+        if (count == 0) {
+            throw new RelationNotFoundException("연관되지 않은 자녀와 부오 입니다.");
+        } else if (count > 1) {
+            throw new NonUniqueResultException("쿼리 결과가 유니크해야 하지만 여러 건이 반환되었습니다");
+        }
+
     }
 }

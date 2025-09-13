@@ -31,7 +31,7 @@ public class ParentController {
 
     @PostMapping("/children/{childUuid}")
     @Operation(summary = "자녀 등록 API")
-    public ResponseEntity<?> registerChild(
+    public ResponseEntity<String> registerChild(
         @PathVariable String childUuid
     ) {
         log.debug("자녀 등록");
@@ -57,8 +57,6 @@ public class ParentController {
     public ResponseEntity<?> getChildPayments(
         @PathVariable String childUuid
     ) {
-        log.debug("연결된 자녀 확인");
-        parentService.isLinked(parentUuid, childUuid);
         log.debug("자녀 결제 내역 조회");
         List<ChildPayment> childPayments = parentService.queryChildPayments(childUuid);
 
@@ -72,8 +70,7 @@ public class ParentController {
         @PathVariable String childUuid,
         @PathVariable String payUuid
     ) {
-        log.debug("연결된 자녀 확인");
-        parentService.isLinked(parentUuid, childUuid);
+
         log.debug("자녀 결제 내역 상세 조회");
         ChildPaymentDetail childPaymentDetail = parentService.queryChildPaymentDetail(childUuid,
             payUuid);
@@ -89,9 +86,6 @@ public class ParentController {
         @RequestParam String year,
         @RequestParam String month
     ) {
-        log.debug("연결된 자녀 확인");
-        parentService.isLinked(parentUuid, childUuid);
-
         return ResponseEntity.ok("OK");
     }
 
@@ -101,8 +95,7 @@ public class ParentController {
     public ResponseEntity<?> getAiFeedback(
         @PathVariable String childUuid
     ) {
-        log.debug("연결된 자녀 확인");
-        parentService.isLinked(parentUuid, childUuid);
+
         return ResponseEntity.ok("OK");
     }
 
