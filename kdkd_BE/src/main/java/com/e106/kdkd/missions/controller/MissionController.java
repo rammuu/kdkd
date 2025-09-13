@@ -6,6 +6,7 @@ import com.e106.kdkd.missions.dto.response.MissionDetail;
 import com.e106.kdkd.missions.dto.response.MissionInfo;
 import com.e106.kdkd.missions.service.MissionService;
 import com.e106.kdkd.parents.service.ParentService;
+import io.swagger.v3.oas.annotations.Hidden;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -89,6 +90,7 @@ public class MissionController {
         return ResponseEntity.ok("미션 완료 요청 성공");
     }
 
+    @Hidden
     @PostMapping("/missions/{missionUuid}/success")
     @Operation(summary = "미션 성공 처리 API")
     public ResponseEntity<String> completeMission(

@@ -1,4 +1,4 @@
-package com.e106.kdkd.missions;
+package com.e106.kdkd.missions.repository;
 
 import com.e106.kdkd.global.common.entity.Mission;
 import java.util.List;

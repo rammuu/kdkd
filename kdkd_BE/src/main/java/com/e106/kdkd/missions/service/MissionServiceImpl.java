@@ -7,10 +7,10 @@ import com.e106.kdkd.global.common.entity.User;
 import com.e106.kdkd.global.common.enums.MissionStatus;
 import com.e106.kdkd.global.exception.UserNotFoundException;
 import com.e106.kdkd.global.repository.AlertRepository;
-import com.e106.kdkd.missions.MissionRepository;
 import com.e106.kdkd.missions.dto.request.RequestMissionInfo;
 import com.e106.kdkd.missions.dto.response.MissionDetail;
 import com.e106.kdkd.missions.dto.response.MissionInfo;
+import com.e106.kdkd.missions.repository.MissionRepository;
 import com.e106.kdkd.parents.repository.ParentRelationRepository;
 import com.e106.kdkd.users.repository.UserRepository;
 import java.time.LocalDateTime;
@@ -94,6 +94,11 @@ public class MissionServiceImpl implements MissionService {
         Mission mission = missionRepository.findById(missionUuid).orElseThrow(
             () -> new IllegalArgumentException("존재하지 않는 미션입니다."));
 
+        log.debug("미션 status 검증");
+        if (mission.getStatus() != MissionStatus.IN_PROGRESS) {
+            throw new IllegalArgumentException("미션 완료 요청 보낼 수 없는 Status입니다.");
+        }
+
         log.debug("해당 child User 객체 조회");
         User child = userRepository.findById(childUuid).orElseThrow(
             () -> new UserNotFoundException("해당 child는 존재하지 않는 유저입니다."));
@@ -140,7 +145,7 @@ public class MissionServiceImpl implements MissionService {
         if (mission.getStatus() != MissionStatus.IN_PROGRESS) {
             throw new IllegalArgumentException("IN_PROGRESS 상태가 아닌 미션은 수정할 수 없습니다.");
         }
-
-
+        // 더티 체킹 업데이트
+        mission.updateApply(requestMissionInfo);
     }
 }
