@@ -2,7 +2,6 @@ package com.e106.kdkd.children.controller;
 
 import com.e106.kdkd.children.dto.request.AutoDistributionRequest;
 import com.e106.kdkd.children.dto.request.ChildrenRegisterRequest;
-import com.e106.kdkd.children.dto.response.ChildrenRegisterResponse;
 import com.e106.kdkd.children.service.ChildrenService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -28,12 +27,7 @@ public class ChildrenController {
     @Operation(summary = "자녀 신청 API")
     public ResponseEntity<?> registerChildren(@RequestBody ChildrenRegisterRequest request) {
 
-        String parentName = childrenService.registerChild(request.getCode());
-
-        ChildrenRegisterResponse response = ChildrenRegisterResponse.builder()
-            .parentName(parentName)
-            .build();
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(childrenService.registerChild(request.getCode()));
     }
 
     @PostMapping("/auto-distributions")

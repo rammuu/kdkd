@@ -2,6 +2,7 @@ package com.e106.kdkd.children.service;
 
 import com.e106.kdkd.children.dto.request.AutoDistributionRequest;
 import com.e106.kdkd.children.dto.request.AutoDistributionRequestItem;
+import com.e106.kdkd.children.dto.response.ChildrenRegisterResponse;
 import com.e106.kdkd.users.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -17,7 +18,7 @@ public class ChildrenServiceImpl implements ChildrenService {
     private final UserRepository userRepository;
 
     @Override
-    public String registerChild(String code) {
+    public ChildrenRegisterResponse registerChild(String code) {
         String parentUuid = redisTemplate.opsForValue().get(code);
 
         if (parentUuid == null) {
@@ -30,7 +31,9 @@ public class ChildrenServiceImpl implements ChildrenService {
 
         redisTemplate.delete(code);
 
-        return parentName;
+        return ChildrenRegisterResponse.builder()
+            .parentName(parentName)
+            .build();
     }
 
     @Override

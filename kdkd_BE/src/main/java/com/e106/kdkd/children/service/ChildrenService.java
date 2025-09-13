@@ -1,10 +1,11 @@
 package com.e106.kdkd.children.service;
 
 import com.e106.kdkd.children.dto.request.AutoDistributionRequest;
+import com.e106.kdkd.children.dto.response.ChildrenRegisterResponse;
 
 public interface ChildrenService {
 
-    String registerChild(String registerCode);
+    ChildrenRegisterResponse registerChild(String registerCode);
 
     void setupAutoDistribution(String childrenUuid, AutoDistributionRequest request);
 }
