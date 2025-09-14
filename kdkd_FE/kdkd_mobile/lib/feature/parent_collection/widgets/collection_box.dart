@@ -34,12 +34,15 @@ class CollectionBox extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            '모으기 상자',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              letterSpacing: -1,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 36.0),
+            child: Text(
+              '모으기 상자',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                letterSpacing: -1,
+              ),
             ),
           ),
           const SizedBox(height: 16),
@@ -47,7 +50,7 @@ class CollectionBox extends StatelessWidget {
             height: 126.62,
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
-              // padding: const EdgeInsets.symmetric(horizontal: 28),
+              padding: const EdgeInsets.symmetric(horizontal: 36),
               itemCount: collectionItems.length,
               itemBuilder: (context, index) {
                 final item = collectionItems[index];

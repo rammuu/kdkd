@@ -35,15 +35,16 @@ class RenderCardStack extends StatelessWidget {
               top: (index * 16.0),
               left: 0,
               right: 0,
-              child: CustomCard(
-                accountName: account["accountName"]!,
-                accountNumber: account["accountNumber"]!,
-                balance: account["balance"]!,
-                characterImagePath:
-                    (account["characterImagePath"] as String).isEmpty
-                        ? null
-                        : account["characterImagePath"],
-                color: account["color"],
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 36),
+                child: CustomCard(
+                  accountName: account["accountName"]!,
+                  accountNumber: account["accountNumber"]!,
+                  balance: account["balance"]!,
+                  characterImagePath:
+                      (account["characterImagePath"] as String).isEmpty ? null : account["characterImagePath"],
+                  color: account["color"],
+                ),
               ),
             );
           }).reversed.toList(),

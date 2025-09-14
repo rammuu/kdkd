@@ -7,7 +7,7 @@ import 'package:kdkd_mobile/feature/child_collection/pages/child_collection_deta
 import 'package:kdkd_mobile/feature/child_main/pages/child_root_page.dart';
 import 'package:kdkd_mobile/feature/common/pages/setting_page.dart';
 import 'package:kdkd_mobile/feature/common/pages/splash_page.dart';
-import 'package:kdkd_mobile/feature/home/pages/home_page.dart';
+import 'package:kdkd_mobile/feature/common/pages/test_page.dart';
 import 'package:kdkd_mobile/feature/parent_collection/pages/parent_collection_analysis_page.dart';
 import 'package:kdkd_mobile/feature/parent_collection/pages/parent_collection_detail_page.dart';
 import 'package:kdkd_mobile/feature/parent_collection/pages/parent_collection_spend_detail_page.dart';
@@ -41,6 +41,8 @@ class AppRoutes {
   static const childCollectionDetail = '/child/collection/detail';
 
   static const setting = '/setting';
+
+  static const test = '/test';
 }
 
 /// 공통 전환: 기본 슬라이드
@@ -72,16 +74,8 @@ CustomTransitionPage<T> _fadePage<T>({
 }
 
 final GoRouter appRouter = GoRouter(
-  initialLocation: AppRoutes.childRoot,
+  initialLocation: AppRoutes.splash,
   routes: [
-    GoRoute(
-      path: AppRoutes.home,
-      pageBuilder: (context, state) => _slidePage(
-        child: const HomePage(),
-        key: state.pageKey,
-        begin: const Offset(0, 0),
-      ), // 홈은 전환 없음
-    ),
     GoRoute(
       path: AppRoutes.login,
       pageBuilder: (context, state) => _slidePage(child: const LoginPage(), key: state.pageKey), // 로그인은 페이드
@@ -162,6 +156,10 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: AppRoutes.setting,
       pageBuilder: (context, state) => _slidePage(child: const SettingPage(), key: state.pageKey), // 로그인은 페이드
+    ),
+    GoRoute(
+      path: AppRoutes.test,
+      pageBuilder: (context, state) => _slidePage(child: const TestPage(), key: state.pageKey),
     ),
   ],
 );
