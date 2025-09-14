@@ -19,7 +19,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
 
 @Entity
 @Builder
@@ -55,8 +54,7 @@ public class Mission {
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    @UpdateTimestamp
-    @Column(name = "updated_at", nullable = false)
+    @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
     @Column(name = "start_at")
@@ -78,6 +76,6 @@ public class Mission {
         this.missionContent = dto.getMissionContent();
         this.reward = dto.getReward();
         this.endAt = dto.getEndAt();
-        // updatedAt은 @UpdateTimestamp가 처리
+        this.updatedAt = LocalDateTime.now();
     }
 }

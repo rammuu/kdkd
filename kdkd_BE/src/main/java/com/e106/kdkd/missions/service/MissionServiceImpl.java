@@ -59,21 +59,35 @@ public class MissionServiceImpl implements MissionService {
         missionRepository.save(mission);
     }
 
+    @Transactional
     @Override
     public List<MissionInfo> queryMissionInfoList(String childUuid) {
         log.debug("{}을 통해 ParentRelation 조회", childUuid);
         ParentRelation parentRelation = parentRelationRepository.findByChild_UserUuid(childUuid);
+        if (parentRelation == null) {
+            throw new IllegalArgumentException("연결된 관계가 없습니다. childUuid=" + childUuid);
+        }
 
         log.debug("mission 리스트 조회");
         List<Mission> missions = missionRepository.findAllByRelation_RelationUuid(
             parentRelation.getRelationUuid());
 
-        log.debug("MissionInfo 리스트 생성");
+        LocalDateTime now = LocalDateTime.now();
+        int changed = 0;
+
+        log.debug("Mission Status 갱신 및 MissionInfo 리스트 생성");
         List<MissionInfo> missionInfoList = new ArrayList<>();
         for (Mission m : missions) {
+            if (m.getEndAt() != null
+                && m.getEndAt().isBefore(now)
+                && (m.getStatus() == MissionStatus.IN_PROGRESS
+                || m.getStatus() == MissionStatus.WAITING_REWARD)) {
+                m.setStatus(MissionStatus.FAILED);
+            }
             MissionInfo missionInfo = new MissionInfo(m);
             missionInfoList.add(missionInfo);
         }
+        log.debug("만료로 전환된 미션 수: {}", changed);
 
         return missionInfoList;
     }
