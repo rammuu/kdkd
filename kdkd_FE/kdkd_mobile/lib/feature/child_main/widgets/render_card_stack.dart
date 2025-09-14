@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:kdkd_mobile/common/card/custom_card.dart';
+import 'package:kdkd_mobile/common/card/custom_card_initial.dart';
+import 'package:kdkd_mobile/routes/app_routes.dart';
 
 class RenderCardStack extends StatelessWidget {
   const RenderCardStack({
@@ -15,6 +18,15 @@ class RenderCardStack extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (savingsAccounts.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 36.0),
+        child: CustomCardInitial(
+          onTap: () => context.push(AppRoutes.childRegisterAccount),
+        ),
+      );
+    } else {}
+
     return GestureDetector(
       onVerticalDragEnd: (details) {
         // 위로 스와이프하는 동작을 감지 (velocity가 음수)
