@@ -45,6 +45,7 @@ dependencies:
   intl: ^0.20.2
   flutter_naver_map: ^1.4.1+1
   fl_chart: ^1.1.0
+  convex_bottom_bar: ^3.2.0
 
 dev_dependencies:
   flutter_launcher_icons: ^0.14.4
