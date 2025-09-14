@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kdkd_mobile/common/card/custom_card.dart';
@@ -27,13 +28,23 @@ class RenderCardStack extends StatelessWidget {
       );
     } else {}
 
-    return GestureDetector(
-      onVerticalDragEnd: (details) {
-        // 위로 스와이프하는 동작을 감지 (velocity가 음수)
-        if (details.primaryVelocity! < -500) {
-          onCardSwiped();
-        }
+    return RawGestureDetector(
+      gestures: {
+        VerticalDragGestureRecognizer: GestureRecognizerFactoryWithHandlers<VerticalDragGestureRecognizer>(
+            () => VerticalDragGestureRecognizer(), (VerticalDragGestureRecognizer instance) {
+          instance.onEnd = (details) {
+            if (details.primaryVelocity! < -500) {
+              onCardSwiped();
+            }
+          };
+        }),
       },
+      // onVerticalDragEnd: (details) {
+      //   // 위로 스와이프하는 동작을 감지 (velocity가 음수)
+      //   if (details.primaryVelocity! < -500) {
+      //     onCardSwiped();
+      //   }
+      // },
       child: SizedBox(
         height: stackHeight, // 계산된 높이를 Stack에 적용
         child: Stack(
@@ -50,6 +61,10 @@ class RenderCardStack extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 36),
                 child: CustomCard(
+                  onTap: () {
+                    print('123');
+                    context.push(AppRoutes.childMainHistory);
+                  },
                   accountName: account["accountName"]!,
                   accountNumber: account["accountNumber"]!,
                   balance: account["balance"]!,
