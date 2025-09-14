@@ -4,7 +4,8 @@ import 'package:kdkd_mobile/feature/auth/pages/sign_up_step_1_page.dart';
 import 'package:kdkd_mobile/feature/auth/pages/sign_up_step_2_page.dart';
 import 'package:kdkd_mobile/feature/auth/pages/sign_up_step_3_page.dart';
 import 'package:kdkd_mobile/feature/child_collection/pages/child_collection_detail_page.dart';
-import 'package:kdkd_mobile/feature/child_main/pages/child_register_account_page.dart';
+import 'package:kdkd_mobile/feature/child_main/pages/child_main_history_page.dart';
+import 'package:kdkd_mobile/feature/child_main/pages/child_main_register_account_page.dart';
 import 'package:kdkd_mobile/feature/child_main/pages/child_root_page.dart';
 import 'package:kdkd_mobile/feature/common/pages/setting_page.dart';
 import 'package:kdkd_mobile/feature/common/pages/splash_page.dart';
@@ -40,6 +41,7 @@ class AppRoutes {
   static const parentCollectionAnalysis = '/parent/collection/analysis';
 
   static const childRegisterAccount = '/child/register-account';
+  static const childMainHistory = '/child/history';
   static const childCollectionDetail = '/child/collection/detail';
 
   static const setting = '/setting';
@@ -152,6 +154,13 @@ final GoRouter appRouter = GoRouter(
       path: AppRoutes.childRegisterAccount,
       pageBuilder: (context, state) => _slidePage(
         child: const ChildRegisterAccountPage(),
+        key: state.pageKey,
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.childMainHistory,
+      pageBuilder: (context, state) => _slidePage(
+        child: const ChildMainHistoryPage(),
         key: state.pageKey,
       ),
     ),
