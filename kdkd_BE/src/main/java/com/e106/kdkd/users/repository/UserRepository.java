@@ -9,5 +9,8 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface UserRepository extends JpaRepository<User, String> {
 
+    @Override
+    Optional<User> findById(String userUuid);
+
     Optional<User> findByProviderAndProviderId(Provider provider, String providerId);
 }
