@@ -14,5 +14,4 @@ public interface ParentRelationRepository extends JpaRepository<ParentRelation, 
     ParentRelation findByParent_UserUuidAndChild_UserUuid(String parentUuid, String childUuid);
 
     ParentRelation findByChild_UserUuid(String childUuid);
-
 }

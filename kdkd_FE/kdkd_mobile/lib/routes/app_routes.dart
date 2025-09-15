@@ -4,14 +4,20 @@ import 'package:kdkd_mobile/feature/auth/pages/sign_up_step_1_page.dart';
 import 'package:kdkd_mobile/feature/auth/pages/sign_up_step_2_page.dart';
 import 'package:kdkd_mobile/feature/auth/pages/sign_up_step_3_page.dart';
 import 'package:kdkd_mobile/feature/child_collection/pages/child_collection_detail_page.dart';
+
 import 'package:kdkd_mobile/feature/child_loan/pages/child_loan_step01.dart';
 import 'package:kdkd_mobile/feature/child_loan/pages/child_loan_step02.dart';
 import 'package:kdkd_mobile/feature/child_loan/pages/child_loan_step03.dart';
 import 'package:kdkd_mobile/feature/child_main/pages/child_register_account_page.dart';
+
+import 'package:kdkd_mobile/feature/child_main/pages/child_main_history_page.dart';
+import 'package:kdkd_mobile/feature/child_main/pages/child_main_register_account_page.dart';
+
 import 'package:kdkd_mobile/feature/child_main/pages/child_root_page.dart';
 import 'package:kdkd_mobile/feature/common/pages/setting_page.dart';
 import 'package:kdkd_mobile/feature/common/pages/splash_page.dart';
 import 'package:kdkd_mobile/feature/common/pages/test_page.dart';
+import 'package:kdkd_mobile/feature/nfc/pages/nfc_page.dart';
 import 'package:kdkd_mobile/feature/parent_collection/pages/parent_collection_analysis_page.dart';
 import 'package:kdkd_mobile/feature/parent_collection/pages/parent_collection_detail_page.dart';
 import 'package:kdkd_mobile/feature/parent_collection/pages/parent_collection_spend_detail_page.dart';
@@ -43,6 +49,7 @@ class AppRoutes {
   static const parentCollectionAnalysis = '/parent/collection/analysis';
 
   static const childRegisterAccount = '/child/register-account';
+  static const childMainHistory = '/child/history';
   static const childCollectionDetail = '/child/collection/detail';
   static const childLoanStep01 = '/child/loan/step01';
   static const childLoanStep02 = '/child/loan/step02';
@@ -50,6 +57,8 @@ class AppRoutes {
   static const childLoanStep04 = '/child/loan/step04';
 
   static const setting = '/setting';
+
+  static const nfc = '/nfc';
 
   static const test = '/test';
 }
@@ -72,15 +81,25 @@ CustomTransitionPage<T> _slidePage<T>({
 }
 
 /// 페이드 전환 (원하면 라우트별로 사용)
-CustomTransitionPage<T> _fadePage<T>({
+CustomTransitionPage<T> _bottomUpPage<T>({
   required Widget child,
   required LocalKey key,
 }) {
   return CustomTransitionPage<T>(
     key: key,
     child: child,
-    transitionsBuilder: (context, a, sa, child) =>
-        FadeTransition(opacity: a, child: child),
+
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      final tween = Tween<Offset>(
+        begin: const Offset(0, 1), // 아래에서 시작 (y=1)
+        end: Offset.zero, // 원래 위치 (y=0)
+      ).chain(CurveTween(curve: Curves.easeInOut));
+
+      return SlideTransition(
+        position: animation.drive(tween),
+        child: child,
+      );
+    },
   );
 }
 
@@ -173,6 +192,13 @@ final GoRouter appRouter = GoRouter(
       ),
     ),
     GoRoute(
+      path: AppRoutes.childMainHistory,
+      pageBuilder: (context, state) => _slidePage(
+        child: const ChildMainHistoryPage(),
+        key: state.pageKey,
+      ),
+    ),
+    GoRoute(
       path: AppRoutes.childCollectionDetail,
       pageBuilder: (context, state) => _slidePage(
         child: const ChildCollectionDetailPage(),
@@ -213,6 +239,10 @@ final GoRouter appRouter = GoRouter(
         child: const SettingPage(),
         key: state.pageKey,
       ), // 로그인은 페이드
+    ),
+    GoRoute(
+      path: AppRoutes.nfc,
+      pageBuilder: (context, state) => _bottomUpPage(child: const NfcPage(), key: state.pageKey),
     ),
     GoRoute(
       path: AppRoutes.test,

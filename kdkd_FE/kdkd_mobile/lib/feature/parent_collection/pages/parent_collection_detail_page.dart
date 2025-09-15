@@ -44,7 +44,7 @@ class ParentCollectionDetailPage extends StatelessWidget {
                 collectionItem: collectionItem,
               ),
             ),
-            toolbarHeight: 320, // Adjusted height
+            toolbarHeight: 366,
           ),
           DepositHistoryList(depositHistory: depositHistory),
         ],
