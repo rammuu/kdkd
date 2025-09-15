@@ -41,8 +41,7 @@ class _ParentCollectionPageState extends State<ParentCollectionPage> {
                 });
               },
             ),
-            // ! TODO 위젯 패딩 지웠음
-            const CollectionBox(),
+            CollectionBox(),
             const CollectionSpendingHistory(),
             const SliverToBoxAdapter(
               child: SizedBox(height: buttonAreaHeight + buttonAreaMargin),
