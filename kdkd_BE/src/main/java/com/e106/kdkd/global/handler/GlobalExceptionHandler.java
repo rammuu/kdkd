@@ -1,10 +1,15 @@
 package com.e106.kdkd.global.handler;
 
+import com.e106.kdkd.global.exception.EntityAlreadyExistsException;
+import com.e106.kdkd.global.exception.UserNotFoundException;
+import com.e106.kdkd.parents.exception.RelationNotFoundException;
 import com.e106.kdkd.s3.exception.FileUploadFailureException;
 import com.e106.kdkd.s3.exception.IllegalFileTypeException;
 import com.e106.kdkd.s3.exception.StorageWriteException;
 import com.e106.kdkd.s3.exception.TooBigFileSizeException;
 import io.swagger.v3.oas.annotations.Hidden;
+import jakarta.persistence.NonUniqueResultException;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -12,6 +17,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @Hidden
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<?> illegalArgumentExceptionHandler(IllegalArgumentException e) {
         return ResponseEntity.badRequest().body(e.getMessage());
@@ -27,7 +33,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(e.getMessage());
     }
 
-    @ExceptionHandler(StorageWriteException .class)
+    @ExceptionHandler(StorageWriteException.class)
     public ResponseEntity<?> storageWriteExceptionHandler(StorageWriteException e) {
         return ResponseEntity.badRequest().body(e.getMessage());
     }
@@ -35,6 +41,28 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(TooBigFileSizeException.class)
     public ResponseEntity<?> tooBigFileSizeExceptionHandler(TooBigFileSizeException e) {
         return ResponseEntity.badRequest().body(e.getMessage());
+    }
+
+    @ExceptionHandler(RelationNotFoundException.class)
+    public ResponseEntity<?> relationNotFoundExceptionHandler(
+        RelationNotFoundException e) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(e.getMessage());
+    }
+
+    @ExceptionHandler(UserNotFoundException.class)
+    public ResponseEntity<?> userNotFoundExceptionHandler(UserNotFoundException e) {
+        return ResponseEntity.status(404).body(e.getMessage());
+    }
+
+    @ExceptionHandler(EntityAlreadyExistsException.class)
+    public ResponseEntity<?> entityAlreadyExistsExceptionHandler(EntityAlreadyExistsException e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
+    }
+
+    @ExceptionHandler(NonUniqueResultException.class)
+    public ResponseEntity<?> nonUniqueResultExceptionHandler(NonUniqueResultException e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT) // 409 충돌 (데이터 무결성 위반)
+            .body(e.getMessage());
     }
 
 }

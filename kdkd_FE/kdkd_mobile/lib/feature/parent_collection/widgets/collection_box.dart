@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kdkd_mobile/common/progess/custom_progress_bar.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/routes/app_routes.dart';
 
@@ -33,12 +34,15 @@ class CollectionBox extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            '모으기 상자',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              letterSpacing: -1,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 36.0),
+            child: Text(
+              '모으기 상자',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                letterSpacing: -1,
+              ),
             ),
           ),
           const SizedBox(height: 16),
@@ -46,11 +50,14 @@ class CollectionBox extends StatelessWidget {
             height: 126.62,
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
-              // padding: const EdgeInsets.symmetric(horizontal: 28),
+              padding: const EdgeInsets.symmetric(horizontal: 36),
               itemCount: collectionItems.length,
               itemBuilder: (context, index) {
                 final item = collectionItems[index];
-                return _CollectionBoxItem(
+                return CollectionBoxItem(
+                  onTap: () {
+                    context.push(AppRoutes.parentCollectionDetail);
+                  },
                   name: item['name'] as String,
                   price: item['price'] as int,
                   saved: item['saved'] as int,
@@ -66,17 +73,24 @@ class CollectionBox extends StatelessWidget {
   }
 }
 
-class _CollectionBoxItem extends StatelessWidget {
+class CollectionBoxItem extends StatelessWidget {
   final String name;
   final int price;
   final int saved;
   final String image;
+  final bool isHorizontal;
+  final bool showProgress;
+  final VoidCallback onTap;
 
-  const _CollectionBoxItem({
+  const CollectionBoxItem({
+    super.key,
     required this.name,
     required this.price,
     required this.saved,
     required this.image,
+    this.isHorizontal = true,
+    this.showProgress = false,
+    required this.onTap,
   });
 
   @override
@@ -85,12 +99,18 @@ class _CollectionBoxItem extends StatelessWidget {
     final remaining = price - saved;
 
     return GestureDetector(
-      onTap: () {
-        context.push(AppRoutes.parentCollectionDetail);
-      },
+      onTap: onTap,
+      //  () {
+      //   context.push(AppRoutes.parentCollectionDetail);
+      // },
       child: Container(
         width: 320,
-        margin: const EdgeInsets.only(right: 8),
+        margin: isHorizontal
+            ? const EdgeInsets.only(right: 8)
+            : EdgeInsets.symmetric(
+                horizontal: 36,
+                vertical: 8,
+              ),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: Colors.white,
@@ -137,7 +157,7 @@ class _CollectionBoxItem extends StatelessWidget {
                 ),
               ],
             ),
-            Spacer(),
+            const SizedBox(height: 12),
             Text(
               '목표금액 $price원 까지',
               style: const TextStyle(
@@ -158,6 +178,7 @@ class _CollectionBoxItem extends StatelessWidget {
                 letterSpacing: -.5,
               ),
             ),
+            showProgress ? CustomProgressBar(value: .5) : SizedBox(),
           ],
         ),
       ),
