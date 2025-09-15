@@ -7,9 +7,11 @@ import com.e106.kdkd.parents.service.ParentService;
 import io.swagger.v3.oas.annotations.Hidden;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.time.LocalDate;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -42,10 +44,10 @@ public class ParentController {
 
     @GetMapping("/children/accounts")
     @Operation(summary = "자녀 계좌 목록 조회")
-    @Hidden
-    public ResponseEntity<?> getChildAccounts(
+    public ResponseEntity<List<ChildAccount>> getChildAccounts(
     ) {
         log.debug("자녀 계좌 목록 조회");
+
         List<ChildAccount> childAccounts = parentService.queryChildAccounts(parentUuid);
 
         return ResponseEntity.ok(childAccounts);
@@ -53,27 +55,30 @@ public class ParentController {
 
     @GetMapping("/parents/{childUuid}/payments")
     @Operation(summary = "자녀 결제 내역 조회")
-    @Hidden
-    public ResponseEntity<?> getChildPayments(
-        @PathVariable String childUuid
+    public ResponseEntity<List<ChildPayment>> getChildPayments(
+        @PathVariable String childUuid,
+        @RequestParam
+        @DateTimeFormat(pattern = "yyyyMMdd") LocalDate date
     ) {
+        log.debug("자녀 부모 연결 관계 검증");
+        parentService.isLinked(parentUuid, childUuid);
         log.debug("자녀 결제 내역 조회");
-        List<ChildPayment> childPayments = parentService.queryChildPayments(childUuid);
+        List<ChildPayment> childPayments = parentService.queryChildPayments(childUuid, date);
 
         return ResponseEntity.ok(childPayments);
     }
 
-    @GetMapping("/parents/{childUuid}/payments/{payUuid}")
+    @GetMapping("/parents/{childUuid}/payments/{accountItemSeq}")
     @Operation(summary = "자녀 결제 내역 상세 조회")
-    @Hidden
-    public ResponseEntity<?> getChildPaymentDetail(
+    public ResponseEntity<ChildPaymentDetail> getChildPaymentDetail(
         @PathVariable String childUuid,
-        @PathVariable String payUuid
+        @PathVariable Long accountItemSeq
     ) {
-
+        log.debug("자녀 부모 연결 관계 검증");
+        parentService.isLinked(parentUuid, childUuid);
         log.debug("자녀 결제 내역 상세 조회");
         ChildPaymentDetail childPaymentDetail = parentService.queryChildPaymentDetail(childUuid,
-            payUuid);
+            accountItemSeq);
 
         return ResponseEntity.ok(childPaymentDetail);
     }
@@ -86,6 +91,10 @@ public class ParentController {
         @RequestParam String year,
         @RequestParam String month
     ) {
+        log.debug("자녀 부모 연결 관계 검증");
+        parentService.isLinked(parentUuid, childUuid);
+        log.debug("자녀 소비 패턴 조회");
+
         return ResponseEntity.ok("OK");
     }
 
@@ -95,7 +104,8 @@ public class ParentController {
     public ResponseEntity<?> getAiFeedback(
         @PathVariable String childUuid
     ) {
-
+        log.debug("자녀 부모 연결 관계 검증");
+        parentService.isLinked(parentUuid, childUuid);
         return ResponseEntity.ok("OK");
     }
 

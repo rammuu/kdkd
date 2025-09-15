@@ -2,6 +2,8 @@ package com.e106.kdkd.parents.service;
 
 import com.e106.kdkd.account.repository.AccountItemRepository;
 import com.e106.kdkd.account.repository.AccountRepository;
+import com.e106.kdkd.global.common.entity.Account;
+import com.e106.kdkd.global.common.entity.AccountItem;
 import com.e106.kdkd.global.common.entity.ParentRelation;
 import com.e106.kdkd.global.common.entity.User;
 import com.e106.kdkd.global.exception.EntityAlreadyExistsException;
@@ -11,8 +13,12 @@ import com.e106.kdkd.parents.dto.response.ChildPayment;
 import com.e106.kdkd.parents.dto.response.ChildPaymentDetail;
 import com.e106.kdkd.parents.exception.RelationNotFoundException;
 import com.e106.kdkd.parents.repository.ParentRelationRepository;
+import com.e106.kdkd.ssafy.service.backend.ApiAccountService;
 import com.e106.kdkd.users.repository.UserRepository;
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.NonUniqueResultException;
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -28,7 +34,9 @@ public class ParentServiceImpl implements ParentService {
     private final ParentRelationRepository parentRelationRepository;
     private final UserRepository userRepository;
     private final AccountRepository accountRepository;
+    private final ApiAccountService apiAccountService;
     private final AccountItemRepository accountItemRepository;
+
 
     @Transactional
     @Override
@@ -62,27 +70,76 @@ public class ParentServiceImpl implements ParentService {
     }
 
     @Override
-    public List<ChildAccount> queryChildAccounts(String childUuid) {
+    public List<ChildAccount> queryChildAccounts(String parentUuid) {
+        log.debug("자녀 관계 조회");
+        List<ParentRelation> parentRelations = parentRelationRepository.findAllByParent_UserUuid(
+            parentUuid);
 
-        return null;
+        List<ChildAccount> childAccounts = new ArrayList<>();
+
+        for (ParentRelation relation : parentRelations) {
+            log.debug("자녀의 account entity 조회");
+            Account account = accountRepository.findByUser_UserUuid(
+                relation.getChild().getUserUuid());
+
+            ChildAccount childAccount = new ChildAccount();
+
+            childAccount.setChildUuid(relation.getChild().getUserUuid());
+            childAccount.setChildName(relation.getChild().getName());
+
+            log.debug("자녀 account 설정");
+            if (account != null) {
+                childAccount.setChildAccountNumber(account.getAccountNumber());
+                childAccount.setAccountSeq(account.getAccountSeq());
+                childAccount.setChildRemain(apiAccountService
+                    .inquireDemandDepositAccountBalance(relation.getChild().getSsafyUserKey(),
+                        account.getAccountNumber())
+                    .getAccountBalance());
+
+                childAccounts.add(childAccount);
+            }
+        }
+        return childAccounts;
     }
 
     @Override
-    public List<ChildPayment> queryChildPayments(String childUuid) {
-        return null;
+    public List<ChildPayment> queryChildPayments(String childUuid, LocalDate date) {
+        List<ChildPayment> childPayments = new ArrayList<>();
+
+        log.debug("자녀 계좌 조회");
+        Account account = accountRepository.findByUser_UserUuid(childUuid);
+        if (account == null) {
+            throw new EntityNotFoundException("해당 자녀의 계좌는 존재하지 않습니다.");
+        }
+
+        log.debug("accountItems 조회");
+        List<AccountItem> accountItems = accountItemRepository.findAllByAccountSeqAndDate(
+            account.getAccountSeq(), date);
+
+        for (AccountItem item : accountItems) {
+            ChildPayment childPayment = new ChildPayment(item);
+            childPayment.setChildUuid(childUuid);
+            childPayments.add(childPayment);
+        }
+        return childPayments;
     }
 
-//    @Override
-//    public void isLinked(String parentUuid, String childUuid) {
-//        if (!parentRelationRepository.existsByParent_UserUuidAndChild_UserUuid(parentUuid,
-//            childUuid)) {
-//            throw new ParentNotRelatedChildException("해당 자녀에 대한 접근 권한이 없는 부모입니다.");
-//        }
-//    }
+    @Override
+    public void isLinked(String parentUuid, String childUuid) {
+        if (!parentRelationRepository.existsByParent_UserUuidAndChild_UserUuid(parentUuid,
+            childUuid)) {
+            throw new RelationNotFoundException("해당 자녀에 대한 접근 권한이 없는 부모입니다.");
+        }
+    }
 
     @Override
-    public ChildPaymentDetail queryChildPaymentDetail(String childUuid, String payUuid) {
-        return null;
+    public ChildPaymentDetail queryChildPaymentDetail(String childUuid, Long accountItemSeq) {
+        log.debug("거래내역 조회");
+        AccountItem accountItem = accountItemRepository.findById(accountItemSeq)
+            .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 거래내역입니다."));
+
+        ChildPaymentDetail childPaymentDetail = new ChildPaymentDetail(accountItem);
+        return childPaymentDetail;
     }
 
     @Override
@@ -90,7 +147,7 @@ public class ParentServiceImpl implements ParentService {
         Long count = parentRelationRepository.countByParent_UserUuidAndChild_UserUuid(parentUuid,
             childUuid);
         if (count == 0) {
-            throw new RelationNotFoundException("연관되지 않은 자녀와 부오 입니다.");
+            throw new RelationNotFoundException("연관되지 않은 자녀와 부모 입니다.");
         } else if (count > 1) {
             throw new NonUniqueResultException("쿼리 결과가 유니크해야 하지만 여러 건이 반환되었습니다");
         }
