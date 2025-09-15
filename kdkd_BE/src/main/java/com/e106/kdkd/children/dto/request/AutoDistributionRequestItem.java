@@ -8,6 +8,7 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 public class AutoDistributionRequestItem {
-    private String bucketUuid;
+
+    private String boxUuid;
     private int saving;
 }
