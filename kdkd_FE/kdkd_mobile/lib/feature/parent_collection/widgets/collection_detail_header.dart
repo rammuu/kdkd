@@ -7,7 +7,11 @@ import 'package:kdkd_mobile/core/theme/colors.dart';
 class CollectionDetailHeader extends StatelessWidget {
   final Map<String, dynamic> collectionItem;
   final VoidCallback? onPressCancel;
-  const CollectionDetailHeader({super.key, required this.collectionItem, this.onPressCancel});
+  const CollectionDetailHeader({
+    super.key,
+    required this.collectionItem,
+    this.onPressCancel,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -27,17 +31,31 @@ class CollectionDetailHeader extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 36),
           color: AppColors.primary,
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.start,
             children: [
               Row(
                 children: [
+                  SizedBox(
+                    height: 90,
+                    width: 90,
+                    child: Image.asset(image),
+                  ),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
+                            Text(
+                              name,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.white,
+                              ),
+                            ),
                             Container(
                               width: 44.43,
                               height: 18.88,
@@ -45,8 +63,8 @@ class CollectionDetailHeader extends StatelessWidget {
                                 color: AppColors.violet,
                                 borderRadius: BorderRadius.circular(10),
                               ),
-                              child: const Center(
-                                child: Text(
+                              child: Center(
+                                child: const Text(
                                   'D-7',
                                   style: TextStyle(
                                     color: AppColors.white,
@@ -56,55 +74,36 @@ class CollectionDetailHeader extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 8),
-                            Text(
-                              name,
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
-                              ),
-                            ),
                           ],
                         ),
-                        SizedBox(
-                          height: 20,
+                        const SizedBox(height: 8),
+                        Text(
+                          '꾸준함이 곧 선물로 돌아옵니다 🎁',
+                          style: const TextStyle(
+                            color: AppColors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w400,
+                            letterSpacing: -.5,
+                          ),
                         ),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              '목표금액 $price원 까지',
-                              style: const TextStyle(
-                                color: AppColors.white,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: -.5,
-                              ),
-                            ),
-                            Text(
-                              '$remaining 원 남았어요!',
-                              style: const TextStyle(
-                                color: AppColors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 20,
-                                letterSpacing: -.5,
-                              ),
-                            ),
-                          ],
+                        Text(
+                          '남은 금액 :  40,000원!',
+                          style: const TextStyle(
+                            color: AppColors.white,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: -.5,
+                          ),
                         ),
                       ],
                     ),
                   ),
-                  Image.asset(image, width: 90, height: 90),
                 ],
               ),
-              const SizedBox(height: 4),
-              Text(
-                "25%",
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w300, color: AppColors.white),
+              SizedBox(
+                height: 7,
               ),
-              CustomProgressBar(value: .25),
+              CustomProgressBar(value: .5),
             ],
           ),
         ),

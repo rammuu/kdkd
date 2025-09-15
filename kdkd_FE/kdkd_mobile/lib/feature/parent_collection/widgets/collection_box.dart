@@ -104,7 +104,8 @@ class CollectionBoxItem extends StatelessWidget {
       //   context.push(AppRoutes.parentCollectionDetail);
       // },
       child: Container(
-        width: 320,
+        // width: 320,
+        height: 137,
         margin: isHorizontal
             ? const EdgeInsets.only(right: 8)
             : EdgeInsets.symmetric(
@@ -125,58 +126,75 @@ class CollectionBoxItem extends StatelessWidget {
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.start,
           children: [
             Row(
               children: [
-                Container(
-                  width: 44.43,
-                  height: 18.88,
-                  decoration: BoxDecoration(
-                    color: AppColors.violet,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Center(
-                    child: const Text(
-                      'D-7',
-                      style: TextStyle(
-                        color: AppColors.white,
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
+                SizedBox(
+                  height: 90,
+                  width: 90,
+                  child: Image.asset(image),
                 ),
-                const SizedBox(width: 8),
-                Text(
-                  name,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            name,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          Container(
+                            width: 44.43,
+                            height: 18.88,
+                            decoration: BoxDecoration(
+                              color: AppColors.violet,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Center(
+                              child: const Text(
+                                'D-7',
+                                style: TextStyle(
+                                  color: AppColors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        '꾸준함이 곧 선물로 돌아옵니다 🎁',
+                        style: const TextStyle(
+                          color: AppColors.black,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w400,
+                          letterSpacing: -.5,
+                        ),
+                      ),
+                      Text(
+                        '남은 금액 :  40,000원!',
+                        style: const TextStyle(
+                          color: AppColors.black,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: -.5,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
-            Text(
-              '목표금액 $price원 까지',
-              style: const TextStyle(
-                color: AppColors.black,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                letterSpacing: -.5,
-              ),
-            ),
-            const SizedBox(height: 4),
-            const SizedBox(height: 4),
-            Text(
-              '$remaining 원 남았어요!',
-              style: const TextStyle(
-                color: AppColors.black,
-                fontWeight: FontWeight.bold,
-                fontSize: 20,
-                letterSpacing: -.5,
-              ),
+            SizedBox(
+              height: 7,
             ),
             showProgress ? CustomProgressBar(value: .5) : SizedBox(),
           ],

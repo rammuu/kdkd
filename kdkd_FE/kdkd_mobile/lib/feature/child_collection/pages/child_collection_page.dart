@@ -122,7 +122,9 @@ class _ChildCollectionPageState extends State<ChildCollectionPage> {
                   }
                   return const SizedBox(height: 16); // Separator
                 },
-                childCount: collectionItems.isEmpty ? 0 : collectionItems.length * 2 - 1,
+                childCount: collectionItems.isEmpty
+                    ? 0
+                    : collectionItems.length * 2 - 1,
               ),
             ),
           ],
@@ -203,7 +205,10 @@ class AccountAddForm2 extends StatelessWidget {
             ),
             Text(
               " 50,000원 ",
-              style: AppFonts.headlineMedium.copyWith(fontWeight: FontWeight.w600, color: AppColors.primary),
+              style: AppFonts.headlineMedium.copyWith(
+                fontWeight: FontWeight.w600,
+                color: AppColors.primary,
+              ),
             ),
             Text(
               "이에요",
