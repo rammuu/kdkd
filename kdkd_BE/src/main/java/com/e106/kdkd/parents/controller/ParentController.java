@@ -15,7 +15,6 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -31,16 +30,16 @@ public class ParentController {
 
     private static final String parentUuid = "aae3f266-8f75-11f0-a2fd-00155d6e6390"; // 임시 parentUuid(로그인 개발 전까지 임시 사용)
 
-    @PostMapping("/children/{childUuid}")
-    @Operation(summary = "자녀 등록 API")
-    public ResponseEntity<String> registerChild(
-        @PathVariable String childUuid
-    ) {
-        log.debug("자녀 등록");
-        parentService.registerChild(parentUuid, childUuid);
-
-        return ResponseEntity.ok("자녀 등록에 성공했습니다.");
-    }
+//    @PostMapping("/children/{childUuid}")
+//    @Operation(summary = "자녀 등록 API")
+//    public ResponseEntity<String> registerChild(
+//        @PathVariable String childUuid
+//    ) {
+//        log.debug("자녀 등록");
+//        parentService.registerChild(parentUuid, childUuid);
+//
+//        return ResponseEntity.ok("자녀 등록에 성공했습니다.");
+//    }
 
     @GetMapping("/children/accounts")
     @Operation(summary = "자녀 계좌 목록 조회")
