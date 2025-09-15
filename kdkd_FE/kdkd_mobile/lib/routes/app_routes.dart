@@ -4,15 +4,8 @@ import 'package:kdkd_mobile/feature/auth/pages/sign_up_step_1_page.dart';
 import 'package:kdkd_mobile/feature/auth/pages/sign_up_step_2_page.dart';
 import 'package:kdkd_mobile/feature/auth/pages/sign_up_step_3_page.dart';
 import 'package:kdkd_mobile/feature/child_collection/pages/child_collection_detail_page.dart';
-
-import 'package:kdkd_mobile/feature/child_loan/pages/child_loan_step01.dart';
-import 'package:kdkd_mobile/feature/child_loan/pages/child_loan_step02.dart';
-import 'package:kdkd_mobile/feature/child_loan/pages/child_loan_step03.dart';
-import 'package:kdkd_mobile/feature/child_main/pages/child_register_account_page.dart';
-
 import 'package:kdkd_mobile/feature/child_main/pages/child_main_history_page.dart';
 import 'package:kdkd_mobile/feature/child_main/pages/child_main_register_account_page.dart';
-
 import 'package:kdkd_mobile/feature/child_main/pages/child_root_page.dart';
 import 'package:kdkd_mobile/feature/common/pages/setting_page.dart';
 import 'package:kdkd_mobile/feature/common/pages/splash_page.dart';
@@ -88,7 +81,6 @@ CustomTransitionPage<T> _bottomUpPage<T>({
   return CustomTransitionPage<T>(
     key: key,
     child: child,
-
     transitionsBuilder: (context, animation, secondaryAnimation, child) {
       final tween = Tween<Offset>(
         begin: const Offset(0, 1), // 아래에서 시작 (y=1)
@@ -104,8 +96,7 @@ CustomTransitionPage<T> _bottomUpPage<T>({
 }
 
 final GoRouter appRouter = GoRouter(
-  initialLocation: AppRoutes.childLoanStep04,
-  // initialLocation: AppRoutes.splash,
+  initialLocation: AppRoutes.splash,
   routes: [
     GoRoute(
       path: AppRoutes.login,
@@ -206,34 +197,6 @@ final GoRouter appRouter = GoRouter(
       ),
     ),
     GoRoute(
-      path: AppRoutes.childLoanStep01,
-      pageBuilder: (context, state) => _slidePage(
-        child: const ChildLoanStep01(),
-        key: state.pageKey,
-      ),
-    ),
-    GoRoute(
-      path: AppRoutes.childLoanStep02,
-      pageBuilder: (context, state) => _slidePage(
-        child: const ChildLoanStep02(),
-        key: state.pageKey,
-      ),
-    ),
-    GoRoute(
-      path: AppRoutes.childLoanStep03,
-      pageBuilder: (context, state) => _slidePage(
-        child: const ChildLoanStep03(),
-        key: state.pageKey,
-      ),
-    ),
-    GoRoute(
-      path: AppRoutes.childLoanStep04,
-      pageBuilder: (context, state) => _slidePage(
-        child: const ChildLoanStep04(),
-        key: state.pageKey,
-      ),
-    ),
-    GoRoute(
       path: AppRoutes.setting,
       pageBuilder: (context, state) => _slidePage(
         child: const SettingPage(),
@@ -242,7 +205,8 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: AppRoutes.nfc,
-      pageBuilder: (context, state) => _bottomUpPage(child: const NfcPage(), key: state.pageKey),
+      pageBuilder: (context, state) =>
+          _bottomUpPage(child: const NfcPage(), key: state.pageKey),
     ),
     GoRoute(
       path: AppRoutes.test,
