@@ -119,8 +119,7 @@ public class ChildrenServiceImpl implements ChildrenService {
     @Override
     @Transactional
     public void createBorrow(String childrenUuid, BorrowRequest request) {
-        ParentRelation relation = parentRelationRepository.findByChildrenUuid(childrenUuid)
-            .orElseThrow(() -> new IllegalArgumentException("가족 관계를 찾을 수 없습니다."));
+        ParentRelation relation = parentRelationRepository.findByChild_UserUuid(childrenUuid);
 
         String loanUuid = UUID.randomUUID().toString();
         Loan loan = Loan.builder()
@@ -136,6 +135,4 @@ public class ChildrenServiceImpl implements ChildrenService {
 
         // TODO: 자동이체
     }
-
-
 }
