@@ -105,7 +105,7 @@ class CollectionBoxItem extends StatelessWidget {
       // },
       child: Container(
         // width: 320,
-        height: 137,
+        height: 145,
         margin: isHorizontal
             ? const EdgeInsets.only(right: 8)
             : EdgeInsets.symmetric(
@@ -130,10 +130,17 @@ class CollectionBoxItem extends StatelessWidget {
           children: [
             Row(
               children: [
-                SizedBox(
+                Container(
+                  decoration: BoxDecoration(
+                    color: Color(0xffF4F4F4),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
                   height: 90,
                   width: 90,
                   child: Image.asset(image),
+                ),
+                SizedBox(
+                  width: 16,
                 ),
                 Expanded(
                   child: Column(
@@ -193,9 +200,7 @@ class CollectionBoxItem extends StatelessWidget {
                 ),
               ],
             ),
-            SizedBox(
-              height: 7,
-            ),
+            Spacer(),
             showProgress ? CustomProgressBar(value: .5) : SizedBox(),
           ],
         ),

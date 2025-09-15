@@ -36,10 +36,17 @@ class CollectionDetailHeader extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  SizedBox(
+                  Container(
+                    decoration: BoxDecoration(
+                      color: AppColors.white,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
                     height: 90,
                     width: 90,
                     child: Image.asset(image),
+                  ),
+                  SizedBox(
+                    width: 16,
                   ),
                   Expanded(
                     child: Column(
@@ -100,9 +107,7 @@ class CollectionDetailHeader extends StatelessWidget {
                   ),
                 ],
               ),
-              SizedBox(
-                height: 7,
-              ),
+              Spacer(),
               CustomProgressBar(value: .5),
             ],
           ),
