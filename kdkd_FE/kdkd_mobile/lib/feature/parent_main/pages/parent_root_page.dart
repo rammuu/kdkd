@@ -29,7 +29,7 @@ class _ParentRootPageState extends State<ParentRootPage> {
 
   static const List<String> _appBarTitles = [
     '', // 홈
-    '모으기 통장',
+    '자녀 지갑',
     '미션천국',
     '마이',
   ];
