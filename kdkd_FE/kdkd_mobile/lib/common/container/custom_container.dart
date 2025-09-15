@@ -20,7 +20,7 @@ class CustomContainer extends StatelessWidget {
       height: height,
       decoration: BoxDecoration(
         color: AppColors.white,
-        borderRadius: BorderRadius.circular(16.0),
+        borderRadius: BorderRadius.circular(6.0),
         boxShadow: const [
           BoxShadow(
             color: AppColors.basicShadow,
