@@ -19,7 +19,18 @@ class CollectionSpendingHistory extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 36.0),
       sliver: SliverList(
         delegate: SliverChildListDelegate([
-          const Text('내역', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+          GestureDetector(
+            onTap: () => context.push(
+              AppRoutes.parentCollectionHistory,
+            ),
+            child: const Text(
+              '지출 내역 >',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
           const SizedBox(height: 16),
           ...spendingHistory.map((item) {
             return _SpendingHistoryItem(
