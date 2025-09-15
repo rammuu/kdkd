@@ -136,7 +136,7 @@ class _ChildLoanStep02State extends State<ChildLoanStep02> {
         ),
       ),
       bottomNavigationBar: CustomButtonHalfRound(
-        text: "등록",
+        text: "다음",
         onPressed: () {},
       ),
     );

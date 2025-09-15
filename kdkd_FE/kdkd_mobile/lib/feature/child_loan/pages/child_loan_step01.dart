@@ -110,7 +110,7 @@ class ChildLoanStep01 extends StatelessWidget {
         ),
       ),
       bottomNavigationBar: CustomButtonHalfRound(
-        text: "등록",
+        text: "다음",
         onPressed: () {},
       ),
     );

@@ -6,6 +6,7 @@ import 'package:kdkd_mobile/feature/auth/pages/sign_up_step_3_page.dart';
 import 'package:kdkd_mobile/feature/child_collection/pages/child_collection_detail_page.dart';
 import 'package:kdkd_mobile/feature/child_loan/pages/child_loan_step01.dart';
 import 'package:kdkd_mobile/feature/child_loan/pages/child_loan_step02.dart';
+import 'package:kdkd_mobile/feature/child_loan/pages/child_loan_step03.dart';
 import 'package:kdkd_mobile/feature/child_main/pages/child_register_account_page.dart';
 import 'package:kdkd_mobile/feature/child_main/pages/child_root_page.dart';
 import 'package:kdkd_mobile/feature/common/pages/setting_page.dart';
@@ -45,6 +46,8 @@ class AppRoutes {
   static const childCollectionDetail = '/child/collection/detail';
   static const childLoanStep01 = '/child/loan/step01';
   static const childLoanStep02 = '/child/loan/step02';
+  static const childLoanStep03 = '/child/loan/step03';
+  static const childLoanStep04 = '/child/loan/step04';
 
   static const setting = '/setting';
 
@@ -82,7 +85,7 @@ CustomTransitionPage<T> _fadePage<T>({
 }
 
 final GoRouter appRouter = GoRouter(
-  initialLocation: AppRoutes.childLoanStep02,
+  initialLocation: AppRoutes.childLoanStep04,
   // initialLocation: AppRoutes.splash,
   routes: [
     GoRoute(
@@ -187,6 +190,20 @@ final GoRouter appRouter = GoRouter(
       path: AppRoutes.childLoanStep02,
       pageBuilder: (context, state) => _slidePage(
         child: const ChildLoanStep02(),
+        key: state.pageKey,
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.childLoanStep03,
+      pageBuilder: (context, state) => _slidePage(
+        child: const ChildLoanStep03(),
+        key: state.pageKey,
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.childLoanStep04,
+      pageBuilder: (context, state) => _slidePage(
+        child: const ChildLoanStep04(),
         key: state.pageKey,
       ),
     ),
