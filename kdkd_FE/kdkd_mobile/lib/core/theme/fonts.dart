@@ -30,7 +30,7 @@ class AppFonts {
 
   static const TextStyle headlineMedium = TextStyle(
     fontFamily: 'Pretendard',
-    fontWeight: FontWeight.w700,
+    fontWeight: FontWeight.w500,
     fontSize: 24,
     letterSpacing: -1,
   );

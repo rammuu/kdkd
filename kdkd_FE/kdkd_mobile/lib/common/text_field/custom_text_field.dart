@@ -28,6 +28,14 @@ class CustomTextField extends StatefulWidget {
   /// 읽기 전용 여부
   final bool readOnly;
 
+  /// 가로 길이
+  final double? width;
+
+  /// 세로 길이
+  final double? height;
+
+  final int maxLines;
+
   const CustomTextField({
     super.key,
     this.showLabel = false,
@@ -39,6 +47,9 @@ class CustomTextField extends StatefulWidget {
     this.readOnly = false,
     this.keyboardType,
     this.obscureText = false,
+    this.width,
+    this.height,
+    this.maxLines = 1,
   });
 
   @override
@@ -76,9 +87,10 @@ class _CustomTextFieldState extends State<CustomTextField> {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 240,
-      height: 40,
+      width: widget.width ?? 240,
+      height: widget.height ?? 40,
       child: TextField(
+        maxLines: widget.maxLines,
         onTap: widget.onTap,
         onChanged: widget.onChanged,
         readOnly: widget.readOnly,
