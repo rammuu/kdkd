@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kdkd_mobile/common/appbar/custom_app_bar.dart';
+import 'package:kdkd_mobile/common/button/custom_button_half_round.dart';
+import 'package:kdkd_mobile/common/card/custom_card.dart';
 import 'package:kdkd_mobile/common/modal/custom_bottom_modal.dart';
 import 'package:kdkd_mobile/common/text_field/custom_text_field_with_label.dart';
-import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/feature/parent_main/providers/account_provider.dart';
 
 class ParentMainRegisterAccountPage extends ConsumerWidget {
@@ -23,74 +24,91 @@ class ParentMainRegisterAccountPage extends ConsumerWidget {
           bottom: true,
           child: CustomScrollView(
             slivers: [
-              const _RenderCard(),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsetsGeometry.symmetric(
+                    horizontal: 36,
+                    vertical: 24,
+                  ),
+                  child: const CustomCard(
+                    accountName: '',
+                    accountNumber: '',
+                    balance: '',
+                  ),
+                ),
+              ),
 
               // 은행 선택
               // ! 백엔드에 어떻게 넘겨줄지 논의 필요
               SliverToBoxAdapter(
-                child: CustomTextFieldWithLabel(
-                  title: "은행",
-                  value: account.bank,
-                  readOnly: true,
-                  onTap: () async {
-                    final selectedBank = await showBankPicker(context);
+                child: Padding(
+                  padding: EdgeInsetsGeometry.symmetric(
+                    horizontal: 36,
+                    vertical: 16,
+                  ),
+                  child: CustomTextFieldWithLabel(
+                    title: "은행",
+                    value: account.bank,
+                    readOnly: true,
+                    onTap: () async {
+                      final selectedBank = await showBankPicker(context);
 
-                    if (selectedBank != null) {
-                      ref.read(accountProvider.notifier).setBank(selectedBank);
-                    }
-                  },
+                      if (selectedBank != null) {
+                        ref.read(accountProvider.notifier).setBank(selectedBank);
+                      }
+                    },
+                  ),
                 ),
               ),
 
               // 계좌번호
               // !TODO 계좌번호 자동 하이픈 추가, 길이 제한
               SliverToBoxAdapter(
-                child: CustomTextFieldWithLabel(
-                  title: "계좌번호",
-                  value: account.account,
-                  keyboardType: TextInputType.number,
-                  onChanged: (value) {
-                    ref.read(accountProvider.notifier).setAccount(value);
-                  },
+                child: Padding(
+                  padding: EdgeInsetsGeometry.symmetric(
+                    horizontal: 36,
+                    vertical: 16,
+                  ),
+                  child: CustomTextFieldWithLabel(
+                    title: "계좌번호",
+                    value: account.account,
+                    keyboardType: TextInputType.number,
+                    onChanged: (value) {
+                      ref.read(accountProvider.notifier).setAccount(value);
+                    },
+                  ),
                 ),
               ),
 
               // 비밀번호
               SliverToBoxAdapter(
-                child: CustomTextFieldWithLabel(
-                  title: "비밀번호",
-                  value: account.password,
-                  keyboardType: TextInputType.number,
-                  obscureText: true,
-                  onChanged: (value) {
-                    ref.read(accountProvider.notifier).setPassword(value);
-                  },
-                ),
-              ),
-
-              // 등록 버튼
-              // !버튼 위젯 완성 시 변경
-              SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 24),
-                  child: ElevatedButton(
-                    onPressed: () {
-                      // 등록 버튼 누를 때 accountProvider 값 확인 가능
-                      print(account.bank);
-                      print(account.account);
-                      print(account.password);
+                  padding: EdgeInsetsGeometry.symmetric(
+                    horizontal: 36,
+                    vertical: 16,
+                  ),
+                  child: CustomTextFieldWithLabel(
+                    title: "비밀번호",
+                    value: account.password,
+                    keyboardType: TextInputType.number,
+                    obscureText: true,
+                    onChanged: (value) {
+                      ref.read(accountProvider.notifier).setPassword(value);
                     },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      minimumSize: const Size.fromHeight(48),
-                    ),
-                    child: const Text("등록"),
                   ),
                 ),
               ),
             ],
           ),
         ),
+      ),
+      bottomNavigationBar: CustomButtonHalfRound(
+        text: "등록",
+        onPressed: () {
+          print(account.bank);
+          print(account.account);
+          print(account.password);
+        },
       ),
     );
   }
@@ -139,23 +157,23 @@ Future<String?> showBankPicker(BuildContext context) {
   );
 }
 
-class _RenderCard extends StatelessWidget {
-  const _RenderCard({super.key});
+// class _RenderCard extends StatelessWidget {
+//   const _RenderCard({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    return SliverToBoxAdapter(
-      child: Padding(
-        padding: const EdgeInsets.only(top: 36, left: 36, right: 36),
-        child: AspectRatio(
-          aspectRatio: 16 / 9,
-          child: Container(
-            decoration: BoxDecoration(color: AppColors.violet, borderRadius: BorderRadius.circular(16)),
-            // ! Add Button 추가
-            child: const Center(),
-          ),
-        ),
-      ),
-    );
-  }
-}
+//   @override
+//   Widget build(BuildContext context) {
+//     return SliverToBoxAdapter(
+//       child: Padding(
+//         padding: const EdgeInsets.only(top: 36, left: 36, right: 36),
+//         child: AspectRatio(
+//           aspectRatio: 16 / 9,
+//           child: Container(
+//             decoration: BoxDecoration(color: AppColors.violet, borderRadius: BorderRadius.circular(16)),
+//             // ! Add Button 추가
+//             child: const Center(),
+//           ),
+//         ),
+//       ),
+//     );
+//   }
+// }
