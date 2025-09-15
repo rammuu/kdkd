@@ -18,7 +18,7 @@ import com.e106.kdkd.global.common.entity.UserCharacter;
 import com.e106.kdkd.global.common.enums.FileCategory;
 import com.e106.kdkd.global.common.enums.RelatedType;
 import com.e106.kdkd.global.repository.LoanRepository;
-import com.e106.kdkd.global.repository.ParentRelationRepository;
+import com.e106.kdkd.parents.repository.ParentRelationRepository;
 import com.e106.kdkd.s3.service.S3Service;
 import com.e106.kdkd.users.repository.UserRepository;
 import java.util.UUID;
