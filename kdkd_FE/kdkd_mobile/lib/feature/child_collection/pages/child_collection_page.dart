@@ -28,19 +28,19 @@ class _ChildCollectionPageState extends State<ChildCollectionPage> {
       'name': '자전거',
       'price': 150000,
       'saved': 75000,
-      'image': 'assets/images/kids_duck.png',
+      'image': 'assets/images/collection.png',
     },
     {
       'name': '게임기',
       'price': 500000,
       'saved': 100000,
-      'image': 'assets/images/kids_duck.png',
+      'image': 'assets/images/collection.png',
     },
     {
       'name': '운동화',
       'price': 120000,
       'saved': 110000,
-      'image': 'assets/images/kids_duck.png',
+      'image': 'assets/images/collection.png',
     },
   ];
 
@@ -122,9 +122,7 @@ class _ChildCollectionPageState extends State<ChildCollectionPage> {
                   }
                   return const SizedBox(height: 16); // Separator
                 },
-                childCount: collectionItems.isEmpty
-                    ? 0
-                    : collectionItems.length * 2 - 1,
+                childCount: collectionItems.isEmpty ? 0 : collectionItems.length * 2 - 1,
               ),
             ),
           ],

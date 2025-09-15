@@ -15,7 +15,7 @@ class ChildCollectionDetailPage extends StatelessWidget {
       'name': '자전거',
       'price': 150000,
       'saved': 75000,
-      'image': 'assets/images/kids_duck.png',
+      'image': 'assets/images/collection.png',
       'endDate': DateTime(2025, 12, 31),
     };
 

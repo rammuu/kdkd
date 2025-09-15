@@ -41,17 +41,6 @@ class _SplashPageState extends State<SplashPage> {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   Text(
-                    "아기오리가 스스로\n물고기를 척척 잡는 그날까지!",
-                    style: TextStyle(
-                      fontFamily: "Pretendard",
-                      fontSize: 14,
-                      color: Colors.white,
-                      fontWeight: FontWeight.w500,
-                      letterSpacing: -0.5,
-                      height: 1.2,
-                    ),
-                  ),
-                  Text(
                     "키득키득",
                     style: TextStyle(
                       fontFamily: "Chab",

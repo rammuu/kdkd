@@ -33,7 +33,7 @@ class _CustomProgressBar extends CustomPainter {
     canvas.drawRRect(bgRect, bgPaint);
 
     // 진행된 부분
-    final progressPaint = Paint()..color = AppColors.violet;
+    final progressPaint = Paint()..color = AppColors.mint;
     final progressRect = RRect.fromRectAndRadius(
       Rect.fromLTWH(0, 0, size.width * value.clamp(0.0, 1.0), size.height),
       const Radius.circular(100),
