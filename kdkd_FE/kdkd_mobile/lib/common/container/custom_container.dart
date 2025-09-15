@@ -5,12 +5,14 @@ class CustomContainer extends StatelessWidget {
   final double width;
   final double height;
   final Widget? child;
+  final double? borderRadius;
 
   const CustomContainer({
     super.key,
     this.width = 320.0,
     this.height = 214.0,
     this.child,
+    this.borderRadius,
   });
 
   @override
@@ -20,7 +22,7 @@ class CustomContainer extends StatelessWidget {
       height: height,
       decoration: BoxDecoration(
         color: AppColors.white,
-        borderRadius: BorderRadius.circular(6.0),
+        borderRadius: BorderRadius.circular(borderRadius ?? 6.0),
         boxShadow: const [
           BoxShadow(
             color: AppColors.basicShadow,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
+import 'package:kdkd_mobile/feature/child_mission/widgets/mission_list_item.dart';
 
 import '../models/mission_model.dart';
 
@@ -27,17 +28,16 @@ class MissionItem extends StatelessWidget {
 
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        width: double.infinity,
-        decoration: BoxDecoration(
-          color: boxColor,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 16),
-        child: Text(
-          missionName,
-          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
-        ),
+      child: MissionListItem(
+        mission: {
+          'creator': '강엄마',
+          'dateRange': '8월 5일 09:00 ~ 9월 5일 11:59',
+          'dDay': 'D-7',
+          'title': '지난달 보다 군것질 소비 줄이기',
+          'description': '우리 딸, 지난달보다 잘했어 👍 \n이번 달엔 조금만 더 줄여보자~ \n엄마가 항상 응원해 💖',
+          'reward': 5000,
+        },
+        onTap: () {},
       ),
     );
   }
