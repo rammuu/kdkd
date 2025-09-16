@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
 import 'package:kdkd_mobile/feature/child_main/widgets/character_display.dart';
 import 'package:kdkd_mobile/feature/child_mission/widgets/mission_list_item.dart';
 import 'package:kdkd_mobile/feature/parent_main/widgets/monthly_and_expense_card_widget.dart';
 import 'package:kdkd_mobile/feature/parent_main/widgets/parent_card_widget.dart';
+import 'package:kdkd_mobile/routes/app_routes.dart';
 
 class ChildMainPage extends StatefulWidget {
   const ChildMainPage({super.key});
@@ -26,6 +28,10 @@ class _ChildMainPageState extends State<ChildMainPage> {
                 children: [
                   Expanded(
                     child: SmallVerticalCardWidget(
+                      onTap: () {
+                        // 카드 정보가 없을 때
+                        context.push(AppRoutes.childRegisterAccount);
+                      },
                       accountName: "자녀 이름",
                       accountNumber: "1234567-01-12345",
                     ),
