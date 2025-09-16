@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:kdkd_mobile/common/data_format/date_format.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
+import 'package:kdkd_mobile/feature/child_mission/models/misson_model.dart';
 
 class MissionListItem extends StatelessWidget {
-  final Map<String, dynamic> mission;
+  final MissionModel mission;
   final VoidCallback onTap;
 
   const MissionListItem({super.key, required this.mission, required this.onTap});
@@ -32,7 +34,7 @@ class MissionListItem extends StatelessWidget {
             Row(
               children: [
                 Text(
-                  '${mission['creator']}',
+                  '부모님',
                   style: AppFonts.labelSmall.copyWith(
                     color: AppColors.primary,
                   ),
@@ -40,7 +42,7 @@ class MissionListItem extends StatelessWidget {
                 Text('의 미션', style: AppFonts.labelSmall),
                 const SizedBox(width: 8),
                 Text(
-                  mission['dateRange'],
+                  DateFormatter.range(mission.startDay, mission.endDay),
                   style: AppFonts.labelSmall.copyWith(
                     color: AppColors.grayMedium,
                     fontWeight: FontWeight.w500,
@@ -48,7 +50,7 @@ class MissionListItem extends StatelessWidget {
                 ),
                 const Spacer(),
                 Text(
-                  mission['dDay'],
+                  DateFormatter.dDay(mission.endDay),
                   style: AppFonts.labelSmall.copyWith(
                     color: AppColors.black,
                     fontWeight: FontWeight.w600,
@@ -58,7 +60,7 @@ class MissionListItem extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              mission['title'],
+              mission.missionTitle,
               style: AppFonts.titleSmall.copyWith(
                 fontWeight: FontWeight.w700,
               ),
@@ -69,7 +71,7 @@ class MissionListItem extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    mission['description'],
+                    mission.missionDesc,
                     style: AppFonts.labelSmall.copyWith(
                       fontWeight: FontWeight.w500,
                     ),
@@ -94,7 +96,7 @@ class MissionListItem extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text('+ ${mission['reward']}원', style: AppFonts.headlineMedium.copyWith(color: AppColors.primary)),
+                    Text('+ ${mission.reward}원', style: AppFonts.headlineMedium.copyWith(color: AppColors.primary)),
                   ],
                 ),
               ],
