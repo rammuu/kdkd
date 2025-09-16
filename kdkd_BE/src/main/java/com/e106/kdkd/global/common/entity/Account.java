@@ -62,4 +62,8 @@ public class Account {
 
     @Column(name = "total_use_payment", columnDefinition = "INT", nullable = true)
     private Integer totalUsePayment;
+
+    @Column(name = "bank_name", columnDefinition = "VARCHAR(10)", nullable = false)
+    private String bankName;
+
 }
