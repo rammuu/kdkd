@@ -4,17 +4,17 @@ import 'package:go_router/go_router.dart';
 import 'package:kdkd_mobile/common/toogle/custom_toggle.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
-import 'package:kdkd_mobile/feature/nfc/widgets/payment.dart';
-import 'package:kdkd_mobile/feature/nfc/widgets/tagging.dart';
+import 'package:kdkd_mobile/feature/pay/widgets/payment.dart';
+import 'package:kdkd_mobile/feature/pay/widgets/tagging.dart';
 
-class NfcPage extends StatefulWidget {
-  const NfcPage({super.key});
+class PayPage extends StatefulWidget {
+  const PayPage({super.key});
 
   @override
-  State<NfcPage> createState() => _NfcPageState();
+  State<PayPage> createState() => _PayPageState();
 }
 
-class _NfcPageState extends State<NfcPage> {
+class _PayPageState extends State<PayPage> {
   int _selectedIndex = 0;
 
   final List<Widget> _pages = [

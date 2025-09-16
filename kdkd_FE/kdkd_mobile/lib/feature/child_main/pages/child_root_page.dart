@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kdkd_mobile/common/appbar/custom_app_bar.dart';
 import 'package:kdkd_mobile/common/bottom_navigation_bar/custom_bottom_nav_bar.dart';
-import 'package:kdkd_mobile/common/modal/custom_bottom_modal.dart';
 import 'package:kdkd_mobile/feature/child_collection/pages/child_collection_page.dart';
 import 'package:kdkd_mobile/feature/child_main/pages/child_main_page.dart';
 import 'package:kdkd_mobile/feature/child_mission/pages/child_mission_page.dart';
@@ -37,7 +36,7 @@ class _ChildRootPageState extends State<ChildRootPage> {
   void _onItemTapped(int index) {
     if (index == 2) {
       // NFC는 풀 푸시, index는 그대로 유지
-      context.push(AppRoutes.nfc);
+      context.push(AppRoutes.pay);
       return;
     }
 
@@ -58,15 +57,6 @@ class _ChildRootPageState extends State<ChildRootPage> {
     super.dispose();
   }
 
-  void _openBottomSheet(BuildContext context) {
-    CustomBottomModal.show(
-      context: context,
-      confirmText: "등록",
-      child: const Text("내용입니다"),
-      onConfirm: () => debugPrint("Bottom Confirm"),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     int pageIndex = _selectedIndex > 2 ? _selectedIndex - 1 : _selectedIndex;
@@ -74,8 +64,12 @@ class _ChildRootPageState extends State<ChildRootPage> {
     return Scaffold(
       appBar: CustomAppBar(
         isLogo: _selectedIndex == 0,
-        title: (_selectedIndex == 0 || _selectedIndex == 2) ? null : _appBarTitles[pageIndex],
-        actionType: _selectedIndex == 4 ? AppBarActionType.setting : AppBarActionType.notification,
+        title: (_selectedIndex == 0 || _selectedIndex == 2)
+            ? null
+            : _appBarTitles[pageIndex],
+        actionType: _selectedIndex == 4
+            ? AppBarActionType.setting
+            : AppBarActionType.notification,
       ),
       body: PageView(
         controller: _pageController,

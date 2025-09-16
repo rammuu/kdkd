@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 
-enum PopupType { one, two }
+enum PopupType { zero, one, two }
 
 class CustomPopupModal extends StatelessWidget {
   final Widget child;
@@ -73,7 +73,7 @@ class CustomPopupModal extends StatelessWidget {
           child: Text(confirmText),
         ),
       );
-    } else {
+    } else if (popupType == PopupType.two) {
       button = Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
@@ -112,6 +112,27 @@ class CustomPopupModal extends StatelessWidget {
             child: Text(confirmText2 ?? ""),
           ),
         ],
+      );
+    } else {
+      button = SizedBox(
+        width: 120,
+        child: ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: buttonType ?? AppColors.redError,
+            foregroundColor: Colors.black,
+            textStyle: const TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 16,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            elevation: 4,
+            shadowColor: Colors.black,
+          ),
+          onPressed: () {},
+          child: Text('닫기'),
+        ),
       );
     }
 
