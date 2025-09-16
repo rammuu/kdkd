@@ -43,8 +43,8 @@ class Payment extends StatelessWidget {
                 ),
                 Positioned(
                   right: -10,
-                  bottom: -70,
-                  width: 188,
+                  bottom: -1,
+                  width: 230,
                   child: Image.asset('assets/images/kids_duck.png'),
                 ),
               ],

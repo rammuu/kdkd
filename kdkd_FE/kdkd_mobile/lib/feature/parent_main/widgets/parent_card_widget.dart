@@ -49,19 +49,19 @@ class SmallVerticalCardWidget extends StatelessWidget {
                     children: [
                       Text(
                         accountName,
-                        style: AppFonts.headlineLarge,
+                        style: AppFonts.labelLarge,
                       ),
                       Text(
                         accountNumber,
-                        style: AppFonts.bodySmall,
+                        style: AppFonts.labelSmall,
                       ),
                     ],
                   ),
                 ),
                 Positioned(
                   right: -10,
-                  bottom: -70,
-                  width: 188,
+                  bottom: -1,
+                  width: 130,
                   child: Image.asset('assets/images/kids_duck.png'),
                 ),
               ],
