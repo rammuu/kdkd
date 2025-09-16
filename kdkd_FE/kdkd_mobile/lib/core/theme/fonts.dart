@@ -8,7 +8,7 @@ class AppFonts {
   );
 
   static const TextStyle displayMedium = TextStyle(
-    fontFamily: 'LOTTERIA CHAB',
+    fontFamily: 'chab',
     fontWeight: FontWeight.w500,
     fontSize: 24,
     letterSpacing: -0.5,

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kdkd_mobile/common/container/custom_container.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
 import 'package:kdkd_mobile/feature/child_main/widgets/character_display.dart';
 import 'package:kdkd_mobile/feature/child_mission/models/misson_model.dart';
@@ -171,12 +172,27 @@ class _ChildMainPageState extends State<ChildMainPage> {
                       },
                     ),
                   ),
+                  SizedBox(
+                    height: 20,
+                  ),
+                  GestureDetector(
+                    onTap: () {
+                      context.push(AppRoutes.characterDisplay);
+                    },
+                    child: CustomContainer(
+                      height: 94,
+                      width: 320,
+                      borderRadius: 16,
+                      child: Image.asset("assets/images/background.png",
+                          fit: BoxFit.cover),
+                    ),
+                  ),
                 ],
               ),
             ),
           ),
-          SliverToBoxAdapter(child: CharacterDisplay()),
-          const SliverToBoxAdapter(child: SizedBox(height: 36)),
+          // SliverToBoxAdapter(child: CharacterDisplay()),
+          // const SliverToBoxAdapter(child: SizedBox(height: 36)),
         ],
       ),
     );

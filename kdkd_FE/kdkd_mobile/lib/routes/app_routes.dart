@@ -8,6 +8,7 @@ import 'package:kdkd_mobile/feature/child_loan/pages/child_loan_page.dart';
 import 'package:kdkd_mobile/feature/child_main/pages/child_main_history_page.dart';
 import 'package:kdkd_mobile/feature/child_main/pages/child_main_register_account_page.dart';
 import 'package:kdkd_mobile/feature/child_main/pages/child_root_page.dart';
+import 'package:kdkd_mobile/feature/child_main/widgets/character_display.dart';
 import 'package:kdkd_mobile/feature/common/pages/setting_page.dart';
 import 'package:kdkd_mobile/feature/common/pages/splash_page.dart';
 import 'package:kdkd_mobile/feature/common/pages/test_page.dart';
@@ -51,6 +52,8 @@ class AppRoutes {
   static const childLoanPage = '/child/loan';
 
   static const qrScnnerPage = '/qr-scanner';
+
+  static const characterDisplay = '/characterdisplay';
 
   static const setting = '/setting';
 
@@ -210,6 +213,13 @@ final GoRouter appRouter = GoRouter(
       path: AppRoutes.childLoanPage,
       pageBuilder: (context, state) => _slidePage(
         child: const ChildLoanPage(),
+        key: state.pageKey,
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.characterDisplay,
+      pageBuilder: (context, state) => _slidePage(
+        child: const CharacterDisplay(),
         key: state.pageKey,
       ),
     ),

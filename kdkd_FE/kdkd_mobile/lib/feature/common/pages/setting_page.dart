@@ -128,6 +128,12 @@ class SettingPage extends StatelessWidget {
                   context.push(AppRoutes.qrScnnerPage);
                 },
               ),
+              SettingItem(
+                title: '키덕이키우기',
+                onTap: () {
+                  context.push(AppRoutes.characterDisplay);
+                },
+              ),
             ],
           ),
         ],
