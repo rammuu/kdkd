@@ -122,6 +122,12 @@ class SettingPage extends StatelessWidget {
                   );
                 },
               ),
+              SettingItem(
+                title: 'QR Scanner',
+                onTap: () {
+                  context.push(AppRoutes.qrScnnerPage);
+                },
+              ),
             ],
           ),
         ],

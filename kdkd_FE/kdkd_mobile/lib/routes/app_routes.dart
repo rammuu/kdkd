@@ -11,7 +11,6 @@ import 'package:kdkd_mobile/feature/child_main/pages/child_root_page.dart';
 import 'package:kdkd_mobile/feature/common/pages/setting_page.dart';
 import 'package:kdkd_mobile/feature/common/pages/splash_page.dart';
 import 'package:kdkd_mobile/feature/common/pages/test_page.dart';
-import 'package:kdkd_mobile/feature/nfc/pages/nfc_page.dart';
 import 'package:kdkd_mobile/feature/parent_collection/pages/parent_collection_analysis_page.dart';
 import 'package:kdkd_mobile/feature/parent_collection/pages/parent_collection_detail_page.dart';
 import 'package:kdkd_mobile/feature/parent_collection/pages/parent_collection_history_page.dart';
@@ -20,6 +19,8 @@ import 'package:kdkd_mobile/feature/parent_main/pages/parent_main_create_code_pa
 import 'package:kdkd_mobile/feature/parent_main/pages/parent_main_history_page.dart';
 import 'package:kdkd_mobile/feature/parent_main/pages/parent_main_register_account_page.dart';
 import 'package:kdkd_mobile/feature/parent_main/pages/parent_root_page.dart';
+import 'package:kdkd_mobile/feature/pay/pages/pay_page.dart';
+import 'package:kdkd_mobile/feature/pay/pages/qr_scnner_page.dart';
 
 import '../feature/auth/pages/login/login_page.dart';
 
@@ -48,6 +49,8 @@ class AppRoutes {
   static const childMainHistory = '/child/history';
   static const childCollectionDetail = '/child/collection/detail';
   static const childLoanPage = '/child/loan';
+
+  static const qrScnnerPage = '/qr-scanner';
 
   static const setting = '/setting';
 
@@ -214,6 +217,13 @@ final GoRouter appRouter = GoRouter(
       path: AppRoutes.setting,
       pageBuilder: (context, state) => _slidePage(
         child: const SettingPage(),
+        key: state.pageKey,
+      ), // 로그인은 페이드
+    ),
+    GoRoute(
+      path: AppRoutes.qrScnnerPage,
+      pageBuilder: (context, state) => _slidePage(
+        child: const QrScnnerPage(),
         key: state.pageKey,
       ), // 로그인은 페이드
     ),
