@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:kdkd_mobile/feature/parent_main/widgets/child_card_section_widget.dart';
 import 'package:kdkd_mobile/feature/parent_main/widgets/monthly_and_expense_card_widget.dart';
 import 'package:kdkd_mobile/feature/parent_main/widgets/parent_card_widget.dart';
+import 'package:kdkd_mobile/routes/app_routes.dart';
 
 class ParentMainPage extends StatelessWidget {
   const ParentMainPage({super.key});
@@ -11,7 +13,7 @@ class ParentMainPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const SafeArea(
+    return SafeArea(
       child: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(
@@ -22,6 +24,12 @@ class ParentMainPage extends StatelessWidget {
                 children: [
                   Expanded(
                     child: SmallVerticalCardWidget(
+                      onTap: () {
+                        // 카드 정보가 있을 때 ->
+                        context.push(AppRoutes.parentMainHistory);
+                        // 카드 정보가 없을 때 ->
+                        // context.push(AppRoutes.parentMainRegisterAccount);
+                      },
                       accountName: "부모 이름",
                       accountNumber: "1234567-01-12345",
                     ),

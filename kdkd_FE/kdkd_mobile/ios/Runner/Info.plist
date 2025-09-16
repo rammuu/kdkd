@@ -2,6 +2,11 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>앱에서 BLE 기능을 사용하기 위해 블루투스 권한이 필요합니다.</string>
+	<key>NSBluetoothPeripheralUsageDescription</key>
+	<string>앱에서 BLE 기기와 통신하기 위해 블루투스 권한이 필요합니다.</string>
+
 	<key>GIDClientID</key>
 	<string>259625183858-5cogem7ut0abrs5n4mdv8ue2695dcf5k.apps.googleusercontent.com</string>
 	<key>CFBundleURLTypes</key>
