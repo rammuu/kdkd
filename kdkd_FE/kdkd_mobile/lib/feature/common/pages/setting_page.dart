@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:go_router/go_router.dart';
 import 'package:kdkd_mobile/common/appbar/custom_app_bar.dart';
 import 'package:kdkd_mobile/common/modal/custom_bottom_modal.dart';
 import 'package:kdkd_mobile/common/modal/custom_popup_modal.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
+import 'package:kdkd_mobile/routes/app_routes.dart';
 
 enum SettingItemType { arrow, toggle }
 
@@ -57,7 +59,9 @@ class SettingPage extends StatelessWidget {
               SettingItem(
                 title: '대출하기',
                 // 하단 모달
-                onTap: () {},
+                onTap: () {
+                  context.push(AppRoutes.childLoanPage);
+                },
                 desc: '매월 15일',
               ),
             ],
@@ -116,6 +120,12 @@ class SettingPage extends StatelessWidget {
                     confirmText: '탈퇴하기',
                     buttonType: Colors.red, // Use red for destructive action
                   );
+                },
+              ),
+              SettingItem(
+                title: 'QR Scanner',
+                onTap: () {
+                  context.push(AppRoutes.qrScnnerPage);
                 },
               ),
             ],

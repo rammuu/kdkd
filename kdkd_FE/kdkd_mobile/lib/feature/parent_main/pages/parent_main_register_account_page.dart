@@ -19,7 +19,7 @@ class ParentMainRegisterAccountPage extends ConsumerWidget {
       appBar: CustomAppBar(isLogo: false, title: '내 계좌 등록', useBackspace: true),
       body: GestureDetector(
         behavior: HitTestBehavior.translucent,
-        onTap: () => FocusScope.of(context).unfocus(), // 다른 곳 터치 시 키보드 닫기
+        onTap: () => FocusScope.of(context).unfocus(),
         child: SafeArea(
           bottom: true,
           child: CustomScrollView(
