@@ -35,11 +35,19 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     Widget appBarTitle = isLogo
         ? const Text(
             "키득키득",
-            style: TextStyle(fontFamily: "Chab", fontSize: 24, fontWeight: FontWeight.w500),
+            style: TextStyle(
+              fontFamily: "Chab",
+              fontSize: 24,
+              fontWeight: FontWeight.w500,
+            ),
           )
         : Text(
             title ?? '',
-            style: const TextStyle(fontFamily: "Pretendard", fontSize: 16, fontWeight: FontWeight.w400),
+            style: const TextStyle(
+              fontFamily: "Pretendard",
+              fontSize: 16,
+              fontWeight: FontWeight.w400,
+            ),
           );
 
     List<Widget>? appBarActions = [];
@@ -48,7 +56,11 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       case AppBarActionType.notification:
         appBarActions.add(
           IconButton(
-            icon: SvgPicture.asset('assets/svgs/notification.svg', width: 24, height: 24),
+            icon: SvgPicture.asset(
+              'assets/svgs/notification.svg',
+              width: 24,
+              height: 24,
+            ),
             onPressed: () {
               // !TODO: 알림 페이지로 이동
             },
@@ -58,7 +70,11 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       case AppBarActionType.setting:
         appBarActions.add(
           IconButton(
-            icon: SvgPicture.asset('assets/svgs/setting.svg', width: 24, height: 24),
+            icon: SvgPicture.asset(
+              'assets/svgs/setting.svg',
+              width: 24,
+              height: 24,
+            ),
             onPressed: () {
               context.push(AppRoutes.setting);
             },
@@ -77,7 +93,11 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
               onPressed: () {
                 context.pop();
               },
-              icon: SvgPicture.asset('assets/svgs/backspace.svg', width: 24, height: 24),
+              icon: SvgPicture.asset(
+                'assets/svgs/backspace.svg',
+                width: 24,
+                height: 24,
+              ),
             )
           : null,
       centerTitle: centerTitle,

@@ -13,6 +13,7 @@ import 'package:kdkd_mobile/feature/common/pages/test_page.dart';
 import 'package:kdkd_mobile/feature/nfc/pages/nfc_page.dart';
 import 'package:kdkd_mobile/feature/parent_collection/pages/parent_collection_analysis_page.dart';
 import 'package:kdkd_mobile/feature/parent_collection/pages/parent_collection_detail_page.dart';
+import 'package:kdkd_mobile/feature/parent_collection/pages/parent_collection_history_page.dart';
 import 'package:kdkd_mobile/feature/parent_collection/pages/parent_collection_spend_detail_page.dart';
 import 'package:kdkd_mobile/feature/parent_main/pages/parent_main_create_code_page.dart';
 import 'package:kdkd_mobile/feature/parent_main/pages/parent_main_history_page.dart';
@@ -38,6 +39,7 @@ class AppRoutes {
 
   static const parentMission = '/parent/mission';
   static const parentCollectionDetail = '/parent/collection/detail';
+  static const parentCollectionHistory = '/parent/collection/history';
   static const parentCollectionSpendDetail = '/parent/collection/spend/detail';
   static const parentCollectionAnalysis = '/parent/collection/analysis';
 
@@ -143,6 +145,13 @@ final GoRouter appRouter = GoRouter(
       ),
     ),
     GoRoute(
+      path: AppRoutes.parentCollectionHistory,
+      pageBuilder: (context, state) => _slidePage(
+        child: const ParentCollectionHistoryPage(),
+        key: state.pageKey,
+      ),
+    ),
+    GoRoute(
       path: AppRoutes.parentCollectionSpendDetail,
       pageBuilder: (context, state) => _slidePage(
         child: const ParentCollectionSpendDetailPage(),
@@ -186,7 +195,10 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: AppRoutes.setting,
-      pageBuilder: (context, state) => _slidePage(child: const SettingPage(), key: state.pageKey), // 로그인은 페이드
+      pageBuilder: (context, state) => _slidePage(
+        child: const SettingPage(),
+        key: state.pageKey,
+      ), // 로그인은 페이드
     ),
     GoRoute(
       path: AppRoutes.nfc,

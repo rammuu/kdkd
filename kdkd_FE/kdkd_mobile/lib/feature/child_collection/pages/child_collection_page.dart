@@ -28,19 +28,19 @@ class _ChildCollectionPageState extends State<ChildCollectionPage> {
       'name': '자전거',
       'price': 150000,
       'saved': 75000,
-      'image': 'assets/images/kids_duck.png',
+      'image': 'assets/images/collection.png',
     },
     {
       'name': '게임기',
       'price': 500000,
       'saved': 100000,
-      'image': 'assets/images/kids_duck.png',
+      'image': 'assets/images/collection.png',
     },
     {
       'name': '운동화',
       'price': 120000,
       'saved': 110000,
-      'image': 'assets/images/kids_duck.png',
+      'image': 'assets/images/collection.png',
     },
   ];
 
@@ -203,7 +203,10 @@ class AccountAddForm2 extends StatelessWidget {
             ),
             Text(
               " 50,000원 ",
-              style: AppFonts.headlineMedium.copyWith(fontWeight: FontWeight.w600, color: AppColors.primary),
+              style: AppFonts.headlineMedium.copyWith(
+                fontWeight: FontWeight.w600,
+                color: AppColors.primary,
+              ),
             ),
             Text(
               "이에요",

@@ -1,0 +1,74 @@
+import 'package:flutter/material.dart';
+import 'package:kdkd_mobile/core/theme/colors.dart';
+import 'package:kdkd_mobile/core/theme/fonts.dart';
+
+class SmallVerticalCardWidget extends StatelessWidget {
+  const SmallVerticalCardWidget({
+    super.key,
+    required this.accountName,
+    required this.accountNumber,
+    required this.onTap,
+  });
+
+  final String accountName;
+  final String accountNumber;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Center(
+        child: AspectRatio(
+          aspectRatio: 148 / 216,
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color(0xffFFD93D),
+                  Color(0xff3DDC97),
+                ],
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.basicShadow,
+                  offset: Offset(0, 6),
+                  blurRadius: 11.8,
+                ),
+              ],
+            ),
+            child: Stack(
+              children: [
+                Padding(
+                  padding: EdgeInsets.all(24.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        accountName,
+                        style: AppFonts.headlineLarge,
+                      ),
+                      Text(
+                        accountNumber,
+                        style: AppFonts.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+                Positioned(
+                  right: -10,
+                  bottom: -70,
+                  width: 188,
+                  child: Image.asset('assets/images/kids_duck.png'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
