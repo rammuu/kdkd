@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:kdkd_mobile/core/theme/app_theme.dart';
 import 'package:kdkd_mobile/routes/app_routes.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import 'core/config/app_config.dart';
 
@@ -12,6 +13,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await initializeDateFormatting('ko_KR');
+  await requestBlePermissions();
 
   await FlutterNaverMap().init(
     clientId: '2r0an6fpqn',
@@ -65,4 +67,13 @@ class MyApp extends ConsumerWidget {
       locale: const Locale('ko', 'KR'), // 기본 언어를 한국어로 설정
     );
   }
+}
+
+Future<void> requestBlePermissions() async {
+  await [
+    Permission.bluetoothScan,
+    Permission.bluetoothAdvertise,
+    Permission.bluetoothConnect,
+    Permission.location,
+  ].request();
 }
