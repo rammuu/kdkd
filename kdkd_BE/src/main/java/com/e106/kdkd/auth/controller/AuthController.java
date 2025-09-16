@@ -16,19 +16,24 @@ import com.e106.kdkd.global.util.RefreshTokenService;
 import com.e106.kdkd.users.repository.UserRepository;
 import com.e106.kdkd.users.service.UserService;
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
+import com.google.api.client.json.gson.GsonFactory;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.io.IOException;
+import java.security.GeneralSecurityException;
 import java.time.Instant;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -36,9 +41,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/auth")
 @RequiredArgsConstructor
+@Slf4j
 public class AuthController {
 
     private final GoogleTokenVerifierService googleVerifier;
+    //    private final GoogleJwtVerifierService googleVerifier;
     private final TempSignupService tempSignupService;
     private final UserService userService;
     private final JWTService jwtService;
@@ -53,11 +60,26 @@ public class AuthController {
     )
     @PostMapping("/login/google")
     public ResponseEntity<?> googleLogin(@Valid @RequestBody GoogleLoginRequest req) {
+        String raw = req.getIdToken();
+        if (raw == null || raw.isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "idToken_required"));
+        }
+        String idToken = raw.trim();
+
+        // dev용 디버깅: 길이/앞뒤 일부만 찍음(운영에서는 비활성화)
+        log.debug("received idToken length={}, start={}..., end={}...",
+            idToken.length(),
+            idToken.length() > 20 ? idToken.substring(0, 10) : idToken,
+            idToken.length() > 20 ? idToken.substring(idToken.length() - 10) : idToken
+        );
+
         try {
-            String idToken = req.getIdToken();
 
             // 1) Google id_token 검증
             GoogleIdToken.Payload payload = googleVerifier.verify(idToken);
+            System.out.println("aud: " + payload.getAudience()); // 또는 payload.get("aud")
+            System.out.println("sub: " + payload.getSubject());
+            System.out.println("email: " + payload.getEmail());
 
             // 2) payload에서 정보 추출
             String googleSub = payload.getSubject();
@@ -102,9 +124,90 @@ public class AuthController {
             return ResponseEntity.badRequest().body(Map.of("error", ex.getMessage()));
         } catch (Exception ex) {
             // google token 검증 실패, 네트워크 문제 등
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                .body(Map.of("error", "invalid_google_token"));
+            log.warn("google verify failed: {}", ex.getMessage(), ex); // dev에서만 찍도록 로깅 레벨/프로파일 관리
+            return ResponseEntity.status(401)
+                .body(Map.of("error", "invalid_google_token", "detail", ex.getMessage()));
         }
+    }
+
+    @PostMapping("/google")
+    public ResponseEntity<Map<String, Object>> loginWithGoogle(
+        @RequestHeader("Authorization") String authorizationHeader
+    ) {
+        if (authorizationHeader == null || !authorizationHeader.startsWith("Bearer ")) {
+            return ResponseEntity.badRequest().body(Map.of(
+                "status", 400,
+                "message", "Authorization 헤더 형식이 잘못되었습니다."
+            ));
+        }
+
+        String idToken = authorizationHeader.substring(7);
+
+        // (디버그) 파싱 정보 출력 (이미 GoogleTokenVerifierService에도 로그가 있음)
+        try {
+            GoogleIdToken parsed = GoogleIdToken.parse(GsonFactory.getDefaultInstance(), idToken);
+            GoogleIdToken.Payload p = parsed.getPayload();
+            log.info("Parsed idToken aud={} azp={} email={} email_verified={} exp={}",
+                p.get("aud"), p.getAuthorizedParty(), p.getEmail(), p.get("email_verified"),
+                p.getExpirationTimeSeconds());
+        } catch (Exception e) {
+            log.warn("idToken parse 실패: {}", e.getMessage());
+        }
+
+        GoogleIdToken.Payload payload;
+        try {
+            payload = googleVerifier.verify(
+                idToken); // 이 메서드는 GeneralSecurityException, IOException throws 함
+        } catch (GeneralSecurityException | IOException e) {
+            log.error("Google token verification error (security/io): {}", e.getMessage(), e);
+            return ResponseEntity.status(500).body(Map.of(
+                "status", 500,
+                "message", "Google token verification error",
+                "detail", e.getMessage()
+            ));
+        }
+
+        // 이메일 획득
+        String email = payload.getEmail();
+        String name = (String) payload.get("name");
+        String sub = payload.getSubject(); // google sub (optional to store)
+
+        // 사용자 조회/생성: (동시성/중복 대비는 UserService로 추출 권장)
+        User user;
+        try {
+            user = userRepository.findByEmail(email)
+                .orElseGet(() -> userRepository.save(User.builder()
+                    .email(email)
+                    .name(name)
+                    // .userUuid(UUID.randomUUID().toString()) or handled by @PrePersist
+                    .build()));
+        } catch (Exception e) {
+            log.error("DB 저장 실패: {}", e.getMessage(), e);
+            return ResponseEntity.status(500).body(Map.of(
+                "status", 500,
+                "message", "DB 저장 실패: " + e.getMessage()
+            ));
+        }
+
+        // Access token 생성 (JWTService는 userUuid를 sub로 사용하므로 user.getUserUuid() 필요)
+        String accessToken = jwtService.createAccessToken(user);
+
+        // Refresh token 생성 및 저장 (RefreshTokenService가 Redis에 저장)
+        String refreshToken = refreshTokenService.createAndSave(user.getUserUuid());
+
+        // 응답: 모바일 클라이언트라면 body에 token 제공, 웹이라면 httpOnly cookie 권장
+        Map<String, Object> data = Map.of(
+            "accessToken", accessToken,
+            "refreshToken", refreshToken,
+            "userUuid", user.getUserUuid()
+        );
+
+        Map<String, Object> resp = Map.of(
+            "message", "로그인 성공",
+            "data", data
+        );
+
+        return ResponseEntity.ok(resp);
     }
 
     @Operation(summary = "온보딩 완료", description = "signupToken과 사용자가 입력한 정보(role, name, birthdate)를 받아 실제 계정을 생성하고 토큰을 발급합니다.")
@@ -217,3 +320,5 @@ public class AuthController {
         return ResponseEntity.ok(Map.of("msg", "logged_out"));
     }
 }
+
+

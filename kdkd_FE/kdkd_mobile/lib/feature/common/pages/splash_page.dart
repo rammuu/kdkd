@@ -1,7 +1,30 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:kdkd_mobile/routes/app_routes.dart';
 
-class SplashPage extends StatelessWidget {
+class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
+
+  @override
+  State<SplashPage> createState() => _SplashPageState();
+}
+
+class _SplashPageState extends State<SplashPage> {
+  @override
+  void initState() {
+    super.initState();
+    _initializeApp();
+  }
+
+  Future<void> _initializeApp() async {
+    //! TODO 스플래쉬 페이지 진입 시
+    // 앱 설정 및 로그인 상태 확인
+    await Future.delayed(const Duration(seconds: 2));
+
+    if (mounted) {
+      context.go(AppRoutes.test);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

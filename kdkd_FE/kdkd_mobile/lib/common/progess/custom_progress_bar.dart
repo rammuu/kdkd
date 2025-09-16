@@ -7,9 +7,13 @@ class CustomProgressBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(
-      painter: _CustomProgressBar(value: value),
-      size: Size(double.infinity, 8),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return CustomPaint(
+          painter: _CustomProgressBar(value: value),
+          size: Size(constraints.maxWidth, 8),
+        );
+      },
     );
   }
 }
@@ -31,7 +35,7 @@ class _CustomProgressBar extends CustomPainter {
     // 진행된 부분
     final progressPaint = Paint()..color = AppColors.violet;
     final progressRect = RRect.fromRectAndRadius(
-      Rect.fromLTWH(0, 0, size.width * value, size.height),
+      Rect.fromLTWH(0, 0, size.width * value.clamp(0.0, 1.0), size.height),
       const Radius.circular(100),
     );
     canvas.drawRRect(progressRect, progressPaint);

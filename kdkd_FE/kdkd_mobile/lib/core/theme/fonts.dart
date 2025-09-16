@@ -104,4 +104,11 @@ class AppFonts {
     fontSize: 12,
     letterSpacing: -0.5,
   );
+
+  static const TextStyle thinbasic = TextStyle(
+    fontFamily: 'Pretendard',
+    fontWeight: FontWeight.w300,
+    fontSize: 16,
+    letterSpacing: -0.5,
+  );
 }

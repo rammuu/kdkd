@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:kdkd_mobile/common/appbar/custom_app_bar.dart';
 import 'package:kdkd_mobile/common/bottom_navigation_bar/custom_bottom_nav_bar.dart';
 import 'package:kdkd_mobile/common/modal/custom_bottom_modal.dart';
+import 'package:kdkd_mobile/feature/common/pages/profile_page.dart';
 import 'package:kdkd_mobile/feature/parent_collection/pages/parent_collection_page.dart';
 import 'package:kdkd_mobile/feature/parent_main/pages/parent_main_page.dart';
 import 'package:kdkd_mobile/feature/parent_mission/pages/parent_mission_page.dart';
+import 'package:kdkd_mobile/routes/app_routes.dart';
 
 class ParentRootPage extends StatefulWidget {
   const ParentRootPage({super.key});
@@ -21,7 +24,7 @@ class _ParentRootPageState extends State<ParentRootPage> {
     const ParentMainPage(), // 홈
     const ParentCollectionPage(), // 모으기
     const ParentMissionPage(), // 미션
-    const Center(child: Text('Profile Page')), // 프로필
+    const ProfilePage(), // 프로필
   ];
 
   static const List<String> _appBarTitles = [
@@ -32,11 +35,18 @@ class _ParentRootPageState extends State<ParentRootPage> {
   ];
 
   void _onItemTapped(int index) {
+    if (index == 2) {
+      // NFC는 풀 푸시, index는 그대로 유지
+      context.push(AppRoutes.nfc);
+      return;
+    }
+
     setState(() {
       _selectedIndex = index;
     });
+
     _pageController.animateToPage(
-      index,
+      index > 2 ? index - 1 : index, // NFC 제외 인덱스 매핑
       duration: const Duration(milliseconds: 300),
       curve: Curves.easeInOut,
     );
@@ -59,17 +69,20 @@ class _ParentRootPageState extends State<ParentRootPage> {
 
   @override
   Widget build(BuildContext context) {
+    int pageIndex = _selectedIndex > 2 ? _selectedIndex - 1 : _selectedIndex;
+
     return Scaffold(
       appBar: CustomAppBar(
         isLogo: _selectedIndex == 0,
-        title: _selectedIndex == 0 ? null : _appBarTitles[_selectedIndex],
-        actionType: _selectedIndex == 3 ? AppBarActionType.setting : AppBarActionType.notification,
+        title: (_selectedIndex == 0 || _selectedIndex == 2) ? null : _appBarTitles[pageIndex],
+        actionType: _selectedIndex == 4 ? AppBarActionType.setting : AppBarActionType.notification,
       ),
       body: PageView(
         controller: _pageController,
-        onPageChanged: (index) {
+        onPageChanged: (pageIndex) {
+          int navIndex = pageIndex >= 2 ? pageIndex + 1 : pageIndex;
           setState(() {
-            _selectedIndex = index;
+            _selectedIndex = navIndex;
           });
         },
         children: _widgetOptions,

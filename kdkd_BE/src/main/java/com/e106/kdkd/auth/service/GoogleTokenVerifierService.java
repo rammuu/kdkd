@@ -4,47 +4,76 @@ import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier;
 import com.google.api.client.http.javanet.NetHttpTransport;
 import com.google.api.client.json.jackson2.JacksonFactory;
+import jakarta.annotation.PostConstruct;
 import java.io.IOException;
 import java.security.GeneralSecurityException;
-import java.util.Collection;
-import java.util.Collections;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
 
+/**
+ * 안정적인 Google ID token 검증 서비스 (GoogleIdTokenVerifier 사용) - app.google.client-ids (CSV) 를 우선 읽고, 없으면
+ * app.google.client-id 를 사용 - aud 필드가 string 또는 list 인 경우 모두 처리 - azp (authorized party) 검사 보조
+ */
 @Service
+@RequiredArgsConstructor
+@Slf4j
+@Primary
 public class GoogleTokenVerifierService {
 
-    /**
-     * Google ID token 검증 서비스. - app.google.client-id (Web client ID)와 일치하는지 aud를 검증합니다. - 서명(공개키)
-     * 검증과 issuer 검증도 수행합니다.
-     */
-    private final GoogleIdTokenVerifier verifier;
+    // CSV로 여러 client ids를 허용 (우선), 없으면 singleClientIdFallback 사용
+    @Value("${app.google.client-ids:}")
+    private String googleClientIdsCsv;
+
+    @Value("${app.google.client-id:}")
+    private String singleClientIdFallback;
+
+    private List<String> allowedAudiences = List.of(); // 불변 기본
+
+    private GoogleIdTokenVerifier verifier;
+
     private final List<String> allowedClientIds;
 
-    public GoogleTokenVerifierService(@Value("${app.google.client-id}") String clientId) {
-        if (clientId == null || clientId.isBlank()) {
-            throw new IllegalArgumentException(
-                "Google client id is not configured (app.google.client-id)");
+    @PostConstruct
+    public void init() {
+        // parse CSV into list, trim entries
+        if (googleClientIdsCsv != null && !googleClientIdsCsv.isBlank()) {
+            allowedAudiences = Arrays.stream(googleClientIdsCsv.split(","))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .collect(Collectors.toList());
+        } else if (singleClientIdFallback != null && !singleClientIdFallback.isBlank()) {
+            allowedAudiences = List.of(singleClientIdFallback.trim());
+        } else {
+            log.warn(
+                "No Google client id configured (app.google.client-ids or app.google.client-id). Verification will likely fail.");
         }
-        this.allowedClientIds = Collections.singletonList(clientId);
 
-        NetHttpTransport transport = new NetHttpTransport();
-        JacksonFactory jsonFactory = JacksonFactory.getDefaultInstance();
-
-        this.verifier = new GoogleIdTokenVerifier.Builder(transport, jsonFactory)
-            .setAudience(allowedClientIds)
-            .build();
+        try {
+            verifier = new GoogleIdTokenVerifier.Builder(new NetHttpTransport(),
+                JacksonFactory.getDefaultInstance())
+                .setAudience(new ArrayList<>(allowedAudiences))
+                .build();
+            log.info("GoogleTokenVerifierService initialized. allowedAudiences={}",
+                allowedAudiences);
+        } catch (Exception ex) {
+            log.error("Failed to create GoogleIdTokenVerifier: {}", ex.getMessage(), ex);
+            verifier = new GoogleIdTokenVerifier.Builder(new NetHttpTransport(),
+                JacksonFactory.getDefaultInstance())
+                .setAudience(new ArrayList<>(allowedAudiences))
+                .build(); // try again (best-effort)
+        }
     }
 
     /**
-     * idToken 문자열을 검증하고 payload 를 반환한다.
-     *
-     * @param idTokenString 클라이언트가 전달한 id_token (JWT)
-     * @return 검증된 GoogleIdToken.Payload
-     * @throws IllegalArgumentException 입력이 잘못된 경우 (null/blank)
-     * @throws GeneralSecurityException 서명/aud/issuer/expiry 검증 실패 등
-     * @throws IOException              네트워크/IO 에러
+     * Verify idToken and return payload. Throws IllegalArgumentException on failure with
+     * descriptive message.
      */
     public GoogleIdToken.Payload verify(String idTokenString)
         throws GeneralSecurityException, IOException {
@@ -52,11 +81,27 @@ public class GoogleTokenVerifierService {
             throw new IllegalArgumentException("idToken is required");
         }
 
-        // verifier.verify 는 서명/expiry/aud 기본 검증을 수행(설치된 audience 목록 기반)
+        // Google client 라이브러리의 verify() 사용
         GoogleIdToken idToken = verifier.verify(idTokenString);
         if (idToken == null) {
-            throw new GeneralSecurityException(
-                "Invalid ID token (signature/audience/expiry check failed)");
+            // verifier returned null -> give helpful diagnostic info
+            // try to decode minimal claims to give more info (safe: don't log full token)
+            try {
+                GoogleIdToken.Payload tmp = GoogleIdToken.parse(JacksonFactory.getDefaultInstance(),
+                    idTokenString).getPayload();
+                // build audiences list defensively
+                List<String> tokenAudiences = extractAudiences(tmp);
+                String azp = tmp.getAuthorizedParty(); // may be null
+                log.warn(
+                    "GoogleIdTokenVerifier returned null. token aud={}, azp={}, iss={}, email_verified={}",
+                    tokenAudiences, azp, tmp.getIssuer(), tmp.getEmailVerified());
+            } catch (Exception e) {
+                log.warn(
+                    "GoogleIdTokenVerifier returned null and failed to parse minimal payload: {}",
+                    e.getMessage());
+            }
+            throw new IllegalArgumentException(
+                "Token verification failed (verifier returned null)");
         }
 
         GoogleIdToken.Payload payload = idToken.getPayload();
@@ -65,39 +110,65 @@ public class GoogleTokenVerifierService {
         String issuer = payload.getIssuer();
         if (!"accounts.google.com".equals(issuer) && !"https://accounts.google.com".equals(
             issuer)) {
-            throw new GeneralSecurityException("Invalid token issuer: " + issuer);
+            throw new IllegalArgumentException("Invalid token issuer: " + issuer);
         }
 
-        // audience 검사: payload.get("aud") 는 String 또는 Collection 으로 올 수 있으므로 안전하게 처리
-        Object audObj = payload.get("aud");
-        String azp = payload.get("azp") != null ? payload.get("azp").toString() : null;
+        // audience 검증 (aud may be String or List)
+        List<String> tokenAudiences = extractAudiences(payload);
+        boolean audMatch = tokenAudiences.stream().anyMatch(allowedAudiences::contains);
 
-        boolean audOk = false;
+        // azp(authorized party)도 확인 (특정 상황에서 aud 대신 azp 체크 필요)
+        String azp = payload.getAuthorizedParty();
+        if (!audMatch && azp != null && !azp.isBlank()) {
+            audMatch = allowedAudiences.contains(azp);
+        }
 
-        if (audObj instanceof String) {
-            audOk = allowedClientIds.contains(audObj);
-        } else if (audObj instanceof Collection) {
-            for (Object o : (Collection<?>) audObj) {
-                if (o != null && allowedClientIds.contains(o.toString())) {
-                    audOk = true;
-                    break;
+        if (!audMatch) {
+            throw new IllegalArgumentException(
+                "Token audience mismatch. token aud=" + tokenAudiences + ", allowed="
+                    + allowedAudiences);
+        }
+
+        // 이메일 검증(정책에 따라 필수)
+        Boolean emailVerified = payload.getEmailVerified();
+        if (emailVerified == null || !emailVerified) {
+            throw new IllegalArgumentException("Email not verified by Google");
+        }
+
+        return payload;
+    }
+
+    // 안전하게 aud를 추출해서 문자열 목록으로 반환
+    @SuppressWarnings("unchecked")
+    private static List<String> extractAudiences(GoogleIdToken.Payload payload) {
+        List<String> result = new ArrayList<>();
+        try {
+            Object audObj = payload.getAudience();
+            if (audObj == null) {
+                // sometimes aud claim accessible via get("aud")
+                Object audRaw = payload.get("aud");
+                if (audRaw != null) {
+                    audObj = audRaw;
                 }
             }
-        } else if (audObj != null) {
-            // fallback: 문자열 형태로 비교
-            audOk = allowedClientIds.contains(audObj.toString());
+            if (audObj instanceof List) {
+                for (Object o : (List<?>) audObj) {
+                    if (o != null) {
+                        result.add(String.valueOf(o));
+                    }
+                }
+            } else if (audObj != null) {
+                // single string
+                result.add(String.valueOf(audObj));
+            }
+            // also include azp if present (authorized party)
+            Object azp = payload.get("azp");
+            if (azp != null) {
+                result.add(String.valueOf(azp));
+            }
+        } catch (Exception ex) {
+            // defensive: if anything fails, fallback to empty list
         }
-
-        // authorized party (azp) 로도 허용 체크
-        if (!audOk && azp != null) {
-            audOk = allowedClientIds.contains(azp);
-        }
-
-        if (!audOk) {
-            throw new GeneralSecurityException("Token audience mismatch");
-        }
-
-        // 검증 통과
-        return payload;
+        return result;
     }
 }

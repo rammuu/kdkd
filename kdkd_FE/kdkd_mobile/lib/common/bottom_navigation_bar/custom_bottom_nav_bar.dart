@@ -1,3 +1,4 @@
+import 'package:convex_bottom_bar/convex_bottom_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
@@ -14,57 +15,95 @@ class CustomBottomNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BottomNavigationBar(
-      currentIndex: currentIndex,
-      onTap: onTap,
+    return ConvexAppBar(
+      height: 56,
+      style: TabStyle.fixedCircle,
       backgroundColor: AppColors.grayBG,
       elevation: 0,
-      type: BottomNavigationBarType.fixed,
-      selectedItemColor: AppColors.darkGray,
-      selectedIconTheme: const IconThemeData(size: 24),
-      unselectedIconTheme: const IconThemeData(size: 24),
-      items: const [
-        BottomNavigationBarItem(
-          activeIcon: _SvgIcon(asset: 'assets/svgs/home_selected.svg'),
+      shadowColor: Colors.black26,
+      activeColor: AppColors.darkGray,
+      color: AppColors.darkGray,
+      items: [
+        const TabItem(
           icon: _SvgIcon(asset: 'assets/svgs/home.svg'),
-          label: '홈',
+          activeIcon: _SvgIcon(asset: 'assets/svgs/home_selected.svg'),
+          title: '홈',
         ),
-        BottomNavigationBarItem(
-          activeIcon: _SvgIcon(asset: 'assets/svgs/wallet_selected.svg'),
+        const TabItem(
           icon: _SvgIcon(asset: 'assets/svgs/wallet.svg'),
-          label: '모으기',
+          activeIcon: _SvgIcon(asset: 'assets/svgs/wallet_selected.svg'),
+          title: '모으기',
         ),
-        BottomNavigationBarItem(
-          activeIcon: _SvgIcon(asset: 'assets/svgs/mission_selected.svg'),
+        TabItem(
+          icon: Container(
+            width: 100,
+            height: 100,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.center,
+                end: Alignment.bottomCenter,
+                colors: [
+                  AppColors.grayBG,
+                  const Color(0xffDCDCDC),
+                ],
+              ),
+              shape: BoxShape.circle,
+            ),
+            child: Center(
+              child: Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  color: AppColors.primary,
+                  shape: BoxShape.circle,
+                ),
+                child: const Center(
+                  child: _SvgIcon(
+                    asset: 'assets/svgs/nfc.svg',
+                    size: 36,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          title: '송금',
+        ),
+        // TabItem(icon: Image.asset('assets/images/nfc.png')),
+        const TabItem(
           icon: _SvgIcon(asset: 'assets/svgs/mission.svg'),
-          label: '미션',
+          activeIcon: _SvgIcon(asset: 'assets/svgs/mission_selected.svg'),
+          title: '미션',
         ),
-        BottomNavigationBarItem(
+        const TabItem(
           icon: _SvgIcon(asset: 'assets/svgs/parent_avatar.svg'),
-          label: '프로필',
+          activeIcon: _SvgIcon(asset: 'assets/svgs/parent_avatar.svg'),
+          title: '프로필',
         ),
       ],
+      onTap: onTap,
+      initialActiveIndex: currentIndex,
     );
   }
 }
 
 class _SvgIcon extends StatelessWidget {
   final String asset;
+  final Color? color;
+  final double? size;
 
-  const _SvgIcon({required this.asset});
+  const _SvgIcon({required this.asset, this.color, this.size});
 
   @override
   Widget build(BuildContext context) {
-    final color = IconTheme.of(context).color;
+    final svgColor = color ?? AppColors.darkGray;
 
     return SizedBox(
-      width: 24,
-      height: 24,
+      width: size ?? 24,
+      height: size ?? 24,
       child: SvgPicture.asset(
         asset,
-        colorFilter: color != null
-            ? ColorFilter.mode(color, BlendMode.srcIn)
-            : null,
+        colorFilter: ColorFilter.mode(svgColor, BlendMode.srcIn),
         alignment: Alignment.center,
       ),
     );

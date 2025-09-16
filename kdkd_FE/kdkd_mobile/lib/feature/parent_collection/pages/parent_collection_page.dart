@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:kdkd_mobile/feature/parent_collection/widgets/collection_analysis_button.dart';
 import 'package:kdkd_mobile/feature/parent_collection/widgets/collection_app_bar.dart';
 import 'package:kdkd_mobile/feature/parent_collection/widgets/collection_auto_debit.dart';
 import 'package:kdkd_mobile/feature/parent_collection/widgets/collection_box.dart';
-import 'package:kdkd_mobile/feature/parent_collection/widgets/collection_pattern_button.dart';
 import 'package:kdkd_mobile/feature/parent_collection/widgets/collection_spending_history.dart';
 
 class ParentCollectionPage extends StatefulWidget {
@@ -41,7 +41,7 @@ class _ParentCollectionPageState extends State<ParentCollectionPage> {
                 });
               },
             ),
-            const CollectionBox(),
+            CollectionBox(),
             const CollectionSpendingHistory(),
             const SliverToBoxAdapter(
               child: SizedBox(height: buttonAreaHeight + buttonAreaMargin),
@@ -52,7 +52,7 @@ class _ParentCollectionPageState extends State<ParentCollectionPage> {
           bottom: 0,
           left: 0,
           right: 0,
-          child: CollectionPatternButton(
+          child: CollectionAnalysisButton(
             buttonAreaHeight: buttonAreaHeight,
             buttonAreaMargin: buttonAreaMargin,
           ),

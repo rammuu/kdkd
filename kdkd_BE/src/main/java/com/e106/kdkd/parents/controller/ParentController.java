@@ -1,0 +1,103 @@
+package com.e106.kdkd.parents.controller;
+
+import com.e106.kdkd.parents.dto.response.ChildAccount;
+import com.e106.kdkd.parents.dto.response.ChildPayment;
+import com.e106.kdkd.parents.dto.response.ChildPaymentDetail;
+import com.e106.kdkd.parents.service.ParentService;
+import io.swagger.v3.oas.annotations.Hidden;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+@Tag(name = "부모 도메인 컨트롤러", description = "부모 도메인 API 엔드포인트")
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/parents")
+@Slf4j
+public class ParentController {
+
+    private final ParentService parentService;
+
+    private static final String parentUuid = "aae3f266-8f75-11f0-a2fd-00155d6e6390"; // 임시 parentUuid(로그인 개발 전까지 임시 사용)
+
+    @PostMapping("/children/{childUuid}")
+    @Operation(summary = "자녀 등록 API")
+    public ResponseEntity<String> registerChild(
+        @PathVariable String childUuid
+    ) {
+        log.debug("자녀 등록");
+        parentService.registerChild(parentUuid, childUuid);
+
+        return ResponseEntity.ok("자녀 등록에 성공했습니다.");
+    }
+
+    @GetMapping("/children/accounts")
+    @Operation(summary = "자녀 계좌 목록 조회")
+    @Hidden
+    public ResponseEntity<?> getChildAccounts(
+    ) {
+        log.debug("자녀 계좌 목록 조회");
+        List<ChildAccount> childAccounts = parentService.queryChildAccounts(parentUuid);
+
+        return ResponseEntity.ok(childAccounts);
+    }
+
+    @GetMapping("/parents/{childUuid}/payments")
+    @Operation(summary = "자녀 결제 내역 조회")
+    @Hidden
+    public ResponseEntity<?> getChildPayments(
+        @PathVariable String childUuid
+    ) {
+        log.debug("자녀 결제 내역 조회");
+        List<ChildPayment> childPayments = parentService.queryChildPayments(childUuid);
+
+        return ResponseEntity.ok(childPayments);
+    }
+
+    @GetMapping("/parents/{childUuid}/payments/{payUuid}")
+    @Operation(summary = "자녀 결제 내역 상세 조회")
+    @Hidden
+    public ResponseEntity<?> getChildPaymentDetail(
+        @PathVariable String childUuid,
+        @PathVariable String payUuid
+    ) {
+
+        log.debug("자녀 결제 내역 상세 조회");
+        ChildPaymentDetail childPaymentDetail = parentService.queryChildPaymentDetail(childUuid,
+            payUuid);
+
+        return ResponseEntity.ok(childPaymentDetail);
+    }
+
+    @GetMapping("/parents/{childUuid}/pattern")
+    @Operation(summary = "자녀 소비 패턴 조회")
+    @Hidden
+    public ResponseEntity<?> getChildPattern(
+        @PathVariable String childUuid,
+        @RequestParam String year,
+        @RequestParam String month
+    ) {
+        return ResponseEntity.ok("OK");
+    }
+
+    @GetMapping("/parents/{childUuid}/feedback")
+    @Operation(summary = "자녀 소비 내역 AI 피드백 조회")
+    @Hidden
+    public ResponseEntity<?> getAiFeedback(
+        @PathVariable String childUuid
+    ) {
+
+        return ResponseEntity.ok("OK");
+    }
+
+
+}

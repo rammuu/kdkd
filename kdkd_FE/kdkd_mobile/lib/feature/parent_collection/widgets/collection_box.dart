@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kdkd_mobile/common/progess/custom_progress_bar.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/routes/app_routes.dart';
 
@@ -9,17 +10,32 @@ class CollectionBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final collectionItems = [
-      {'name': '자전거', 'price': 150000, 'saved': 75000, 'image': 'assets/images/kids_duck.png'},
-      {'name': '게임기', 'price': 500000, 'saved': 100000, 'image': 'assets/images/kids_duck.png'},
-      {'name': '운동화', 'price': 120000, 'saved': 110000, 'image': 'assets/images/kids_duck.png'},
+      {
+        'name': '자전거',
+        'price': 150000,
+        'saved': 75000,
+        'image': 'assets/images/kids_duck.png',
+      },
+      {
+        'name': '게임기',
+        'price': 500000,
+        'saved': 100000,
+        'image': 'assets/images/kids_duck.png',
+      },
+      {
+        'name': '운동화',
+        'price': 120000,
+        'saved': 110000,
+        'image': 'assets/images/kids_duck.png',
+      },
     ];
 
     return SliverToBoxAdapter(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 36.0),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 36.0),
             child: Text(
               '모으기 상자',
               style: TextStyle(
@@ -34,11 +50,14 @@ class CollectionBox extends StatelessWidget {
             height: 126.62,
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 28),
+              padding: const EdgeInsets.symmetric(horizontal: 36),
               itemCount: collectionItems.length,
               itemBuilder: (context, index) {
                 final item = collectionItems[index];
-                return _CollectionBoxItem(
+                return CollectionBoxItem(
+                  onTap: () {
+                    context.push(AppRoutes.parentCollectionDetail);
+                  },
                   name: item['name'] as String,
                   price: item['price'] as int,
                   saved: item['saved'] as int,
@@ -54,13 +73,25 @@ class CollectionBox extends StatelessWidget {
   }
 }
 
-class _CollectionBoxItem extends StatelessWidget {
+class CollectionBoxItem extends StatelessWidget {
   final String name;
   final int price;
   final int saved;
   final String image;
+  final bool isHorizontal;
+  final bool showProgress;
+  final VoidCallback onTap;
 
-  const _CollectionBoxItem({required this.name, required this.price, required this.saved, required this.image});
+  const CollectionBoxItem({
+    super.key,
+    required this.name,
+    required this.price,
+    required this.saved,
+    required this.image,
+    this.isHorizontal = true,
+    this.showProgress = false,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -68,17 +99,29 @@ class _CollectionBoxItem extends StatelessWidget {
     final remaining = price - saved;
 
     return GestureDetector(
-      onTap: () {
-        context.push(AppRoutes.parentCollectionDetail);
-      },
+      onTap: onTap,
+      //  () {
+      //   context.push(AppRoutes.parentCollectionDetail);
+      // },
       child: Container(
         width: 320,
-        margin: const EdgeInsets.symmetric(horizontal: 8),
+        margin: isHorizontal
+            ? const EdgeInsets.only(right: 8)
+            : EdgeInsets.symmetric(
+                horizontal: 36,
+                vertical: 8,
+              ),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
-          boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, 4))],
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -114,7 +157,7 @@ class _CollectionBoxItem extends StatelessWidget {
                 ),
               ],
             ),
-            Spacer(),
+            const SizedBox(height: 12),
             Text(
               '목표금액 $price원 까지',
               style: const TextStyle(
@@ -135,6 +178,7 @@ class _CollectionBoxItem extends StatelessWidget {
                 letterSpacing: -.5,
               ),
             ),
+            showProgress ? CustomProgressBar(value: .5) : SizedBox(),
           ],
         ),
       ),

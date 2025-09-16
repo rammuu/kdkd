@@ -3,7 +3,18 @@ package com.e106.kdkd.global.common.entity;
 
 import com.e106.kdkd.global.common.enums.Provider;
 import com.e106.kdkd.global.common.enums.Role;
-import jakarta.persistence.*;
+import com.e106.kdkd.security.encryption.util.UnifiedDeterministicStringConverter;
+import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -11,22 +22,20 @@ import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-
 @Entity
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
 @Data
 @Table(
-        name = "`user`",
-        uniqueConstraints = {
-                @UniqueConstraint(name = "uq_user_email", columnNames = "email"),
-                @UniqueConstraint(name = "uq_user_provider", columnNames = {"provider", "provider_id"})
-        }
+    name = "`user`",
+    uniqueConstraints = {
+        @UniqueConstraint(name = "uq_user_email", columnNames = "email"),
+        @UniqueConstraint(name = "uq_user_provider", columnNames = {"provider", "provider_id"})
+    }
 )
 public class User {
+
     @Id
     @Column(name = "user_uuid", columnDefinition = "CHAR(36)", nullable = false)
     private String userUuid;
@@ -47,7 +56,8 @@ public class User {
     @Column(length = 20)
     private Provider provider; // nullable
 
-    @Column(name = "provider_id", length = 255)
+    @Convert(converter = UnifiedDeterministicStringConverter.class)
+    @Column(name = "provider_id", columnDefinition = "VARBINARY(512)")
     private String providerId;
 
     @CreationTimestamp
@@ -63,6 +73,8 @@ public class User {
 
     @PrePersist
     void prePersist() {
-        if (role == null) role = Role.CHILD;
+        if (role == null) {
+            role = Role.CHILD;
+        }
     }
 }
