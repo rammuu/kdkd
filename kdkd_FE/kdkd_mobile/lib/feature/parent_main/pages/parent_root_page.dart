@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kdkd_mobile/common/appbar/custom_app_bar.dart';
 import 'package:kdkd_mobile/common/bottom_navigation_bar/custom_bottom_nav_bar.dart';
-import 'package:kdkd_mobile/common/modal/custom_bottom_modal.dart';
 import 'package:kdkd_mobile/feature/common/pages/profile_page.dart';
 import 'package:kdkd_mobile/feature/parent_collection/pages/parent_collection_page.dart';
 import 'package:kdkd_mobile/feature/parent_main/pages/parent_main_page.dart';
@@ -56,15 +55,6 @@ class _ParentRootPageState extends State<ParentRootPage> {
   void dispose() {
     _pageController.dispose();
     super.dispose();
-  }
-
-  void _openBottomSheet(BuildContext context) {
-    CustomBottomModal.show(
-      context: context,
-      confirmText: "등록",
-      child: const Text("내용입니다"),
-      onConfirm: () => debugPrint("Bottom Confirm"),
-    );
   }
 
   @override
