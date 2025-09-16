@@ -1,5 +1,7 @@
 package com.e106.kdkd.children.service;
 
+import com.e106.kdkd.account.repository.AccountItemRepository;
+import com.e106.kdkd.account.repository.AccountRepository;
 import com.e106.kdkd.boxes.repository.SaveBoxRepository;
 import com.e106.kdkd.children.dto.request.AutoDistributionRequest;
 import com.e106.kdkd.children.dto.request.AutoDistributionRequestItem;
@@ -7,8 +9,11 @@ import com.e106.kdkd.children.dto.request.BorrowRequest;
 import com.e106.kdkd.children.dto.request.ChildrenRegisterRequest;
 import com.e106.kdkd.children.dto.response.CharactersResponse;
 import com.e106.kdkd.children.dto.response.ChildrenRegisterResponse;
+import com.e106.kdkd.children.dto.response.PaymentResponse;
+import com.e106.kdkd.children.dto.response.PaymentResponseItem;
 import com.e106.kdkd.children.repository.CharacterListRepository;
 import com.e106.kdkd.children.repository.UserCharacterRepository;
+import com.e106.kdkd.global.common.entity.Account;
 import com.e106.kdkd.global.common.entity.CharacterList;
 import com.e106.kdkd.global.common.entity.Loan;
 import com.e106.kdkd.global.common.entity.ParentRelation;
@@ -21,9 +26,14 @@ import com.e106.kdkd.global.repository.LoanRepository;
 import com.e106.kdkd.parents.repository.ParentRelationRepository;
 import com.e106.kdkd.s3.service.S3Service;
 import com.e106.kdkd.users.repository.UserRepository;
+import jakarta.persistence.EntityNotFoundException;
+import java.time.LocalDate;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -40,8 +50,10 @@ public class ChildrenServiceImpl implements ChildrenService {
     private final CharacterListRepository characterListRepository;
     private final ParentRelationRepository parentRelationRepository;
     private final SaveBoxRepository saveBoxRepository;
+    private final AccountRepository accountRepository;
 
     private final LoanRepository loanRepository;
+    private final AccountItemRepository accountItemRepository;
 
     @Override
     public ChildrenRegisterResponse registerChild(String childrenUuid,
@@ -93,8 +105,8 @@ public class ChildrenServiceImpl implements ChildrenService {
     }
 
     @Override
-    public CharactersResponse getCharacters(String childrenUuid) {
-        UserCharacter userCharacter = userCharacterRepository.findById(childrenUuid)
+    public CharactersResponse getCharacters(String childUuid) {
+        UserCharacter userCharacter = userCharacterRepository.findById(childUuid)
             .orElseThrow(() -> new IllegalArgumentException("사용자 캐릭터 정보를 찾을 수 없습니다."));
 
         CharacterList characterList = characterListRepository.findById(
@@ -104,7 +116,7 @@ public class ChildrenServiceImpl implements ChildrenService {
         String characterImageUrl = s3Service.getPresignUrl(
             FileCategory.IMAGES,
             RelatedType.CHARACTER,
-            childrenUuid,
+            childUuid,
             1
         );
 
@@ -118,8 +130,8 @@ public class ChildrenServiceImpl implements ChildrenService {
 
     @Override
     @Transactional
-    public void createBorrow(String childrenUuid, BorrowRequest request) {
-        ParentRelation relation = parentRelationRepository.findByChild_UserUuid(childrenUuid);
+    public void createBorrow(String childUuid, BorrowRequest request) {
+        ParentRelation relation = parentRelationRepository.findByChild_UserUuid(childUuid);
 
         String loanUuid = UUID.randomUUID().toString();
         Loan loan = Loan.builder()
@@ -134,5 +146,25 @@ public class ChildrenServiceImpl implements ChildrenService {
         loanRepository.save(loan);
 
         // TODO: 자동이체
+    }
+
+    @Override
+    public PaymentResponse getPayments(String childUuid, LocalDate month, int pageNum,
+        int display) {
+        Account account = accountRepository.findByUser_UserUuid(childUuid);
+        if (account == null) {
+            throw new EntityNotFoundException("해당 자녀의 계좌는 존재하지 않습니다.");
+        }
+
+        Pageable pageable = PageRequest.of(pageNum, display);
+
+        Page<PaymentResponseItem> page =
+            accountItemRepository.findAllByAccountSeqAndMonth(account.getAccountSeq(), month,
+                pageable);
+
+        return PaymentResponse.builder()
+            .totalPages(page.getTotalPages())
+            .payments(page.getContent())
+            .build();
     }
 }
