@@ -1,6 +1,6 @@
 package com.e106.kdkd.children.dto.response;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -12,8 +12,8 @@ import lombok.NoArgsConstructor;
 @Builder
 public class PaymentResponseItem {
 
-    String paymentUuid;
-    String storeName;
-    int Price;
-    LocalDate createdAt;
+    Long accountItemSeq;
+    String merchantName;
+    int paymentBalance;
+    LocalDateTime transactedAt;
 }
