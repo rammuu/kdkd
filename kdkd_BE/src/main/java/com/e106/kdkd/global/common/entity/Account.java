@@ -57,6 +57,6 @@ public class Account {
     private User user;
 
     @Convert(converter = UnifiedDeterministicStringConverter.class)
-    @Column(name = "account_password", columnDefinition = "VARBINARY(4)", nullable = false)
+    @Column(name = "account_password", columnDefinition = "VARBINARY(512)", nullable = false)
     private String accountPassword;
 }
