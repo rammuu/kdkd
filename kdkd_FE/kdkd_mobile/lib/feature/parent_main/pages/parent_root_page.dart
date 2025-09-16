@@ -36,7 +36,7 @@ class _ParentRootPageState extends State<ParentRootPage> {
   void _onItemTapped(int index) {
     if (index == 2) {
       // NFC는 풀 푸시, index는 그대로 유지
-      context.push(AppRoutes.nfc);
+      context.push(AppRoutes.pay);
       return;
     }
 
@@ -64,8 +64,12 @@ class _ParentRootPageState extends State<ParentRootPage> {
     return Scaffold(
       appBar: CustomAppBar(
         isLogo: _selectedIndex == 0,
-        title: (_selectedIndex == 0 || _selectedIndex == 2) ? null : _appBarTitles[pageIndex],
-        actionType: _selectedIndex == 4 ? AppBarActionType.setting : AppBarActionType.notification,
+        title: (_selectedIndex == 0 || _selectedIndex == 2)
+            ? null
+            : _appBarTitles[pageIndex],
+        actionType: _selectedIndex == 4
+            ? AppBarActionType.setting
+            : AppBarActionType.notification,
       ),
       body: PageView(
         controller: _pageController,

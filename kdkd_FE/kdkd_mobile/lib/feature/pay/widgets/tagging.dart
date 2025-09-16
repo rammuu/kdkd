@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
-import 'package:kdkd_mobile/feature/nfc/widgets/receive_tagging.dart';
-import 'package:kdkd_mobile/feature/nfc/widgets/send_tagging.dart';
+import 'package:kdkd_mobile/feature/pay/widgets/receive_tagging.dart';
+import 'package:kdkd_mobile/feature/pay/widgets/send_tagging.dart';
 
 class Tagging extends StatefulWidget {
   const Tagging({super.key});
@@ -33,7 +33,8 @@ class _TaggingState extends State<Tagging> {
                   fillColor: AppColors.violet,
                   selectedColor: AppColors.white,
                   color: AppColors.white,
-                  constraints: const BoxConstraints(minHeight: 40, minWidth: 120),
+                  constraints:
+                      const BoxConstraints(minHeight: 40, minWidth: 120),
                   isSelected: [_selectedIndex == 0, _selectedIndex == 1],
                   onPressed: (index) {
                     setState(() {
@@ -46,7 +47,9 @@ class _TaggingState extends State<Tagging> {
                   ],
                 ),
                 const SizedBox(height: 40),
-                _selectedIndex == 0 ? const SendTagging() : const ReceiveTagging(),
+                _selectedIndex == 0
+                    ? const SendTagging()
+                    : const ReceiveTagging(),
               ],
             ),
           ),
