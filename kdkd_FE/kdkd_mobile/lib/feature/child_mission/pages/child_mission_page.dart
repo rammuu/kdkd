@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kdkd_mobile/common/data_format/date_format.dart';
 import 'package:kdkd_mobile/common/modal/custom_popup_modal.dart';
 import 'package:kdkd_mobile/common/state/ui_state.dart';
+import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/feature/child_mission/models/misson_model.dart';
 import 'package:kdkd_mobile/feature/child_mission/provider/mission_provider.dart';
 import 'package:kdkd_mobile/feature/child_mission/widgets/mission_detail_modal.dart';
@@ -22,39 +22,24 @@ class _ChildMissionPageState extends ConsumerState<ChildMissionPage> {
   int _selectedFilterIndex = 0; // 0: 진행중, 1: 완료
 
   void _handleMissionTap(MissionModel mission) {
-    final missionDetails = {
-      'creator': '부모님',
-      'dateRange': DateFormatter.range(mission.startDay, mission.endDay),
-      'dDay': DateFormatter.dDay(mission.endDay),
-      'title': mission.missionTitle,
-      'description': mission.missionDesc,
-      'reward': mission.reward,
-    };
-
     CustomPopupModal.show(
       context: context,
-      child: MissionDetailModal(mission: missionDetails),
-      confirmText: '완료',
+      child: MissionDetailModal(mission: mission),
+      buttonType: mission.missionStatus == IN_PROGRESS.inProgress ? AppColors.mint : AppColors.redError,
+      confirmText: mission.missionStatus == IN_PROGRESS.inProgress ? '완료' : "닫기",
       onConfirm: () {
-        ref.read(missionProvider.notifier).completeMission(mission.missionUuid);
+        if (mission.missionStatus == IN_PROGRESS.inProgress) {
+          ref.read(missionProvider.notifier).completeMission(mission.missionUuid);
+        }
         Navigator.pop(context);
       },
     );
   }
 
   void _handleFeatureMissionTap(MissionModel mission) {
-    final missionDetails = {
-      'creator': '부모님',
-      'dateRange': DateFormatter.range(mission.startDay, mission.endDay),
-      'dDay': DateFormatter.dDay(mission.endDay),
-      'title': mission.missionTitle,
-      'description': mission.missionDesc,
-      'reward': mission.reward,
-    };
-
     CustomPopupModal.show(
       context: context,
-      child: MissionDetailModal(mission: missionDetails),
+      child: MissionDetailModal(mission: mission),
       confirmText: '완료',
       onConfirm: () {
         ref.read(missionProvider.notifier).completeMission(mission.missionUuid);
