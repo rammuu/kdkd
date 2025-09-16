@@ -31,7 +31,7 @@ void main() async {
       overrides: [
         appConfigProvider.overrideWithValue(
           const AppConfig(
-            baseUrl: 'http://http://j13e106.p.ssafy.io:8080/',
+            baseUrl: 'http://j13e106.p.ssafy.io:8080/',
             enableLog: true,
           ),
         ),
