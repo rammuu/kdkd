@@ -50,8 +50,6 @@ public class AccountItem {
     )
     private Account account;
 
-    @Column(length = 200)
-    private String place;
 
     private Double latitude;
     private Double longitude;
