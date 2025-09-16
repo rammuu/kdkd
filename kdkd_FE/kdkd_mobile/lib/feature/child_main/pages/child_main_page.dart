@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
@@ -15,6 +17,48 @@ class ChildMainPage extends StatefulWidget {
 }
 
 class _ChildMainPageState extends State<ChildMainPage> {
+  final PageController _missionPageController = PageController();
+  Timer? _timer;
+  int _currentPage = 0;
+
+  // Mock data for missions
+  final List<Map<String, dynamic>> _missions = [
+    {
+      'creator': '강엄마',
+      'dateRange': '8월 5일 09:00 ~ 9월 5일 11:59',
+      'dDay': 'D-7',
+      'title': '지난달 보다 군것질 소비 줄이기',
+      'description': '우리 딸, 지난달보다 잘했어 👍 \n이번 달엔 조금만 더 줄여보자~ \n엄마가 항상 응원해 💖',
+      'reward': 5000,
+    },
+    {
+      'creator': '강아빠',
+      'dateRange': '9월 1일 00:00 ~ 9월 7일 23:59',
+      'dDay': 'D-1',
+      'title': '방 청소하기',
+      'description': '주말에 방 한번 깔끔하게 청소하자!',
+      'reward': 3000,
+    },
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 3), (Timer timer) {
+      if (_currentPage < _missions.length - 1) {
+        _currentPage++;
+      } else {
+        _currentPage = 0;
+      }
+
+      _missionPageController.animateToPage(
+        _currentPage,
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeIn,
+      );
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return SafeArea(
@@ -97,27 +141,25 @@ class _ChildMainPageState extends State<ChildMainPage> {
                   SizedBox(
                     height: 20,
                   ),
-                  MissionListItem(
-                    mission: {
-                      'creator': '강엄마',
-                      'dateRange': '8월 5일 09:00 ~ 9월 5일 11:59',
-                      'dDay': 'D-7',
-                      'title': '지난달 보다 군것질 소비 줄이기',
-                      'description': '우리 딸, 지난달보다 잘했어 👍 \n이번 달엔 조금만 더 줄여보자~ \n엄마가 항상 응원해 💖',
-                      'reward': 5000,
-                    },
-                    onTap: () {},
-                  ),
-                  MissionListItem(
-                    mission: {
-                      'creator': '강엄마',
-                      'dateRange': '8월 5일 09:00 ~ 9월 5일 11:59',
-                      'dDay': 'D-7',
-                      'title': '지난달 보다 군것질 소비 줄이기',
-                      'description': '우리 딸, 지난달보다 잘했어 👍 \n이번 달엔 조금만 더 줄여보자~ \n엄마가 항상 응원해 💖',
-                      'reward': 5000,
-                    },
-                    onTap: () {},
+                  SizedBox(
+                    height: 190, // 그림자를 위해 높이 살짝 추가
+                    child: PageView.builder(
+                      clipBehavior: Clip.none, // 그림자가 잘리지 않도록 설정
+                      controller: _missionPageController,
+                      itemCount: _missions.length,
+                      itemBuilder: (context, index) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8.0), // 카드 간 여백
+                          child: MissionListItem(
+                            mission: _missions[index],
+                            onTap: () {
+                              // TODO: 미션 상세 페이지로 이동 또는 팝업 표시
+                            },
+                          ),
+                        );
+                      },
+                    ),
                   ),
                 ],
               ),
@@ -128,5 +170,12 @@ class _ChildMainPageState extends State<ChildMainPage> {
         ],
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _missionPageController.dispose();
+    super.dispose();
   }
 }
