@@ -54,7 +54,7 @@ class AppRoutes {
 
   static const setting = '/setting';
 
-  static const nfc = '/nfc';
+  static const pay = '/pay';
 
   static const test = '/test';
 }
@@ -228,9 +228,9 @@ final GoRouter appRouter = GoRouter(
       ), // 로그인은 페이드
     ),
     GoRoute(
-      path: AppRoutes.nfc,
+      path: AppRoutes.pay,
       pageBuilder: (context, state) =>
-          _bottomUpPage(child: const NfcPage(), key: state.pageKey),
+          _bottomUpPage(child: const PayPage(), key: state.pageKey),
     ),
     GoRoute(
       path: AppRoutes.test,

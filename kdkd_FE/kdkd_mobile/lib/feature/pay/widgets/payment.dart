@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pretty_qr_code/pretty_qr_code.dart';
+import 'package:uuid/uuid.dart';
 
 class Payment extends StatefulWidget {
   const Payment({super.key});
@@ -15,11 +16,15 @@ class _PaymentState extends State<Payment> {
   void initState() {
     super.initState();
 
-    // QR 코드 데이터 (앱 다운로드 링크나 결제용 문자열 넣기)
+    // v4 UUID 생성
+    const uuid = Uuid();
+    final String transactionId = uuid.v4();
+    print('생성된 QR 데이터 (UUID): $transactionId');
+
     final qrCode = QrCode(
       8,
       QrErrorCorrectLevel.H,
-    )..addData('https://kdkd.app/download'); // TODO: 실제 데이터 넣기
+    )..addData(transactionId); // 생성된 UUID를 데이터로 사용
 
     qrImage = QrImage(qrCode);
   }
