@@ -6,6 +6,22 @@ plugins {
 }
 
 android {
+    signingConfigs {
+        create("release") {
+            storeFile = file("C:/Users/ssafy/my-release-key.jks")
+            storePassword = project.findProperty("MY_KEYSTORE_PASSWORD") as String? ?: ""
+            keyAlias = project.findProperty("MY_KEY_ALIAS") as String? ?: ""
+            keyPassword = project.findProperty("MY_KEY_PASSWORD") as String? ?: ""
+        }
+    }
+
+    buildTypes {
+        getByName("release") {
+            signingConfig = signingConfigs.getByName("release")
+            isMinifyEnabled = false
+            isShrinkResources = false
+        }
+    }
     namespace = "com.sunshinemoongit.kdkd_mobile"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
@@ -28,9 +44,7 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        manifestPlaceholders += [
-            YOUR_NATIVE_APP_KEY: System.getenv("KAKAO_NATIVE_APP_KEY") ?: ""
-        ]
+        manifestPlaceholders.put("YOUR_NATIVE_APP_KEY", System.getenv("KAKAO_NATIVE_APP_KEY") ?: "")
     }
 
     buildTypes {

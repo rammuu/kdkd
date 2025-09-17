@@ -1,7 +1,8 @@
-import 'package:dio/dio.dart';
 import 'dart:convert';
+
+import 'package:dio/dio.dart';
 import 'package:kdkd_mobile/feature/auth/data/api/google_login_api.dart';
-import 'package:kdkd_mobile/feature/auth/data/api/kako_login_api.dart';
+import 'package:kdkd_mobile/feature/auth/data/api/kakao_login_api.dart';
 
 import 'auth_models.dart';
 
@@ -67,7 +68,7 @@ class AuthApi {
 
       // 서버에 idToken 전달 → JWT 발급 요청
       final res = await _dio.post(
-        '/auth/login/${provider.name.toLowerCase()}',  // 동적 엔드포인트
+        '/auth/login/${provider.name.toLowerCase()}', // 동적 엔드포인트
         data: {
           'idToken': idToken,
         },

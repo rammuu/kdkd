@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart'; // import 추
 import 'package:flutter_naver_map/flutter_naver_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:kakao_flutter_sdk_common/kakao_flutter_sdk_common.dart';
 import 'package:kdkd_mobile/core/theme/app_theme.dart';
 import 'package:kdkd_mobile/routes/app_routes.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -14,6 +15,13 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await dotenv.load(fileName: ".env");
+
+  // 환경변수 불러오기
+  final kakaoKey = dotenv.env['KAKAO_NATIVE_APP_KEY'];
+  // runApp() 호출 전 Flutter SDK 초기화
+  KakaoSdk.init(
+    nativeAppKey: kakaoKey,
+  );
 
   await initializeDateFormatting('ko_KR');
   await requestBlePermissions();
