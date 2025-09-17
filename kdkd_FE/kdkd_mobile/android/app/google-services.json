@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "572372883616",
+    "project_id": "kdkd-2399a",
+    "storage_bucket": "kdkd-2399a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:572372883616:android:db2b1ea5d50b27b36d51c5",
+        "android_client_info": {
+          "package_name": "com.sunshinemoongit.kdkd_mobile"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "572372883616-435ss9l4rd0bg3f0ufr0mip7o7uk1rv7.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBBypnpcWWAQLFma99_CX8smuKfWTetQhU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "572372883616-435ss9l4rd0bg3f0ufr0mip7o7uk1rv7.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "572372883616-btgsgll9285ho7n00vebk6eto1siii9f.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.sunshinemoongit.kdkdMobile"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,5 +1,8 @@
 plugins {
     id("com.android.application")
+    // START: FlutterFire Configuration
+    id("com.google.gms.google-services")
+    // END: FlutterFire Configuration
     id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
@@ -29,6 +32,8 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
+        // 알림 때문에 추가
+        isCoreLibraryDesugaringEnabled = true
     }
 
     kotlinOptions {
@@ -44,10 +49,26 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+
         manifestPlaceholders.put("YOUR_NATIVE_APP_KEY", System.getenv("KAKAO_NATIVE_APP_KEY") ?: "")
+
+
+    }
+
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("../keystore/debug.keystore")
+            storePassword = "android"
+            keyAlias = "AndroidDebugKey"
+            keyPassword = "android"
+        }
+
     }
 
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("debug")
+        }
         release {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
@@ -59,4 +80,9 @@ android {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    // 알림 때문에 추가
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
