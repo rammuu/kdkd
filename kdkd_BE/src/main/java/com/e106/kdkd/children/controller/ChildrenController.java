@@ -6,9 +6,10 @@ import com.e106.kdkd.children.dto.request.ChildrenRegisterRequest;
 import com.e106.kdkd.children.service.ChildrenService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import java.time.LocalDate;
+import java.time.YearMonth;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -65,9 +66,11 @@ public class ChildrenController {
     @GetMapping("/payments")
     @Operation(summary = "결제 내역 조회")
     public ResponseEntity<?> getPayments(@AuthenticationPrincipal Object principal,
-        @RequestParam LocalDate month, @RequestParam int pageNum, @RequestParam int display) {
+        @RequestParam @DateTimeFormat(pattern = "yyyyMM") YearMonth month,
+        @RequestParam int pageNum,
+        @RequestParam int display) {
         String currentUserUuid = principal.toString();
         return ResponseEntity.ok(
-            childrenService.getPayments(currentUserUuid, month, pageNum, display));
+            childrenService.getPayments(currentUserUuid, month.atDay(1), pageNum, display));
     }
 }
