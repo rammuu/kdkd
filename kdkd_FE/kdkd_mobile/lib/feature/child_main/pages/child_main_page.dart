@@ -152,12 +152,12 @@ class _ChildMainPageState extends State<ChildMainPage> {
                         return Padding(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 8.0), // 카드 간 여백
-                          child: MissionListItem(
-                            mission: _missions[index],
-                            onTap: () {
-                              // TODO: 미션 상세 페이지로 이동 또는 팝업 표시
-                            },
-                          ),
+                          // child: MissionListItem(
+                          //   mission: _missions[index],
+                          //   onTap: () {
+                          //     // TODO: 미션 상세 페이지로 이동 또는 팝업 표시
+                          //   },
+                          // ),
                         );
                       },
                     ),
