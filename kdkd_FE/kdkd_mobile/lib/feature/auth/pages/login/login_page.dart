@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:kdkd_mobile/feature/auth/data/auth_api.dart';
 import 'package:kdkd_mobile/feature/auth/providers/auth_provider.dart';
+import 'package:kdkd_mobile/feature/auth/repositories/auth_api.dart';
 
 class LoginPage extends ConsumerWidget {
   const LoginPage({super.key});

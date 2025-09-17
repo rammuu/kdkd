@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
@@ -73,8 +75,17 @@ class MyApp extends ConsumerWidget {
   const MyApp({super.key});
 
   void debugPrintFcmToken() async {
-    final token = await FirebaseMessaging.instance.getToken();
-    print("✅ FCM Token: $token");
+    try {
+      // iOS에서는 APNS 토큰이 먼저 설정되어야 함
+      if (Platform.isIOS) {
+        await FirebaseMessaging.instance.getAPNSToken();
+      }
+
+      final token = await FirebaseMessaging.instance.getToken();
+      print("✅ FCM Token: $token");
+    } catch (e) {
+      print("⚠️ FCM Token Error: $e");
+    }
   }
 
   @override

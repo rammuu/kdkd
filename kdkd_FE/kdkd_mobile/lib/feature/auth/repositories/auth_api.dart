@@ -1,9 +1,10 @@
-import 'package:dio/dio.dart';
 import 'dart:convert';
-import 'package:kdkd_mobile/feature/auth/data/api/google_login_api.dart';
-import 'package:kdkd_mobile/feature/auth/data/api/kako_login_api.dart';
 
-import 'auth_models.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kdkd_mobile/core/network/dio_client.dart';
+import 'package:kdkd_mobile/feature/auth/models/auth_model.dart';
+import 'package:kdkd_mobile/feature/auth/repositories/google_login.dart';
 
 /// --- 소셜 로그인 인터페이스 ---
 abstract class ISocialLogin {
@@ -18,7 +19,7 @@ abstract class ISocialLogin {
 enum SocialType { google, kakao }
 
 class AuthApi {
-  final Dio _dio;
+  final Dio dio;
 
   // 생성자에서 this를 넘겨야 하므로 late로 선언하고 본문에서 초기화
   late final Map<SocialType, ISocialLogin> _socialLogins;
@@ -26,17 +27,17 @@ class AuthApi {
   // 마지막으로 로그인한 provider 기록 (로그아웃 시 사용)
   SocialType? _lastLoginProvider;
 
-  AuthApi(this._dio) {
+  AuthApi(this.dio) {
     _socialLogins = {
       // ⬇ GoogleLogin이 AuthApi를 인자로 받도록 수정
       SocialType.google: GoogleLogin(this),
-      SocialType.kakao: KakaoLogin(),
+      // SocialType.kakao: KakaoLogin(),
     };
   }
 
   /// ✅ Google 전용: idToken -> 서버 교환 (GoogleLogin에서 호출)
   Future<GoogleLoginResult> loginWithGoogleIdToken(String idToken) async {
-    final res = await _dio.post(
+    final res = await dio.post(
       '/auth/login/google',
       data: {'idToken': idToken},
       options: Options(headers: {'Content-Type': 'application/json'}),
@@ -61,13 +62,13 @@ class AuthApi {
       final idToken = await socialLoginStrategy.login();
 
       if (idToken == null) {
-        print('로그인 실패 또는 사용자가 취소: $provider');
+        // 로그인 실패 또는 사용자가 취소
         return null;
       }
 
       // 서버에 idToken 전달 → JWT 발급 요청
-      final res = await _dio.post(
-        '/auth/login/${provider.name.toLowerCase()}',  // 동적 엔드포인트
+      final res = await dio.post(
+        '/auth/login/${provider.name.toLowerCase()}', // 동적 엔드포인트
         data: {
           'idToken': idToken,
         },
@@ -77,7 +78,7 @@ class AuthApi {
       _lastLoginProvider = provider;
       return AuthModel.fromJson(Map<String, dynamic>.from(res.data));
     } catch (e) {
-      print('$provider 로그인 API 오류: $e');
+      // $provider 로그인 API 오류: $e
       // API 실패 시 소셜 세션 정리
       await _socialLogins[provider]?.logout();
       return null;
@@ -99,18 +100,24 @@ class AuthApi {
       }
 
       // 백엔드 로그아웃 요청
-      await _dio.post('/auth/logout');
+      await dio.post('/auth/logout');
     } catch (e) {
-      print('로그아웃 오류: $e');
+      // 로그아웃 오류: $e
     }
   }
 
   /// 토큰 재발급
   Future<AuthModel> refresh(String refreshToken) async {
-    final res = await _dio.post(
+    final res = await dio.post(
       '/auth/refresh',
       data: {'refreshToken': refreshToken},
     );
     return AuthModel.fromJson(Map<String, dynamic>.from(res.data));
   }
 }
+
+// Provider 등록
+final authApiProvider = Provider<AuthApi>((ref) {
+  final dio = ref.watch(dioProvider);
+  return AuthApi(dio);
+});
