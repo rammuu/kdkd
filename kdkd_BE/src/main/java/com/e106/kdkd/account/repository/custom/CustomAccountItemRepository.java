@@ -1,10 +1,16 @@
 package com.e106.kdkd.account.repository.custom;
 
+import com.e106.kdkd.children.dto.response.PaymentResponseItem;
 import com.e106.kdkd.global.common.entity.AccountItem;
 import java.time.LocalDate;
 import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 public interface CustomAccountItemRepository {
 
     List<AccountItem> findAllByAccountSeqAndDate(Long accountSeq, LocalDate date);
+
+    Page<PaymentResponseItem> findAllByAccountSeqAndMonth(Long accountSeq, LocalDate month,
+        Pageable pageable);
 }

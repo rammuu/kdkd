@@ -151,13 +151,22 @@ class _ChildMainPageState extends State<ChildMainPage> {
                       itemBuilder: (context, index) {
                         return Padding(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 8.0), // 카드 간 여백
-                          // child: MissionListItem(
-                          //   mission: _missions[index],
-                          //   onTap: () {
-                          //     // TODO: 미션 상세 페이지로 이동 또는 팝업 표시
-                          //   },
-                          // ),
+                            horizontal: 8.0,
+                          ), // 카드 간 여백
+                          child: MissionListItem(
+                            mission: MissionModel(
+                              missionUuid: "mission-004",
+                              missionTitle: "책 10쪽 읽기",
+                              missionDesc: "오늘 자기 전까지 책 10쪽 읽기",
+                              startDay: DateTime(2025, 9, 10),
+                              endDay: DateTime(2025, 9, 10),
+                              reward: 2000,
+                              missionStatus: IN_PROGRESS.start,
+                            ),
+                            onTap: () {
+                              // TODO: 미션 상세 페이지로 이동 또는 팝업 표시
+                            },
+                          ),
                         );
                       },
                     ),

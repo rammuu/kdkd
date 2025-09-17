@@ -59,4 +59,11 @@ public class Account {
     @Convert(converter = UnifiedDeterministicStringConverter.class)
     @Column(name = "account_password", columnDefinition = "VARBINARY(512)", nullable = false)
     private String accountPassword;
+
+    @Column(name = "total_use_payment", columnDefinition = "INT", nullable = true)
+    private Integer totalUsePayment;
+
+    @Column(name = "bank_name", columnDefinition = "VARCHAR(10)", nullable = false)
+    private String bankName;
+
 }

@@ -5,6 +5,8 @@ import com.e106.kdkd.children.dto.request.BorrowRequest;
 import com.e106.kdkd.children.dto.request.ChildrenRegisterRequest;
 import com.e106.kdkd.children.dto.response.CharactersResponse;
 import com.e106.kdkd.children.dto.response.ChildrenRegisterResponse;
+import com.e106.kdkd.children.dto.response.PaymentResponse;
+import java.time.LocalDate;
 
 public interface ChildrenService {
 
@@ -15,4 +17,7 @@ public interface ChildrenService {
     CharactersResponse getCharacters(String childrenUuid);
 
     void createBorrow(String childrenUuid, BorrowRequest request);
+
+    PaymentResponse getPayments(String childUuid, LocalDate month, int pageNum,
+        int display);
 }

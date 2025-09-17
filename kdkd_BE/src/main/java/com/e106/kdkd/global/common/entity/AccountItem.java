@@ -50,7 +50,6 @@ public class AccountItem {
     )
     private Account account;
 
-
     private Double latitude;
     private Double longitude;
 
