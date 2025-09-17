@@ -58,6 +58,7 @@ dependencies:
   pretty_qr_code: ^3.5.0
   mobile_scanner: ^7.0.1
   uuid: ^4.4.0
+  flutter_dotenv: ^6.0.0
 
 dev_dependencies:
   flutter_launcher_icons: ^0.14.4
@@ -89,6 +90,7 @@ flutter:
   assets:
     - assets/svgs/
     - assets/images/
+    - .env
 
   fonts:
     - family: Chab
