@@ -1,6 +1,8 @@
 package com.e106.kdkd.global.handler;
 
 import com.e106.kdkd.global.exception.EntityAlreadyExistsException;
+import com.e106.kdkd.global.exception.PermissionDeniedException;
+import com.e106.kdkd.global.exception.ResourceNotFoundException;
 import com.e106.kdkd.global.exception.UserNotFoundException;
 import com.e106.kdkd.parents.exception.RelationNotFoundException;
 import com.e106.kdkd.s3.exception.FileUploadFailureException;
@@ -63,6 +65,16 @@ public class GlobalExceptionHandler {
     public ResponseEntity<?> nonUniqueResultExceptionHandler(NonUniqueResultException e) {
         return ResponseEntity.status(HttpStatus.CONFLICT) // 409 충돌 (데이터 무결성 위반)
             .body(e.getMessage());
+    }
+
+    @ExceptionHandler(PermissionDeniedException.class)
+    public ResponseEntity<?> permissionDeniedExceptionHandler(PermissionDeniedException e) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(e.getMessage());
+    }
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<?> resourceNotFoundExceptionHandler(ResourceNotFoundException e) {
+        return ResponseEntity.status(404).body(e.getMessage());
     }
 
 }
