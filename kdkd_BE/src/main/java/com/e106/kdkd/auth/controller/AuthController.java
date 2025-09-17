@@ -72,9 +72,6 @@ public class AuthController {
 
             // 1) Google id_token 검증
             GoogleIdToken.Payload payload = googleVerifier.verify(idToken);
-            System.out.println("aud: " + payload.getAudience()); // 또는 payload.get("aud")
-            System.out.println("sub: " + payload.getSubject());
-            System.out.println("email: " + payload.getEmail());
 
             // 2) payload에서 정보 추출
             String googleSub = payload.getSubject();
