@@ -55,4 +55,8 @@ public class Account {
     @JoinColumn(name = "user_uuid", nullable = false,
         foreignKey = @ForeignKey(name = "fk_account_user"))
     private User user;
+
+    @Convert(converter = UnifiedDeterministicStringConverter.class)
+    @Column(name = "account_password", columnDefinition = "VARBINARY(512)", nullable = false)
+    private String accountPassword;
 }

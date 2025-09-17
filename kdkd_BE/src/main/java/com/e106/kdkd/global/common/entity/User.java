@@ -60,6 +60,10 @@ public class User {
     @Column(name = "provider_id", columnDefinition = "VARBINARY(512)")
     private String providerId;
 
+    @Convert(converter = UnifiedDeterministicStringConverter.class)
+    @Column(name = "ssafy_user_key", columnDefinition = "VARBINARY(512)")
+    private String ssafyUserKey;
+
     @CreationTimestamp
     @Column(name = "created_at", updatable = false, nullable = false)
     private LocalDateTime createdAt;

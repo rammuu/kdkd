@@ -1,11 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:kdkd_mobile/core/theme/colors.dart';
+import 'package:go_router/go_router.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
-import 'package:kdkd_mobile/feature/child_main/data/mock_data.dart';
 import 'package:kdkd_mobile/feature/child_main/widgets/character_display.dart';
-import 'package:kdkd_mobile/feature/child_main/widgets/mission_card.dart';
-import 'package:kdkd_mobile/feature/child_main/widgets/render_card_stack.dart';
-import 'package:kdkd_mobile/feature/parent_collection/widgets/collection_box.dart';
+import 'package:kdkd_mobile/feature/child_mission/models/misson_model.dart';
+import 'package:kdkd_mobile/feature/child_mission/widgets/mission_list_item.dart';
+import 'package:kdkd_mobile/feature/parent_main/widgets/monthly_and_expense_card_widget.dart';
+import 'package:kdkd_mobile/feature/parent_main/widgets/parent_card_widget.dart';
+import 'package:kdkd_mobile/routes/app_routes.dart';
 
 class ChildMainPage extends StatefulWidget {
   const ChildMainPage({super.key});
@@ -15,63 +18,87 @@ class ChildMainPage extends StatefulWidget {
 }
 
 class _ChildMainPageState extends State<ChildMainPage> {
-  // !TODO: 이 데이터는 Provider, Riverpod 등 전역 상태 관리로 대체.
-  late List<Map<String, dynamic>> savingsAccounts;
+  final PageController _missionPageController = PageController();
+  Timer? _timer;
+  int _currentPage = 0;
+
+  // Mock data for missions
+  final List<Map<String, dynamic>> _missions = [
+    {
+      'creator': '강엄마',
+      'dateRange': '8월 5일 09:00 ~ 9월 5일 11:59',
+      'dDay': 'D-7',
+      'title': '지난달 보다 군것질 소비 줄이기',
+      'description': '우리 딸, 지난달보다 잘했어 👍 \n이번 달엔 조금만 더 줄여보자~ \n엄마가 항상 응원해 💖',
+      'reward': 5000,
+    },
+    {
+      'creator': '강아빠',
+      'dateRange': '9월 1일 00:00 ~ 9월 7일 23:59',
+      'dDay': 'D-1',
+      'title': '방 청소하기',
+      'description': '주말에 방 한번 깔끔하게 청소하자!',
+      'reward': 3000,
+    },
+  ];
 
   @override
   void initState() {
     super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 3), (Timer timer) {
+      if (_currentPage < _missions.length - 1) {
+        _currentPage++;
+      } else {
+        _currentPage = 0;
+      }
 
-    // 카드에 순환 적용할 색상 리스트
-    final cardColors = [AppColors.primary, AppColors.mint, AppColors.yellow];
-
-    // !TODO: 이 데이터는 Provider, Riverpod 등 전역 상태 관리로 대체.
-
-    // 각 계정 데이터에 고유한 색상을 부여합니다.
-    savingsAccounts = List.generate(initialAccounts.length, (index) {
-      final account = initialAccounts[index];
-      account['color'] = cardColors[index % cardColors.length];
-      return account;
-    });
-  }
-
-  void _onCardSwiped() {
-    if (savingsAccounts.length <= 1) return;
-
-    setState(() {
-      // 맨 위 카드를 리스트의 맨 뒤로 보냅니다.
-      final topCard = savingsAccounts.removeAt(0);
-      savingsAccounts.add(topCard);
+      _missionPageController.animateToPage(
+        _currentPage,
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeIn,
+      );
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    // CustomCard의 너비 계산 (DefaultLayout의 좌우 패딩 36px 고려)
-    final screenWidth = MediaQuery.of(context).size.width;
-    final cardHorizontalPadding = 36.0;
-    final cardWidth = screenWidth - (2 * cardHorizontalPadding);
-
-    // CustomCard의 높이 계산 (16:9 비율)
-    final cardHeight = cardWidth * (9 / 16);
-
-    // Stack이 차지할 총 높이 계산 (첫 번째 카드 높이 + 나머지 카드들의 중첩 간격)
-    final stackHeight = cardHeight + (savingsAccounts.length - 1) * 16.0;
-
     return SafeArea(
       child: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.only(top: 36, left: 36, right: 36),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: SmallVerticalCardWidget(
+                      onTap: () {
+                        // 카드 정보가 없을 때
+                        context.push(AppRoutes.childRegisterAccount);
+                      },
+                      accountName: "자녀 이름",
+                      accountNumber: "1234567-01-12345",
+                    ),
+                  ),
+                  SizedBox(width: 16),
+                  Expanded(
+                    child: AspectRatio(
+                      aspectRatio: 148 / 216,
+                      child: MonthlyAndExpenseCardWidget(
+                        isParent: false,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          SliverToBoxAdapter(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(height: 36),
-                RenderCardStack(
-                  stackHeight: stackHeight,
-                  savingsAccounts: savingsAccounts,
-                  onCardSwiped: _onCardSwiped,
-                ),
-                SizedBox(height: 36),
+                const SizedBox(height: 36),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 36),
                   child: Text(
@@ -79,9 +106,7 @@ class _ChildMainPageState extends State<ChildMainPage> {
                     style: AppFonts.thinbasic,
                   ),
                 ),
-                SizedBox(
-                  height: 7,
-                ),
+                const SizedBox(height: 7),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 36),
                   child: Row(
@@ -91,7 +116,7 @@ class _ChildMainPageState extends State<ChildMainPage> {
                         "빌린금액",
                         style: AppFonts.titleLarge,
                       ),
-                      SizedBox(
+                      const SizedBox(
                         width: 16,
                       ),
                       Text(
@@ -104,40 +129,54 @@ class _ChildMainPageState extends State<ChildMainPage> {
               ],
             ),
           ),
-          CollectionBox(),
-          SliverToBoxAdapter(child: const SizedBox(height: 24)),
-          SliverToBoxAdapter(child: CharacterDisplay()),
-          const SliverToBoxAdapter(child: SizedBox(height: 36)),
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 36),
+          SliverPadding(
+            padding: const EdgeInsets.all(36),
+            sliver: SliverToBoxAdapter(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    "오늘의 미션",
-                    style: AppFonts.titleLarge,
+                    "미션",
+                    style: AppFonts.titleMedium,
                   ),
-                  const SizedBox(height: 16),
-                  const MissionCard(
-                    title: "심부름 다녀오기",
-                    description: "엄마가 부탁한 두부 사오기",
-                    date: "오늘까지",
-                    imagePath: "assets/images/coin.png",
+                  SizedBox(
+                    height: 20,
                   ),
-                  const SizedBox(height: 12),
-                  const MissionCard(
-                    title: "숙제하기",
-                    description: "수학 익힘책 20쪽까지 풀기",
-                    date: "오늘까지",
-                    imagePath: "assets/images/coin.png",
+                  SizedBox(
+                    height: 190, // 그림자를 위해 높이 살짝 추가
+                    child: PageView.builder(
+                      clipBehavior: Clip.none, // 그림자가 잘리지 않도록 설정
+                      controller: _missionPageController,
+                      itemCount: _missions.length,
+                      itemBuilder: (context, index) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8.0), // 카드 간 여백
+                          child: MissionListItem(
+                            mission: _missions[index],
+                            onTap: () {
+                              // TODO: 미션 상세 페이지로 이동 또는 팝업 표시
+                            },
+                          ),
+                        );
+                      },
+                    ),
                   ),
                 ],
               ),
             ),
           ),
+          SliverToBoxAdapter(child: CharacterDisplay()),
+          const SliverToBoxAdapter(child: SizedBox(height: 36)),
         ],
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _missionPageController.dispose();
+    super.dispose();
   }
 }

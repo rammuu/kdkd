@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
+import 'package:kdkd_mobile/feature/child_mission/models/misson_model.dart';
+import 'package:kdkd_mobile/feature/child_mission/widgets/mission_list_item.dart';
 
 import '../models/mission_model.dart';
 
@@ -27,17 +29,17 @@ class MissionItem extends StatelessWidget {
 
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        width: double.infinity,
-        decoration: BoxDecoration(
-          color: boxColor,
-          borderRadius: BorderRadius.circular(16),
+      child: MissionListItem(
+        mission: MissionModel(
+          missionUuid: "mission-004",
+          missionTitle: "책 10쪽 읽기",
+          missionDesc: "오늘 자기 전까지 책 10쪽 읽기",
+          startDay: DateTime(2025, 9, 10),
+          endDay: DateTime(2025, 9, 10),
+          reward: 2000,
+          missionStatus: IN_PROGRESS.start,
         ),
-        padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 16),
-        child: Text(
-          missionName,
-          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
-        ),
+        onTap: () {},
       ),
     );
   }

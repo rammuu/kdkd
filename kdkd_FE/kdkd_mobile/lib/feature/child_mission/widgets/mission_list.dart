@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:kdkd_mobile/feature/child_mission/models/misson_model.dart';
 
-import '../data/mock_data.dart';
 import './mission_list_item.dart';
 
 class MissionList extends StatelessWidget {
-  final Function(Map<String, dynamic>) onItemTap;
+  final Function(MissionModel) onItemTap;
+  final List<MissionModel> missions;
 
-  const MissionList({super.key, required this.onItemTap});
+  const MissionList({super.key, required this.onItemTap, required this.missions});
 
   @override
   Widget build(BuildContext context) {

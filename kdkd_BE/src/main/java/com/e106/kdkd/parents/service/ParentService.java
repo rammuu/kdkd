@@ -3,19 +3,20 @@ package com.e106.kdkd.parents.service;
 import com.e106.kdkd.parents.dto.response.ChildAccount;
 import com.e106.kdkd.parents.dto.response.ChildPayment;
 import com.e106.kdkd.parents.dto.response.ChildPaymentDetail;
+import java.time.LocalDate;
 import java.util.List;
 
 public interface ParentService {
 
     void registerChild(String parentUuid, String childUuid);
 
-    List<ChildAccount> queryChildAccounts(String childUuid);
+    List<ChildAccount> queryChildAccounts(String parentUuid);
 
-    List<ChildPayment> queryChildPayments(String childUuid);
+    List<ChildPayment> queryChildPayments(String childUuid, LocalDate date);
 
-//    void isLinked(String parentUuid, String childUuid);
+    void isLinked(String parentUuid, String childUuid);
 
-    ChildPaymentDetail queryChildPaymentDetail(String childUuid, String payUuid);
+    ChildPaymentDetail queryChildPaymentDetail(String childUuid, Long accountItemSeq);
 
     void checkRelation(String parentUuid, String childUuid);
 

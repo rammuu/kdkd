@@ -18,7 +18,12 @@ public interface UserRepository extends JpaRepository<User, String> {
     boolean existsByEmailAndDeletedAtIsNull(String email);
 
     // soft-deleted 포함한 조회 (서비스에서 익명화 대상 탐지/처리를 위해 필요)
+    @Override
+    Optional<User> findById(String userUuid);
+
     Optional<User> findByProviderAndProviderId(Provider provider, String providerId);
 
     Optional<User> findByEmail(String email);
+
+    Boolean existsByUserUuid(String userUuid);
 }
