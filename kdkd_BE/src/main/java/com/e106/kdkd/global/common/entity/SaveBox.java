@@ -1,7 +1,10 @@
 package com.e106.kdkd.global.common.entity;
 
+import com.e106.kdkd.global.common.enums.BoxStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.ForeignKey;
 import jakarta.persistence.Id;
@@ -56,4 +59,9 @@ public class SaveBox {
     @UpdateTimestamp
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
+
+    @Enumerated(EnumType.STRING)                  // DB에 문자열로 저장 (권장)
+    @Column(name = "status", nullable = false)    // NOT NULL
+    @Builder.Default
+    private BoxStatus status = BoxStatus.IN_PROGRESS;  // 기본값
 }

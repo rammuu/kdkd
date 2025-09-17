@@ -4,6 +4,7 @@ import com.e106.kdkd.boxes.dto.request.CreateSaveBoxInfo;
 import com.e106.kdkd.boxes.repository.SaveBoxRepository;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -25,7 +26,7 @@ public class SaveBoxController {
     @PostMapping("")
     @Operation(summary = "모으기 상자 추가 API")
     public ResponseEntity<?> createSaveBox(
-        @RequestBody CreateSaveBoxInfo createSaveBoxInfo,
+        @Valid @RequestBody CreateSaveBoxInfo createSaveBoxInfo,
         @AuthenticationPrincipal Object principal) {
 
 //        String childUuid = principal.toString();
@@ -34,6 +35,5 @@ public class SaveBoxController {
 
         return ResponseEntity.ok("save box 생성 성공");
     }
-
 
 }
