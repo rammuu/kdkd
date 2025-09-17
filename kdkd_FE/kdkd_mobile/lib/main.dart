@@ -32,10 +32,12 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // 환경변수 로드
+  await dotenv.load(fileName: ".env");
+
   // Firebase 초기화
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
-
 
   // 환경변수 불러오기
   final kakaoKey = dotenv.env['KAKAO_NATIVE_APP_KEY'];
@@ -43,6 +45,9 @@ Future<void> main() async {
   KakaoSdk.init(
     nativeAppKey: kakaoKey,
   );
+
+  print("카카오 키 해시 출력");
+  print(await KakaoSdk.origin);
 
 
   // FCM 알림 초기화

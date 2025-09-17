@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:kakao_flutter_sdk_user/kakao_flutter_sdk_user.dart' as kakao;
-import 'package:kdkd_mobile/feature/auth/data/auth_api.dart';
+import 'package:kdkd_mobile/feature/auth/repositories/auth_api.dart';
 
 class KakaoLogin implements ISocialLogin {
   @override

@@ -1,6 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-
     <!-- 알림 권한 (Android 13+, API 33 이상) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 
@@ -10,14 +9,13 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
 
     <!-- Android 12(API 31)+ 권한 -->
-
     <uses-permission android:name="android.permission.BLUETOOTH_SCAN"/>
     <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE"/>
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
 
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION"/>
 
-    
+    <!-- Package visibility 설정 -->
     <queries>
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
@@ -49,13 +47,6 @@
             android:hardwareAccelerated="true"
             android:windowSoftInputMode="adjustResize">
 
-            
-            <meta-data
-                android:name="io.flutter.embedding.android.NormalTheme"
-                android:resource="@style/NormalTheme" />
-            
-
-
             <meta-data
                 android:name="io.flutter.embedding.android.NormalTheme"
                 android:resource="@style/NormalTheme" />
@@ -79,14 +70,6 @@
             </intent-filter>
         </activity>
 
-        <meta-data
-            android:name="flutterEmbedding"
-            android:value="2" />
-            
-    </application>
-</manifest>
-
-
         <!-- Firebase / 알림 관련 메타데이터 -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
@@ -104,15 +87,4 @@
             android:value="2" />
 
     </application>
-
-    <!-- Package visibility 설정 -->
-    <!-- Required to query activities that can process text, see:
-         https://developer.android.com/training/package-visibility and
-         https://developer.android.com/reference/android/content/Intent#ACTION_PROCESS_TEXT. -->
-    <queries>
-        <intent>
-            <action android:name="android.intent.action.PROCESS_TEXT"/>
-            <data android:mimeType="text/plain"/>
-        </intent>
-    </queries>
 </manifest>
