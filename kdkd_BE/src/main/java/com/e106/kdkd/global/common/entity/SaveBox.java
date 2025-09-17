@@ -11,7 +11,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -45,9 +44,6 @@ public class SaveBox {
 
     @Column(nullable = false)
     private Long remain = 0L;
-
-    @Column(name = "expiration_date")
-    private LocalDate expirationDate;
 
     @Column(nullable = false)
     private Long target = 0L;
