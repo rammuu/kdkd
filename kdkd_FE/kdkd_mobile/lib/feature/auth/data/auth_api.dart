@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'dart:convert';
 import 'package:kdkd_mobile/feature/auth/data/api/google_login_api.dart';
 import 'package:kdkd_mobile/feature/auth/data/api/kako_login_api.dart';
 
@@ -18,16 +19,35 @@ enum SocialType { google, kakao }
 
 class AuthApi {
   final Dio _dio;
-  final Map<SocialType, ISocialLogin> _socialLogins;
+
+  // 생성자에서 this를 넘겨야 하므로 late로 선언하고 본문에서 초기화
+  late final Map<SocialType, ISocialLogin> _socialLogins;
 
   // 마지막으로 로그인한 provider 기록 (로그아웃 시 사용)
   SocialType? _lastLoginProvider;
 
-  AuthApi(this._dio)
-      : _socialLogins = {
-          SocialType.google: GoogleLogin(),
-          SocialType.kakao: KakaoLogin(),
-        };
+  AuthApi(this._dio) {
+    _socialLogins = {
+      // ⬇ GoogleLogin이 AuthApi를 인자로 받도록 수정
+      SocialType.google: GoogleLogin(this),
+      SocialType.kakao: KakaoLogin(),
+    };
+  }
+
+  /// ✅ Google 전용: idToken -> 서버 교환 (GoogleLogin에서 호출)
+  Future<GoogleLoginResult> loginWithGoogleIdToken(String idToken) async {
+    final res = await _dio.post(
+      '/auth/login/google',
+      data: {'idToken': idToken},
+      options: Options(headers: {'Content-Type': 'application/json'}),
+    );
+
+    final data = res.data is Map<String, dynamic>
+        ? res.data as Map<String, dynamic>
+        : jsonDecode(res.data as String) as Map<String, dynamic>;
+
+    return GoogleLoginResult.fromJson(data);
+  }
 
   /// 공통 소셜 로그인 메서드
   Future<AuthModel?> login(SocialType provider) async {
@@ -47,9 +67,8 @@ class AuthApi {
 
       // 서버에 idToken 전달 → JWT 발급 요청
       final res = await _dio.post(
-        '/auth/login',
+        '/auth/login/${provider.name.toLowerCase()}',  // 동적 엔드포인트
         data: {
-          'provider': provider.name.toLowerCase(), // "google", "kakao"
           'idToken': idToken,
         },
       );
