@@ -14,3 +14,38 @@ class AuthModel {
         'refreshToken': refreshToken,
       };
 }
+
+// ===== 구글 로그인 결과 모델 =====
+class GoogleLoginResult {
+  final String? accessToken;
+  final String? refreshToken;
+  final String? userUuid;
+  final int?    expiresIn;
+
+  final bool?   onboardingRequired;
+  final String? signupToken;
+  final bool?   newUser;
+
+  const GoogleLoginResult({
+    this.accessToken,
+    this.refreshToken,
+    this.userUuid,
+    this.expiresIn,
+    this.onboardingRequired,
+    this.signupToken,
+    this.newUser,
+  });
+
+  factory GoogleLoginResult.fromJson(Map<String, dynamic> j) => GoogleLoginResult(
+        accessToken: j['accessToken'] as String?,
+        refreshToken: j['refreshToken'] as String?,
+        userUuid: j['userUuid'] as String?,
+        expiresIn: (j['expiresIn'] as num?)?.toInt(),
+        onboardingRequired: j['onboardingRequired'] as bool?,
+        signupToken: j['signupToken'] as String?,
+        newUser: j['newUser'] as bool?,
+      );
+
+  bool get isLoginOk => accessToken != null;
+  bool get needOnboarding => onboardingRequired == true && signupToken != null;
+}

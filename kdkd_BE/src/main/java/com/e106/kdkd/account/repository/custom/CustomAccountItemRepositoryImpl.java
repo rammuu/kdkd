@@ -65,7 +65,7 @@ public class CustomAccountItemRepositoryImpl implements CustomAccountItemReposit
                 PaymentResponseItem.class,
                 accountItem.accountItemSeq,
                 accountItem.merchantName,
-                accountItem.paymentBalance,
+                accountItem.paymentBalance.intValue(),
                 accountItem.transactedAt
             ))
             .from(accountItem)
