@@ -153,13 +153,13 @@ public class S3ServiceImpl implements S3Service {
     public void updateFile(MultipartFile file, FileCategory category, RelatedType relatedType,
         String relatedId, Integer sequence) {
         log.debug("파일 업데이트 매서드 진입");
-        try {
-            deleteFile(category, relatedType, relatedId, sequence);
-        } catch (Exception e) {
-            log.debug("파일 삭제 중 예외 발생 {}", e.getMessage());
-        }
+        if (file != null && !file.isEmpty()) {
+            try {
+                deleteFile(category, relatedType, relatedId, sequence);
+            } catch (Exception e) {
+                log.debug("파일 삭제 중 예외 발생 {}", e.getMessage());
+            }
 
-        if (file != null) {
             try {
                 uploadFile(file, category, relatedType, relatedId, sequence);
             } catch (Exception e) {
@@ -211,6 +211,4 @@ public class S3ServiceImpl implements S3Service {
 
         s3Client.deleteObject(deleteRequest);
     }
-
-
 }

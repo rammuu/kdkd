@@ -1,5 +1,175 @@
 package com.e106.kdkd.boxes.service;
 
-public class SaveBoxServiceImpl {
+import com.e106.kdkd.boxes.dto.request.RequestSaveBoxInfo;
+import com.e106.kdkd.boxes.dto.response.SaveBoxDetail;
+import com.e106.kdkd.boxes.dto.response.SaveBoxInfo;
+import com.e106.kdkd.boxes.dto.response.SaveBoxItemInfo;
+import com.e106.kdkd.boxes.repository.SaveBoxItemRepository;
+import com.e106.kdkd.boxes.repository.SaveBoxRepository;
+import com.e106.kdkd.global.common.entity.SaveBox;
+import com.e106.kdkd.global.common.entity.SaveBoxItem;
+import com.e106.kdkd.global.common.entity.User;
+import com.e106.kdkd.global.common.enums.BoxStatus;
+import com.e106.kdkd.global.common.enums.FileCategory;
+import com.e106.kdkd.global.common.enums.RelatedType;
+import com.e106.kdkd.global.exception.PermissionDeniedException;
+import com.e106.kdkd.global.exception.ResourceNotFoundException;
+import com.e106.kdkd.global.exception.UserNotFoundException;
+import com.e106.kdkd.s3.exception.FileUploadFailureException;
+import com.e106.kdkd.s3.service.S3Service;
+import com.e106.kdkd.users.repository.UserRepository;
+import java.util.ArrayList;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class SaveBoxServiceImpl implements SaveBoxService {
+
+    private final UserRepository userRepository;
+    private final SaveBoxRepository saveBoxRepository;
+    private final S3Service s3Service;
+    private final SaveBoxItemRepository saveBoxItemRepository;
+
+    @Transactional
+    @Override
+    public void createSaveBox(String childUuid, RequestSaveBoxInfo requestSaveBoxInfo,
+        MultipartFile file) {
+        User child = userRepository.findById(childUuid).orElseThrow(
+            () -> new UserNotFoundException("존재하지 않는 child입니다."));
+
+        SaveBox saveBox = new SaveBox(child, requestSaveBoxInfo);
+        saveBoxRepository.save(saveBox);
+
+        log.debug("파일 업로드 시작");
+        if (file != null && !file.isEmpty()) {
+            try {
+                s3Service.uploadFile(file, FileCategory.IMAGES, RelatedType.BOX,
+                    saveBox.getBoxUuid(), 1);
+            } catch (Exception e) {
+                throw new FileUploadFailureException("스토리지에 파일 업로드 중 에러 발생");
+            }
+        }
+
+    }
+
+    @Transactional
+    @Override
+    public void updateSaveBox(String childUuid, String boxUuid,
+        RequestSaveBoxInfo requestSaveBoxInfo, MultipartFile file) {
+        SaveBox saveBox = saveBoxRepository.findById(boxUuid).orElseThrow(
+            () -> new ResourceNotFoundException("존재하지 않는 boxUuid입니다."));
+
+        //해당 save box의 child인지 확인
+        checkSaveBoxAuthorizationByChildUuid(saveBox, childUuid);
+
+        //saveBox Status가 IN_PROGRESS인지 체크
+        checkSaveBoxStatusInProgress(saveBox);
+
+        log.debug("더티 체크 업데이트");
+        saveBox.updateApply(requestSaveBoxInfo);
+
+        log.debug("파일 수정 시작");
+        s3Service.updateFile(file, FileCategory.IMAGES, RelatedType.BOX, saveBox.getBoxUuid(), 1);
+    }
+
+    @Override
+    public List<SaveBoxInfo> querySaveBoxInfoList(String childUuid, BoxStatus boxStatus) {
+        List<SaveBox> saveBoxes = saveBoxRepository.findAllByChildren_UserUuidAndStatusOrderByCreatedAtDesc(
+            childUuid, boxStatus);
+        List<SaveBoxInfo> saveBoxInfoList = new ArrayList<>();
+
+        for (SaveBox saveBox : saveBoxes) {
+            SaveBoxInfo saveBoxInfo = new SaveBoxInfo(saveBox);
+
+            log.debug("파일 조회");
+            try {
+                String imageUrl = s3Service.getPresignUrl(
+                    FileCategory.IMAGES, RelatedType.BOX, saveBox.getBoxUuid(), 1);
+                saveBoxInfo.setImageUrl(imageUrl);
+            } catch (Exception e) {
+                log.debug("파일 조회 중 예외 발생 {}", e.getMessage());
+            }
+            saveBoxInfoList.add(saveBoxInfo);
+        }
+
+        return saveBoxInfoList;
+    }
+
+    @Override
+    public SaveBoxDetail querySaveBoxDetail(String boxUuid) {
+        SaveBox saveBox = saveBoxRepository.findById(boxUuid).orElseThrow(
+            () -> new IllegalArgumentException("존재하지 않는 boxUuid입니다."));
+
+        SaveBoxDetail saveBoxDetail = new SaveBoxDetail(saveBox);
+
+        log.debug("파일 조회");
+        try {
+            String imageUrl = s3Service.getPresignUrl(
+                FileCategory.IMAGES, RelatedType.BOX, saveBox.getBoxUuid(), 1);
+            saveBoxDetail.setImageUrl(imageUrl);
+        } catch (Exception e) {
+            log.debug("파일 조회 중 예외 발생 {}", e.getMessage());
+        }
+
+        List<SaveBoxItemInfo> saveBoxItemInfoList = new ArrayList<>();
+
+        log.debug("saveBoxItems 조회");
+        List<SaveBoxItem> saveBoxItems = saveBoxItemRepository
+            .findAllByBox_BoxUuidOrderByBoxTransferDateDesc(boxUuid);
+
+        for (SaveBoxItem item : saveBoxItems) {
+            SaveBoxItemInfo saveBoxItemInfo = new SaveBoxItemInfo(item);
+            saveBoxItemInfoList.add(saveBoxItemInfo);
+        }
+        saveBoxDetail.setSaveBoxItemInfoList(saveBoxItemInfoList);
+
+        return saveBoxDetail;
+    }
+
+    @Transactional
+    @Override
+    public void successSaveBox(String childUuid, String boxUuid) {
+        SaveBox saveBox = saveBoxRepository.findById(boxUuid).orElseThrow(
+            () -> new ResourceNotFoundException("존재하지 않는 boxUuid입니다."));
+
+        //saveBox Status가 IN_PROGRESS인지 체크
+        checkSaveBoxStatusInProgress(saveBox);
+
+        //해당 save box의 child인지 확인
+        checkSaveBoxAuthorizationByChildUuid(saveBox, childUuid);
+
+        //saveBox success처리 더티체크 업데이트
+        saveBox.successUpdateAply(saveBox);
+    }
+
+    @Transactional
+    @Override
+    public void deleteSaveBox(String childUuid, String boxUuid) {
+        SaveBox saveBox = saveBoxRepository.findById(boxUuid).orElseThrow(
+            () -> new ResourceNotFoundException("존재하지 않는 boxUuid입니다."));
+
+        //해당 save box의 child인지 확인
+        checkSaveBoxAuthorizationByChildUuid(saveBox, childUuid);
+
+        saveBoxItemRepository.deleteAllByBox_BoxUuid(boxUuid);
+        saveBoxRepository.deleteById(boxUuid);
+    }
+
+    private void checkSaveBoxStatusInProgress(SaveBox saveBox) {
+        if (saveBox.getStatus() != BoxStatus.IN_PROGRESS) {
+            throw new IllegalArgumentException("박스의 상태가 IN_PROGRESS일 때만 수정할 수 있습니다.");
+        }
+    }
+
+    private void checkSaveBoxAuthorizationByChildUuid(SaveBox saveBox, String childUuid) {
+        if (!saveBox.getChildren().getUserUuid().equals(childUuid)) {
+            throw new PermissionDeniedException("해당 save box에 접근할 수 없는 사용자입니다.");
+        }
+    }
 }
