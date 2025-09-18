@@ -10,9 +10,12 @@ import com.e106.kdkd.auth.dto.response.SignupTokenResponse;
 import com.e106.kdkd.auth.service.GoogleTokenVerifierService;
 import com.e106.kdkd.auth.service.TempSignupService;
 import com.e106.kdkd.global.common.entity.User;
+import com.e106.kdkd.global.common.enums.FileCategory;
 import com.e106.kdkd.global.common.enums.Provider;
+import com.e106.kdkd.global.common.enums.RelatedType;
 import com.e106.kdkd.global.util.JWTService;
 import com.e106.kdkd.global.util.RefreshTokenService;
+import com.e106.kdkd.s3.service.S3Service;
 import com.e106.kdkd.users.repository.UserRepository;
 import com.e106.kdkd.users.service.UserService;
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
@@ -25,11 +28,14 @@ import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 @Tag(name = "Auth", description = "인증 관련 API")
 @RestController
@@ -43,6 +49,7 @@ public class AuthController {
     private final UserService userService;
     private final JWTService jwtService;
     private final RefreshTokenService refreshTokenService;
+    private final S3Service fileService;
     private final UserRepository userRepository;
 
     @Operation(
@@ -120,8 +127,11 @@ public class AuthController {
 
 
     @Operation(summary = "온보딩 완료", description = "signupToken과 사용자가 입력한 정보(role, name, birthdate)를 받아 실제 계정을 생성하고 토큰을 발급합니다.")
-    @PostMapping("/onboard")
-    public ResponseEntity<?> onboard(@Valid @RequestBody OnboardRequest req) {
+    @PostMapping(value = "/onboard", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<?> onboard(
+        @RequestPart("payload") @Valid OnboardRequest req,
+        @RequestPart(value = "profile", required = false) MultipartFile profile
+    ) {
         // 1) signupToken 검증 및 소비
         Optional<TempSignupData> opt = tempSignupService.verifyAndConsume(req.getSignupToken());
         if (opt.isEmpty()) {
@@ -130,7 +140,7 @@ public class AuthController {
         }
         TempSignupData signup = opt.get();
 
-        // 3) 실제 사용자 생성
+        // 2) 실제 사용자 생성
         User user = userService.createUserForGoogleOnboarding(
             signup.getGoogleSub(),
             signup.getEmail(),
@@ -138,6 +148,27 @@ public class AuthController {
             req.getBirthdate(), // null 허용
             req.getRole()       // 타입 맞춰 전달
         );
+
+        // 3) (선택) 프로필 업로드 + 메타데이터 저장
+        //    - S3 키 예: user/{userUuid}/profile.{ext}
+        //    - 내부에서 @Transactional 보장되는 서비스에서 처리
+        if (profile != null && !profile.isEmpty()) {
+            try {
+                fileService.uploadFile(
+                    profile,
+                    FileCategory.IMAGES,
+                    RelatedType.USER_PROFILE,
+                    user.getUserUuid(), // << 여기!
+                    1
+                );
+            } catch (Exception e) {
+                // 정책 선택: 가입은 그대로 성공, 기본 이미지로 대체 (권장)
+                //           혹은 500으로 실패 처리
+                // 여기선 가입 성공 유지 + 로그만 남김
+                log.warn("Profile upload failed for userUuid={}, reason={}", user.getUserUuid(),
+                    e.getMessage());
+            }
+        }
 
         // 4) 토큰 발급 (새로 생성)
         String access = jwtService.createAccessToken(user);
