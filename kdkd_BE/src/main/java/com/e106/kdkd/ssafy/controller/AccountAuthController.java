@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/accountAuth")
 @RequiredArgsConstructor
-@Tag(name = "Ssafy Bank 1원 인증")
+@Tag(name = "Bank 1원 인증")
 public class AccountAuthController {
 
     private final BankService bankService;
