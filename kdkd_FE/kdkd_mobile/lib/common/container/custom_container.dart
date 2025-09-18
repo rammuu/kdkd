@@ -1,18 +1,23 @@
+// kdkd_mobile/lib/common/container/custom_container.dart
+
 import 'package:flutter/material.dart';
-import 'package:kdkd_mobile/core/theme/colors.dart';
 
 class CustomContainer extends StatelessWidget {
-  final double width;
-  final double height;
+  final double? width;
+  final double? height;
+  final double borderRadius;
+  final Color? color;
   final Widget? child;
-  final double? borderRadius;
+  final Clip clipBehavior; // 1. 이 줄을 추가하세요.
 
   const CustomContainer({
     super.key,
-    this.width = 320.0,
-    this.height = 214.0,
+    this.width,
+    this.height,
+    this.borderRadius = 0,
+    this.color,
     this.child,
-    this.borderRadius,
+    this.clipBehavior = Clip.none, // 2. 기본값을 설정합니다.
   });
 
   @override
@@ -20,16 +25,10 @@ class CustomContainer extends StatelessWidget {
     return Container(
       width: width,
       height: height,
+      clipBehavior: clipBehavior, // 3. 여기에 추가된 속성을 전달합니다.
       decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(borderRadius ?? 6.0),
-        boxShadow: const [
-          BoxShadow(
-            color: AppColors.basicShadow,
-            offset: Offset(0, 6),
-            blurRadius: 11.8,
-          ),
-        ],
+        color: color,
+        borderRadius: BorderRadius.circular(borderRadius),
       ),
       child: child,
     );
