@@ -1,46 +1,80 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kdkd_mobile/common/text_field/custom_text_field_with_label.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
+import 'package:kdkd_mobile/feature/parent_common/providers/child_accounts_provider.dart';
+import 'package:kdkd_mobile/feature/parent_common/providers/selected_child_provider.dart';
 
-class MissionAddForm extends StatelessWidget {
-  final TextEditingController controller;
+class MissionAddForm extends ConsumerWidget {
+  final TextEditingController nameController;
+  final TextEditingController contentController;
+  final TextEditingController rewardController;
 
-  const MissionAddForm({super.key, required this.controller});
+  const MissionAddForm({
+    super.key,
+    required this.nameController,
+    required this.contentController,
+    required this.rewardController,
+  });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final childAccounts = ref.read(childAccountsProvider.notifier).accounts;
+    final selectedChild = ref.watch(selectedChildProvider);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // 드롭 박스로 자녀 이름
-        const CustomTextFieldWithLabel(
-          title: "자녀",
-        ),
-        const DottedLineSeparator(),
-
-        // 돈이니까 100,000 형식으로 표시 그리고 마지막에 "원"
-        const CustomTextFieldWithLabel(
-          title: "성공 보상",
-        ),
-        const DottedLineSeparator(),
-
-        // 날짜 인데
-        // 날짜 직접 입력하게 하는데
-        // 빈칸 안에 0000 / 00 / 00 이렇게 되어있음
-        const CustomTextFieldWithLabel(
-          title: "종료일",
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              "자녀",
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: AppColors.darkGray,
+              ),
+            ),
+            DropdownButton<String>(
+              value: selectedChild?.childUuid,
+              hint: const Text("자녀를 선택하세요"),
+              items: childAccounts.map((child) {
+                return DropdownMenuItem<String>(
+                  value: child.childUuid,
+                  child: Text(child.childName),
+                );
+              }).toList(),
+              onChanged: (String? newValue) {
+                ref.read(selectedChildProvider.notifier).selectChild(newValue);
+              },
+            ),
+          ],
         ),
         const DottedLineSeparator(),
 
         // 말 그대로 미션 이름 작성하는 곳
-        const CustomTextFieldWithLabel(
+        CustomTextFieldWithLabel(
           title: "미션 이름",
+          controller: nameController,
         ),
         const DottedLineSeparator(),
 
         // 다른 인풋 값보다 입력하는 창이 더 큼 height가 3줄 까지 입력 가능
-        const CustomTextFieldWithLabel(
+        CustomTextFieldWithLabel(
           title: "미션 설명",
+          controller: contentController,
+          maxLines: 3,
+        ),
+        const DottedLineSeparator(),
+
+        // 돈이니까 100,000 형식으로 표시 그리고 마지막에 "원"
+        CustomTextFieldWithLabel(
+          title: "성공 보상",
+          controller: rewardController,
+          keyboardType: TextInputType.number,
+          suffix: "원",
         ),
       ],
     );

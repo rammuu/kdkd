@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:kdkd_mobile/common/data_format/date_format.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
-import 'package:kdkd_mobile/feature/child_mission/models/misson_model.dart';
+import 'package:kdkd_mobile/feature/parent_mission/models/mission_model.dart';
 
 class MissionDetailModal extends StatelessWidget {
   final MissionModel mission;
@@ -25,42 +24,42 @@ class MissionDetailModal extends StatelessWidget {
             ),
             Text('의 미션', style: AppFonts.labelSmall),
             const SizedBox(width: 8),
-            Text(
-              DateFormatter.range(mission.startDay, mission.endDay),
-              style: AppFonts.labelSmall.copyWith(
-                color: AppColors.grayMedium,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-            const Spacer(),
-            Text(
-              DateFormatter.dDay(mission.endDay),
-              style: AppFonts.labelSmall.copyWith(
-                color: AppColors.black,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
+            // Text(
+            //   DateFormatter.range(mission.startDay, mission.endDay),
+            //   style: AppFonts.labelSmall.copyWith(
+            //     color: AppColors.grayMedium,
+            //     fontWeight: FontWeight.w500,
+            //   ),
+            // ),
+            // const Spacer(),
+            // Text(
+            //   DateFormatter.dDay(mission.endDay),
+            //   style: AppFonts.labelSmall.copyWith(
+            //     color: AppColors.black,
+            //     fontWeight: FontWeight.w600,
+            //   ),
+            // ),
           ],
         ),
         const SizedBox(height: 6),
-        Text(
-          mission.missionTitle,
-          style: AppFonts.titleSmall.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-        ),
+        // Text(
+        //   mission.missionTitle,
+        //   style: AppFonts.titleSmall.copyWith(
+        //     fontWeight: FontWeight.w700,
+        //   ),
+        // ),
         const SizedBox(height: 12),
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Expanded(
-              child: Text(
-                mission.missionDesc,
-                style: AppFonts.labelSmall.copyWith(
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
+            // Expanded(
+            //   child: Text(
+            //     mission.missionDesc,
+            //     style: AppFonts.labelSmall.copyWith(
+            //       fontWeight: FontWeight.w500,
+            //     ),
+            //   ),
+            // ),
             const SizedBox(width: 16),
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:kdkd_mobile/feature/child_mission/models/misson_model.dart';
+import 'package:kdkd_mobile/feature/parent_mission/models/mission_model.dart';
 
 import './mission_list_item.dart';
 

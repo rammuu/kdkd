@@ -1,14 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kdkd_mobile/common/state/ui_state.dart';
-import 'package:kdkd_mobile/feature/parent_main/models/payment_model.dart';
-import 'package:kdkd_mobile/feature/parent_main/models/payment_detail_model.dart';
-import 'package:kdkd_mobile/feature/parent_main/repositories/child_accounts_api.dart';
+import 'package:kdkd_mobile/feature/parent_common/models/payment_detail_model.dart';
+import 'package:kdkd_mobile/feature/parent_common/models/payment_model.dart';
+import 'package:kdkd_mobile/feature/parent_common/repositories/child_accounts_api.dart';
 
-final childPaymentsProvider = StateNotifierProvider.family<ChildPaymentsController, UiState<List<PaymentModel>>, String>(
+final childPaymentsProvider =
+    StateNotifierProvider.family<ChildPaymentsController, UiState<List<PaymentModel>>, String>(
   (ref, childUuid) => ChildPaymentsController(ref, childUuid),
 );
 
-final paymentDetailProvider = StateNotifierProvider.family<PaymentDetailController, UiState<PaymentDetailModel>, PaymentDetailParams>(
+final paymentDetailProvider =
+    StateNotifierProvider.family<PaymentDetailController, UiState<PaymentDetailModel>, PaymentDetailParams>(
   (ref, params) => PaymentDetailController(ref, params),
 );
 

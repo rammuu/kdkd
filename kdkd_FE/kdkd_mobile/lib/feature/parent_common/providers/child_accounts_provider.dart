@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kdkd_mobile/common/state/ui_state.dart';
-import 'package:kdkd_mobile/feature/parent_main/models/child_account_model.dart';
-import 'package:kdkd_mobile/feature/parent_main/repositories/child_accounts_api.dart';
+import 'package:kdkd_mobile/feature/parent_common/models/child_account_model.dart';
+import 'package:kdkd_mobile/feature/parent_common/repositories/child_accounts_api.dart';
 
 final childAccountsProvider = StateNotifierProvider<ChildAccountsController, UiState<List<ChildAccountModel>>>(
   (ref) => ChildAccountsController(ref),

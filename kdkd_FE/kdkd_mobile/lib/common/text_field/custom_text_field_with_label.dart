@@ -16,6 +16,8 @@ class CustomTextFieldWithLabel extends StatefulWidget {
     this.obscureText = false,
     this.readOnly = false,
     this.autoFormat = false,
+    this.maxLines = 1,
+    this.suffix,
   });
 
   final String title;
@@ -27,6 +29,8 @@ class CustomTextFieldWithLabel extends StatefulWidget {
   final bool obscureText;
   final bool readOnly;
   final bool autoFormat;
+  final int maxLines;
+  final String? suffix;
 
   @override
   State<CustomTextFieldWithLabel> createState() =>
@@ -151,6 +155,7 @@ class _CustomTextFieldWithLabelState extends State<CustomTextFieldWithLabel> {
   Widget build(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: widget.maxLines > 1 ? CrossAxisAlignment.start : CrossAxisAlignment.center,
       children: [
         Text(
           widget.title,
@@ -160,15 +165,32 @@ class _CustomTextFieldWithLabelState extends State<CustomTextFieldWithLabel> {
             color: AppColors.darkGray,
           ),
         ),
-        CustomTextField(
-          textAlign: TextAlign.end,
-          value: widget.value,
-          controller: _internalController,
-          onChanged: _handleTextChange,
-          onTap: widget.onTap,
-          readOnly: widget.readOnly,
-          keyboardType: widget.keyboardType,
-          obscureText: widget.obscureText,
+        Row(
+          children: [
+            CustomTextField(
+              textAlign: TextAlign.end,
+              value: widget.value,
+              controller: _internalController,
+              onChanged: _handleTextChange,
+              onTap: widget.onTap,
+              readOnly: widget.readOnly,
+              keyboardType: widget.keyboardType,
+              obscureText: widget.obscureText,
+              maxLines: widget.maxLines,
+              height: widget.maxLines > 1 ? (widget.maxLines * 20.0 + 20) : 40,
+            ),
+            if (widget.suffix != null)
+              Padding(
+                padding: const EdgeInsets.only(left: 8.0),
+                child: Text(
+                  widget.suffix!,
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: AppColors.darkGray,
+                  ),
+                ),
+              ),
+          ],
         ),
       ],
     );
