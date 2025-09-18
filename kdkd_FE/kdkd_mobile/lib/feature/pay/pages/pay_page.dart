@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
-import 'package:kdkd_mobile/common/toogle/custom_toggle.dart';
+import 'package:kdkd_mobile/common/toggle/custom_toggle.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
 import 'package:kdkd_mobile/feature/pay/widgets/payment.dart';

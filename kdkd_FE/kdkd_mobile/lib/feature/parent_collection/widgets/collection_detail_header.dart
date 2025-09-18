@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:kdkd_mobile/common/button/custom_button_round_basic.dart';
-import 'package:kdkd_mobile/common/progess/custom_progress_bar.dart';
+import 'package:kdkd_mobile/common/progress/custom_progress_bar.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 
 class CollectionDetailHeader extends StatelessWidget {
