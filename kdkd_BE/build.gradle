@@ -61,6 +61,14 @@ dependencies {
     //h2
     testImplementation 'com.h2database:h2'
 
+    //Redis
+    implementation 'org.springframework.boot:spring-boot-starter-data-redis'
+
+    //FCM
+    implementation 'com.google.firebase:firebase-admin:9.6.0'
+
+    //Jackson
+    implementation 'com.fasterxml.jackson.core:jackson-core'
 
     implementation 'org.springframework.boot:spring-boot-starter-data-redis'
     implementation 'org.springframework.data:spring-data-redis'
