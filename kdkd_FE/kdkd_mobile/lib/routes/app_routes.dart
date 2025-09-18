@@ -6,10 +6,10 @@ import 'package:kdkd_mobile/feature/auth/pages/sign_up_step_3_page.dart';
 import 'package:kdkd_mobile/feature/child_collection/pages/child_collection_detail_page.dart';
 import 'package:kdkd_mobile/feature/child_loan/pages/child_loan_page.dart';
 import 'package:kdkd_mobile/feature/child_main/pages/child_main_history_page.dart';
-import 'package:kdkd_mobile/feature/child_main/pages/child_main_register_account_page.dart';
 import 'package:kdkd_mobile/feature/child_main/pages/child_register_parent.dart';
 import 'package:kdkd_mobile/feature/child_main/pages/child_root_page.dart';
 import 'package:kdkd_mobile/feature/child_main/widgets/character_display.dart';
+import 'package:kdkd_mobile/feature/common/pages/register_account_page.dart';
 import 'package:kdkd_mobile/feature/common/pages/setting_page.dart';
 import 'package:kdkd_mobile/feature/common/pages/splash_page.dart';
 import 'package:kdkd_mobile/feature/common/pages/test_page.dart';
@@ -19,7 +19,6 @@ import 'package:kdkd_mobile/feature/parent_collection/pages/parent_collection_hi
 import 'package:kdkd_mobile/feature/parent_collection/pages/parent_collection_spend_detail_page.dart';
 import 'package:kdkd_mobile/feature/parent_main/pages/parent_main_create_code_page.dart';
 import 'package:kdkd_mobile/feature/parent_main/pages/parent_main_history_page.dart';
-import 'package:kdkd_mobile/feature/parent_main/pages/parent_main_register_account_page.dart';
 import 'package:kdkd_mobile/feature/parent_main/pages/parent_root_page.dart';
 import 'package:kdkd_mobile/feature/pay/pages/pay_page.dart';
 import 'package:kdkd_mobile/feature/pay/pages/qr_scnner_page.dart';
@@ -132,7 +131,7 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: AppRoutes.parentMainRegisterAccount,
       pageBuilder: (context, state) => _slidePage(
-        child: const ParentMainRegisterAccountPage(),
+        child: const RegisterAccountPage(),
         key: state.pageKey,
       ),
     ),
@@ -192,7 +191,7 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: AppRoutes.childRegisterAccount,
       pageBuilder: (context, state) => _slidePage(
-        child: const ChildRegisterAccountPage(),
+        child: const RegisterAccountPage(),
         key: state.pageKey,
       ),
     ),

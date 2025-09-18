@@ -86,16 +86,17 @@ class CustomCard extends StatelessWidget {
                 ),
               ),
               // 잔액
-              Positioned(
-                bottom: 15,
-                left: 18,
-                child: Text(
-                  '${NumberFormat('#,###').format(int.parse(balance))}원',
-                  style: AppFonts.headlineMedium.copyWith(
-                    color: AppColors.white,
+              if (balance != "")
+                Positioned(
+                  bottom: 15,
+                  left: 18,
+                  child: Text(
+                    '${NumberFormat('#,###').format(int.parse(balance))}원',
+                    style: AppFonts.headlineMedium.copyWith(
+                      color: AppColors.white,
+                    ),
                   ),
                 ),
-              ),
             ],
           ),
         ),
