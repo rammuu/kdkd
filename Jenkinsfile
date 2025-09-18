@@ -324,7 +324,8 @@ EOF
                 . /tmp/find_pubspec_dir.sh
                 MODDIR="$(find_pubspec_dir)"
                 if [ -n "$MODDIR" ] && ls "$MODDIR/build/app/outputs/flutter-apk/"*.apk >/dev/null 2>&1; then
-                  echo "$MODDIR/build/app/outputs/flutter-apk/*.apk"
+                      G="$MODDIR/build/app/outputs/flutter-apk/*.apk"
+                      echo "${G#./}"
                 else
                   echo ""
                 fi
