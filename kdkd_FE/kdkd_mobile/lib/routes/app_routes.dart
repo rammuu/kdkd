@@ -21,9 +21,9 @@ import 'package:kdkd_mobile/feature/parent_main/pages/parent_main_create_code_pa
 import 'package:kdkd_mobile/feature/parent_main/pages/parent_main_history_page.dart';
 import 'package:kdkd_mobile/feature/parent_main/pages/parent_root_page.dart';
 import 'package:kdkd_mobile/feature/pay/pages/pay_page.dart';
-import 'package:kdkd_mobile/feature/pay/pages/qr_scnner_page.dart';
+import 'package:kdkd_mobile/feature/pay/pages/qr_scanner_page.dart';
 
-import '../feature/auth/pages/login_page.dart';
+import 'package:kdkd_mobile/feature/auth/pages/login_page.dart';
 
 class AppRoutes {
   static const home = '/';
@@ -240,7 +240,7 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: AppRoutes.qrScnnerPage,
       pageBuilder: (context, state) => _slidePage(
-        child: const QrScnnerPage(),
+        child: const QrScannerPage(),
         key: state.pageKey,
       ), // 로그인은 페이드
     ),

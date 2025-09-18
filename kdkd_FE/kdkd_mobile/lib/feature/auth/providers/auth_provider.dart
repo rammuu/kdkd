@@ -73,14 +73,14 @@ class AuthController extends StateNotifier<UiState<AuthModel>> {
         },
         failure: (error, message) {
           if (context.mounted) {
-            // 프로필 로드 실패 시 기본으로 부모 페이지로 이동
-            context.go(AppRoutes.childRoot);
+            // 프로필 로드 실패 시 로그인 페이지로 이동
+            context.go(AppRoutes.login);
           }
         },
       );
     } catch (e) {
       if (context.mounted) {
-        // 예외 발생 시 기본으로 부모 페이지로 이동
+        // 예외 발생 시 로그인 페이지로 이동
         context.go(AppRoutes.childRoot);
       }
     }

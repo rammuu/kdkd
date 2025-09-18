@@ -7,9 +7,9 @@ import 'package:kdkd_mobile/feature/child_mission/provider/mission_provider.dart
 import 'package:kdkd_mobile/feature/child_mission/widgets/mission_detail_modal.dart';
 import 'package:kdkd_mobile/feature/parent_mission/models/mission_model.dart';
 
-import '../widgets/featured_mission_card.dart';
-import '../widgets/mission_filter_section.dart';
-import '../widgets/mission_list.dart';
+import 'package:kdkd_mobile/feature/child_mission/widgets/featured_mission_card.dart';
+import 'package:kdkd_mobile/feature/child_mission/widgets/mission_filter_section.dart';
+import 'package:kdkd_mobile/feature/child_mission/widgets/mission_list.dart';
 
 class ChildMissionPage extends ConsumerStatefulWidget {
   const ChildMissionPage({super.key});
