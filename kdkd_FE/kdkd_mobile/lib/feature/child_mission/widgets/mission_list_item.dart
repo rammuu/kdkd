@@ -8,14 +8,18 @@ class MissionListItem extends StatelessWidget {
   final MissionModel mission;
   final VoidCallback onTap;
 
-  const MissionListItem({super.key, required this.mission, required this.onTap});
+  const MissionListItem({
+    super.key,
+    required this.mission,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        margin: const EdgeInsets.only(bottom: 16),
+        margin: const EdgeInsets.only(bottom: 36),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: Colors.white,
@@ -72,7 +76,7 @@ class MissionListItem extends StatelessWidget {
                 Expanded(
                   child: Text(
                     mission.missionDesc,
-                    style: AppFonts.labelSmall.copyWith(
+                    style: AppFonts.bodySmall.copyWith(
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -82,7 +86,10 @@ class MissionListItem extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 4,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.mint,
                         borderRadius: BorderRadius.circular(6),
@@ -96,7 +103,11 @@ class MissionListItem extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text('+ ${mission.reward}원', style: AppFonts.headlineMedium.copyWith(color: AppColors.primary)),
+                    Text(
+                      '+ ${mission.reward}원',
+                      style: AppFonts.headlineMedium
+                          .copyWith(color: AppColors.primary),
+                    ),
                   ],
                 ),
               ],

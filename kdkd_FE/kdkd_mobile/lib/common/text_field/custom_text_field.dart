@@ -36,6 +36,8 @@ class CustomTextField extends StatefulWidget {
 
   final int maxLines;
 
+  final TextEditingController? controller;
+
   const CustomTextField({
     super.key,
     this.showLabel = false,
@@ -50,6 +52,7 @@ class CustomTextField extends StatefulWidget {
     this.width,
     this.height,
     this.maxLines = 1,
+    this.controller,
   });
 
   @override
@@ -96,12 +99,11 @@ class _CustomTextFieldState extends State<CustomTextField> {
         readOnly: widget.readOnly,
         keyboardType: widget.keyboardType,
         obscureText: widget.obscureText,
-        controller: _controller,
+        controller: widget.controller,
         decoration: InputDecoration(
           label: widget.showLabel ? Text(widget.labelText ?? '') : null,
           hintText: widget.placeholder,
-          contentPadding:
-              const EdgeInsets.symmetric(vertical: 0, horizontal: 12),
+          contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 12),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8.0),
             borderSide: const BorderSide(color: Color(0xFFD9D9D9), width: 1.0),
