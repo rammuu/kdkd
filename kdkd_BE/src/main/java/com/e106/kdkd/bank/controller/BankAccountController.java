@@ -17,13 +17,13 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/bank/accounts")
-@Tag(name = "계좌 도메인 컨트롤러")
+@RequestMapping("/accounts")
+@Tag(name = "계좌 도메인 컨트롤러", description = "계좌 관련 API 엔드포인트")
 public class BankAccountController {
 
     private final BankAccountService bankAccountService;
 
-    @PostMapping("/card")
+    @PostMapping("/account-first")
     @Operation(summary = "계좌에 카드 발급/매핑 2단계 (accountNumber로 조회)")
     public ResponseEntity<CardIssueResponse> issueCardByAccountNumber(
         @Valid @RequestBody CardIssueByNumberRequest request
@@ -33,7 +33,7 @@ public class BankAccountController {
         return ResponseEntity.ok(resp);
     }
 
-    @PostMapping
+    @PostMapping("/account-second")
     @Operation(summary = "우리DB에 계좌 생성 1단계")
     public ResponseEntity<AccountCreateResponse> createAccount(
         @Valid @RequestBody AccountCreateRequest request) {
