@@ -6,7 +6,10 @@ import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface UserDeviceTokenRepository extends JpaRepository<UserDeviceToken, Long> {
+
     Optional<UserDeviceToken> findByToken(String token);
+
     List<UserDeviceToken> findByUserUuid(String userUuid);
+
     void deleteByToken(String token);
 }

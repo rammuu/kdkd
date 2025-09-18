@@ -70,6 +70,7 @@ public class FcmServiceImpl implements FcmService {
         return new SingleFcmResponse(messageId);
     }
 
+    @Transactional
     @Override
     public MultiFcmResponse sendMultipleDevices(ToMultiRequest req)
         throws FirebaseMessagingException {
