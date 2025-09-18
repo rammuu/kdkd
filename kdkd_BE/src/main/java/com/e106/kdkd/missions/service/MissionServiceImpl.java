@@ -5,6 +5,7 @@ import com.e106.kdkd.global.common.entity.Mission;
 import com.e106.kdkd.global.common.entity.ParentRelation;
 import com.e106.kdkd.global.common.entity.User;
 import com.e106.kdkd.global.common.enums.MissionStatus;
+import com.e106.kdkd.global.exception.ResourceNotFoundException;
 import com.e106.kdkd.global.exception.UserNotFoundException;
 import com.e106.kdkd.global.repository.AlertRepository;
 import com.e106.kdkd.missions.dto.request.RequestMissionInfo;
@@ -103,7 +104,7 @@ public class MissionServiceImpl implements MissionService {
 
     @Transactional
     @Override
-    public void requestMissionCompletion(String childUuid, String missionUuid) {
+    public void requestMissionSuccess(String childUuid, String missionUuid) {
         log.debug(" 미션 조회");
         Mission mission = missionRepository.findById(missionUuid).orElseThrow(
             () -> new IllegalArgumentException("존재하지 않는 미션입니다."));
@@ -138,7 +139,17 @@ public class MissionServiceImpl implements MissionService {
 
     @Transactional
     @Override
-    public void completeMission(String missionUuid) {
+    public void successMission(String missionUuid) {
+        Mission mission = missionRepository.findById(missionUuid).orElseThrow(
+            () -> new ResourceNotFoundException("존재하지 않는 missionUuid입니다."));
+
+        if (mission.getStatus() != MissionStatus.IN_PROGRESS) {
+            throw new IllegalArgumentException("IN_PROGRESS가 아닌 미션은 성공처리 할 수 없습니다.");
+        }
+        mission.setStatus(MissionStatus.SUCCESS);
+        /*
+        계좌이체 설정 (잔액이 해당금액보다 없을때는 오류반환)
+         */
 
     }
 

@@ -1,16 +1,14 @@
-import 'dart:convert';
-
-
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kdkd_mobile/core/network/dio_client.dart';
+import 'package:kdkd_mobile/core/storage/local_storage_service.dart';
 import 'package:kdkd_mobile/feature/auth/models/auth_model.dart';
 import 'package:kdkd_mobile/feature/auth/repositories/google_login.dart';
 import 'package:kdkd_mobile/feature/auth/repositories/kakao_login_api.dart';
 
-/// --- 소셜 로그인 인터페이스 ---
+/// 소셜 로그인 공통 인터페이스
 abstract class ISocialLogin {
-  /// 로그인 시도 후 idToken 반환 (실패/취소 시 null)
+  /// 소셜 로그인 시도 후 idToken 반환 (실패/취소 시 null)
   Future<String?> login();
 
   /// 소셜 로그아웃
@@ -20,39 +18,42 @@ abstract class ISocialLogin {
 /// 지원하는 소셜 로그인 타입
 enum SocialType { google, kakao }
 
+/// 인증 API 클래스
+///
+/// 소셜 로그인(Google, Kakao), 로그아웃, 토큰 갱신 등의 인증 관련 기능을 담당
 class AuthApi {
   final Dio dio;
+  final LocalStorageService _localStorage;
 
-  // 생성자에서 this를 넘겨야 하므로 late로 선언하고 본문에서 초기화
+  /// 소셜 로그인 전략들
   late final Map<SocialType, ISocialLogin> _socialLogins;
 
-  // 마지막으로 로그인한 provider 기록 (로그아웃 시 사용)
+  /// 마지막으로 로그인한 provider (로그아웃 시 정확한 provider로 로그아웃하기 위함)
   SocialType? _lastLoginProvider;
 
-  AuthApi(this.dio) {
+  AuthApi(this.dio, this._localStorage) {
     _socialLogins = {
-      // ⬇ GoogleLogin이 AuthApi를 인자로 받도록 수정
       SocialType.google: GoogleLogin(this),
       SocialType.kakao: KakaoLogin(),
     };
+    _initializeLastLoginProvider();
   }
 
-  /// ✅ Google 전용: idToken -> 서버 교환 (GoogleLogin에서 호출)
-  Future<GoogleLoginResult> loginWithGoogleIdToken(String idToken) async {
-    final res = await dio.post(
-      '/auth/login/google',
-      data: {'idToken': idToken},
-      options: Options(headers: {'Content-Type': 'application/json'}),
-    );
-
-    final data = res.data is Map<String, dynamic>
-        ? res.data as Map<String, dynamic>
-        : jsonDecode(res.data as String) as Map<String, dynamic>;
-
-    return GoogleLoginResult.fromJson(data);
+  /// 저장된 마지막 로그인 provider 초기화
+  Future<void> _initializeLastLoginProvider() async {
+    await _localStorage.initialize();
+    _lastLoginProvider = _localStorage.getLastLoginProvider();
   }
 
-  /// 공통 소셜 로그인 메서드
+  /// 소셜 로그인 수행
+  ///
+  /// 1. 소셜 로그인으로 idToken 획득
+  /// 2. 서버에 idToken 전달하여 JWT 토큰 발급
+  /// 3. 토큰과 provider 정보 로컬에 저장
+  ///
+  /// [provider] 로그인할 소셜 provider (google, kakao)
+  ///
+  /// Returns [AuthModel] 로그인 성공 시, [null] 실패/취소 시
   Future<AuthModel?> login(SocialType provider) async {
     try {
       final socialLoginStrategy = _socialLogins[provider];
@@ -60,37 +61,45 @@ class AuthApi {
         throw Exception('지원하지 않는 소셜 로그인: $provider');
       }
 
-      // 소셜 로그인 후 idToken 획득
+      // 1. 소셜 로그인 후 idToken 획득
       final idToken = await socialLoginStrategy.login();
-
       if (idToken == null) {
-        // 로그인 실패 또는 사용자가 취소
-        return null;
+        return null; // 로그인 실패 또는 사용자 취소
       }
 
-      // 서버에 idToken 전달 → JWT 발급 요청
+      // 2. 서버에 idToken 전달 → JWT 발급 요청
       final res = await dio.post(
-        '/auth/login/${provider.name.toLowerCase()}', // 동적 엔드포인트
-        data: {
-          'idToken': idToken,
-        },
+        '/auth/login/${provider.name.toLowerCase()}',
+        data: {'idToken': idToken},
       );
 
-      // 마지막 로그인 provider 저장
+      final authData = AuthModel.fromJson(Map<String, dynamic>.from(res.data));
+
+      // 3. 로그인 성공 시 정보 저장
       _lastLoginProvider = provider;
-      return AuthModel.fromJson(Map<String, dynamic>.from(res.data));
+      await _localStorage.saveLastLoginProvider(provider);
+
+      // 4. 토큰 저장
+      if (authData.accessToken != null && authData.refreshToken != null) {
+        await _localStorage.saveTokens(authData.accessToken!, authData.refreshToken!);
+      }
+
+      return authData;
     } catch (e) {
-      // $provider 로그인 API 오류: $e
       // API 실패 시 소셜 세션 정리
       await _socialLogins[provider]?.logout();
       return null;
     }
   }
 
-  /// 소셜 로그아웃 + 백엔드 로그아웃
+  /// 완전 로그아웃 수행
+  ///
+  /// 1. 소셜 로그인 세션 해제
+  /// 2. 로컬 스토리지 데이터 삭제 (토큰, provider 정보 등)
+  /// 3. 백엔드 로그아웃 요청
   Future<void> logout() async {
     try {
-      // 마지막으로 사용한 provider 로그아웃
+      // 1. 소셜 로그인 세션 해제
       if (_lastLoginProvider != null) {
         await _socialLogins[_lastLoginProvider]?.logout();
         _lastLoginProvider = null;
@@ -101,25 +110,87 @@ class AuthApi {
         }
       }
 
-      // 백엔드 로그아웃 요청
+      // 2. 로컬 스토리지의 모든 데이터 삭제
+      await _localStorage.clearAll();
+
+      // 3. 백엔드 로그아웃 요청
       await dio.post('/auth/logout');
     } catch (e) {
-      // 로그아웃 오류: $e
+      // 로그아웃 과정에서 오류가 발생해도 로컬 데이터는 삭제됨
     }
   }
 
   /// 토큰 재발급
-  Future<AuthModel> refresh(String refreshToken) async {
-    final res = await dio.post(
-      '/auth/refresh',
-      data: {'refreshToken': refreshToken},
-    );
-    return AuthModel.fromJson(Map<String, dynamic>.from(res.data));
+  ///
+  /// 리프레시 토큰을 사용하여 새로운 액세스 토큰을 발급받고 저장
+  ///
+  /// [refreshToken] 기존 리프레시 토큰
+  ///
+  /// Returns [AuthModel] 갱신된 토큰 정보
+  Future<AuthModel?> refresh(String refreshToken) async {
+    try {
+      final res = await dio.post(
+        '/auth/refresh',
+        data: {'refreshToken': refreshToken},
+      );
+
+      final authData = AuthModel.fromJson(Map<String, dynamic>.from(res.data));
+
+      // 새로운 토큰 자동 저장
+      if (authData.accessToken != null && authData.refreshToken != null) {
+        await _localStorage.saveTokens(authData.accessToken!, authData.refreshToken!);
+      }
+
+      return authData;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /// 회원가입 완료
+  ///
+  /// 소셜 로그인 후 받은 signupToken으로 회원가입을 완료
+  ///
+  /// [signupToken] 소셜 로그인 시 받은 일회용 토큰
+  /// [role] 사용자 역할 (PARENT, CHILD)
+  /// [name] 사용자 이름
+  /// [birthdate] 생년월일 (YYYY-MM-DD)
+  ///
+  /// Returns [AuthModel] 회원가입 완료 후 토큰 정보
+  Future<AuthModel?> onboard({
+    required String signupToken,
+    required String role,
+    required String name,
+    required String birthdate,
+  }) async {
+    try {
+      final res = await dio.post(
+        '/auth/onboard',
+        data: {
+          'signupToken': signupToken,
+          'role': role,
+          'name': name,
+          'birthdate': birthdate,
+        },
+      );
+
+      final authData = AuthModel.fromJson(Map<String, dynamic>.from(res.data));
+
+      // 회원가입 완료 시 토큰 저장
+      if (authData.accessToken != null && authData.refreshToken != null) {
+        await _localStorage.saveTokens(authData.accessToken!, authData.refreshToken!);
+      }
+
+      return authData;
+    } catch (e) {
+      return null;
+    }
   }
 }
 
 // Provider 등록
 final authApiProvider = Provider<AuthApi>((ref) {
   final dio = ref.watch(dioProvider);
-  return AuthApi(dio);
+  final localStorage = ref.watch(localStorageServiceProvider);
+  return AuthApi(dio, localStorage);
 });

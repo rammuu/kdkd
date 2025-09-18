@@ -1,11 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
+import 'package:kdkd_mobile/feature/child_main/models/account_balance.dart';
+import 'package:kdkd_mobile/feature/child_main/models/transaction.dart';
+import 'package:kdkd_mobile/feature/child_main/models/transaction_history.dart';
 
 class MonthlyAndExpenseCardWidget extends StatelessWidget {
-  const MonthlyAndExpenseCardWidget({super.key, required this.isParent});
+  const MonthlyAndExpenseCardWidget({
+    super.key,
+    required this.isParent,
+    this.accountBalance,
+    this.transactionHistory,
+    this.recentTransactions,
+  });
 
   final bool isParent;
+  final AccountBalance? accountBalance;
+  final TransactionHistory? transactionHistory;
+  final List<Transaction>? recentTransactions;
 
   @override
   Widget build(BuildContext context) {
@@ -41,9 +53,11 @@ class MonthlyAndExpenseCardWidget extends StatelessWidget {
                     color: AppColors.white,
                   ),
                 ),
-                const Text(
-                  '10,000원',
-                  style: TextStyle(
+                Text(
+                  accountBalance?.balance != null
+                    ? '${accountBalance!.balance}원'
+                    : '잔액 조회중...',
+                  style: const TextStyle(
                     fontFamily: 'Pretendard',
                     fontWeight: FontWeight.w700,
                     fontSize: 20,
@@ -71,10 +85,10 @@ class MonthlyAndExpenseCardWidget extends StatelessWidget {
                 ),
               ],
             ),
-            child: const Column(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                const Text(
                   '최근 지출',
                   style: TextStyle(
                     fontWeight: FontWeight.w700,
@@ -82,24 +96,74 @@ class MonthlyAndExpenseCardWidget extends StatelessWidget {
                     color: Color(0xFF9B6BFF),
                   ),
                 ),
-                SizedBox(height: 30),
-                Center(
-                  child: Text(
-                    '소비내역이 없습니다',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w400,
-                      fontSize: 14,
-                      color: Color(0xFFAFAFAF),
-                      letterSpacing: -0.56,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
+                const SizedBox(height: 10),
+                Expanded(
+                  child: _buildTransactionList(),
                 ),
               ],
             ),
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildTransactionList() {
+    List<Transaction> transactions = [];
+
+    if (recentTransactions != null && recentTransactions!.isNotEmpty) {
+      transactions = recentTransactions!;
+    } else if (transactionHistory != null && transactionHistory!.list.isNotEmpty) {
+      transactions = transactionHistory!.list;
+    }
+
+    if (transactions.isEmpty) {
+      return const Center(
+        child: Text(
+          '소비내역이 없습니다',
+          style: TextStyle(
+            fontWeight: FontWeight.w400,
+            fontSize: 14,
+            color: Color(0xFFAFAFAF),
+            letterSpacing: -0.56,
+          ),
+          textAlign: TextAlign.center,
+        ),
+      );
+    }
+
+    final displayTransactions = transactions.take(3).toList();
+
+    return ListView.separated(
+      itemCount: displayTransactions.length,
+      separatorBuilder: (context, index) => const SizedBox(height: 8),
+      itemBuilder: (context, index) {
+        final transaction = displayTransactions[index];
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Text(
+                transaction.transactionSummary,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w500,
+                  fontSize: 13,
+                  color: Color(0xFF333333),
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            Text(
+              '-${transaction.transactionBalance}원',
+              style: const TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: 13,
+                color: Color(0xFF9B6BFF),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

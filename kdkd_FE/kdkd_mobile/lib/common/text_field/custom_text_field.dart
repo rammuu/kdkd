@@ -38,6 +38,9 @@ class CustomTextField extends StatefulWidget {
 
   final TextEditingController? controller;
 
+  /// 텍스트 정렬
+  final TextAlign textAlign;
+
   const CustomTextField({
     super.key,
     this.showLabel = false,
@@ -53,6 +56,7 @@ class CustomTextField extends StatefulWidget {
     this.height,
     this.maxLines = 1,
     this.controller,
+    this.textAlign = TextAlign.left,
   });
 
   @override
@@ -65,7 +69,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
   @override
   void initState() {
     super.initState();
-    _controller = TextEditingController(text: widget.value);
+    _controller = widget.controller ?? TextEditingController(text: widget.value);
   }
 
   @override
@@ -83,7 +87,10 @@ class _CustomTextFieldState extends State<CustomTextField> {
 
   @override
   void dispose() {
-    _controller.dispose();
+    // 외부에서 제공된 컨트롤러가 아닐 때만 dispose
+    if (widget.controller == null) {
+      _controller.dispose();
+    }
     super.dispose();
   }
 
@@ -99,7 +106,8 @@ class _CustomTextFieldState extends State<CustomTextField> {
         readOnly: widget.readOnly,
         keyboardType: widget.keyboardType,
         obscureText: widget.obscureText,
-        controller: widget.controller,
+        textAlign: widget.textAlign,
+        controller: _controller,
         decoration: InputDecoration(
           label: widget.showLabel ? Text(widget.labelText ?? '') : null,
           hintText: widget.placeholder,
