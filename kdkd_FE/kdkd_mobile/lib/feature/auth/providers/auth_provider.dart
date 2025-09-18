@@ -9,7 +9,8 @@ import 'package:kdkd_mobile/feature/auth/providers/sign_up_provider.dart';
 import 'package:kdkd_mobile/feature/auth/repositories/auth_api.dart';
 import 'package:kdkd_mobile/routes/app_routes.dart';
 
-final authStateProvider = StateNotifierProvider<AuthController, UiState<AuthModel>>(
+final authStateProvider =
+    StateNotifierProvider<AuthController, UiState<AuthModel>>(
   (ref) => AuthController(ref),
 );
 
@@ -34,7 +35,9 @@ class AuthController extends StateNotifier<UiState<AuthModel>> {
         } else if (token.isNewUser) {
           // 신규 유저 → signupToken 저장 후 회원가입 첫 단계로
           if (token.signupToken != null) {
-            ref.read(signUpProvider.notifier).setSignupToken(token.signupToken!);
+            ref
+                .read(signUpProvider.notifier)
+                .setSignupToken(token.signupToken!);
           }
           if (context.mounted) {
             context.go(AppRoutes.signUpStep1);
@@ -74,7 +77,7 @@ class AuthController extends StateNotifier<UiState<AuthModel>> {
         failure: (error, message) {
           if (context.mounted) {
             // 프로필 로드 실패 시 기본으로 부모 페이지로 이동
-            context.go(AppRoutes.parentRoot);
+            context.go(AppRoutes.childRoot);
           }
         },
       );
