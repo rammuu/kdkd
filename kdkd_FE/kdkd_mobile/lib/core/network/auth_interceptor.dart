@@ -11,10 +11,25 @@ class AuthInterceptor extends Interceptor {
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
-    final token = await loadAccessToken();
-    if (token != null && token.isNotEmpty) {
-      options.headers['Authorization'] = 'Bearer $token';
+    // 인증이 필요 없는 엔드포인트들
+    final authNotRequiredPaths = [
+      '/auth/login/google',
+      '/auth/login/kakao',
+      '/auth/refresh',
+      '/auth/onboard',
+    ];
+
+    final shouldSkipAuth = authNotRequiredPaths.any((path) =>
+      options.path.contains(path)
+    );
+
+    if (!shouldSkipAuth) {
+      final token = await loadAccessToken();
+      if (token != null && token.isNotEmpty) {
+        options.headers['Authorization'] = 'Bearer $token';
+      }
     }
+
     super.onRequest(options, handler);
   }
 }
