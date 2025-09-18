@@ -247,55 +247,94 @@ FORCE_ALL : ${env.FORCE_ALL}
     }
 
     stage('프론트엔드 모바일 - 빌드') {
-      when { anyOf {
-        expression { return env.CHANGED_FE_MOBILE?.trim() }
-        expression { return env.FORCE_ALL == 'true' }
-      } }
+      when {
+        anyOf {
+          expression { return env.CHANGED_FE_MOBILE?.trim() }
+          expression { return env.FORCE_ALL == 'true' }
+        }
+      }
       steps {
-        dir('kdkd_FE/kdkd_mobile') {
-          script { setupFlutterAndroid(env.CACHE_ROOT) }
-          sh '''
-            set -e
-            . /tmp/find_pubspec_dir.sh
-            export PUB_CACHE="${PUB_CACHE}"
-            mkdir -p "${PUB_CACHE}"
-
-            echo "[mobile] PWD=$(pwd)"
-            MODDIR="$(find_pubspec_dir)"
-            if [ -z "$MODDIR" ]; then
-              echo "[mobile][WARN] pubspec.yaml not found → skip mobile build."
-              exit 0
-            fi
-
-            echo "[mobile] module dir: $MODDIR"
-            cd "$MODDIR"
-
-            flutter --version
-            yes | sdkmanager --licenses >/dev/null || true
-            flutter pub get
-            flutter build apk --release
-          '''
-          script {
-            def apkGlob = sh(script: '''
+        withCredentials([
+          file(credentialsId: 'env_secretfile_credential_front', variable: 'ENVFILE'),
+          file(credentialsId: 'google-service	', variable: 'GSVC')
+        ]) {
+          dir('kdkd_FE/kdkd_mobile') {
+            script { setupFlutterAndroid(env.CACHE_ROOT) }
+            sh '''
               set -e
               . /tmp/find_pubspec_dir.sh
+              export PUB_CACHE="${PUB_CACHE}"
+              mkdir -p "${PUB_CACHE}"
+
+              echo "[mobile] PWD=$(pwd)"
               MODDIR="$(find_pubspec_dir)"
-              if [ -n "$MODDIR" ] && ls "$MODDIR/build/app/outputs/flutter-apk/"*.apk >/dev/null 2>&1; then
-                G="$MODDIR/build/app/outputs/flutter-apk/*.apk"
-                echo "${G#./}"
-              else
-                echo ""
+              if [ -z "$MODDIR" ]; then
+                echo "[mobile][WARN] pubspec.yaml not found → skip mobile build."
+                exit 0
               fi
-            ''', returnStdout: true).trim()
-            if (apkGlob) {
-              archiveArtifacts artifacts: apkGlob, fingerprint: true
-            } else {
-              echo "[mobile] no apk to archive (skipped)."
+              echo "[mobile] module dir: $MODDIR"
+              cd "$MODDIR"
+
+              # .env.ci 생성
+              tr -d '\\r' < "$ENVFILE" > .env.ci
+
+              # 환경변수 로드
+              set -a
+              . ./.env.ci
+              set +a
+
+              # google-services.json 복사
+              mkdir -p android/app
+              cp "$GSVC" android/app/google-services.json
+
+              # keystore / key.properties 준비
+              #     build.gradle.kts는 rootProject.file("key.properties")를 읽으므로 android/key.properties에 생성
+              mkdir -p android/keystore
+              : "${KEYSTORE_BASENAME:=my-release-key.jks}"  # 기본값
+cat > android/key.properties <<EOF
+storeFile=../keystore/${KEYSTORE_BASENAME}
+storePassword=${KEYSTORE_PASSWORD}
+keyAlias=${KEY_ALIAS}
+keyPassword=${KEY_PASSWORD}
+EOF
+
+              # keystore 실존 여부 확인
+              if [ ! -f "android/keystore/${KEYSTORE_BASENAME}" ]; then
+                echo "[mobile][WARN] keystore not found: android/keystore/${KEYSTORE_BASENAME}"
+                echo "               (key.properties는 생성됨 / release 서명 실패 시 debug 키로 fallback되도록 설정 권장)"
+              fi
+
+              # 빌드
+              flutter --version
+              yes | sdkmanager --licenses >/dev/null || true
+              flutter pub get
+
+              # Flutter 3.7+ : --dart-define-from-file 지원
+              flutter build apk --release --dart-define-from-file=.env.ci
+            '''
+            script {
+              def apkGlob = sh(script: '''
+                set -e
+                . /tmp/find_pubspec_dir.sh
+                MODDIR="$(find_pubspec_dir)"
+                if [ -n "$MODDIR" ] && ls "$MODDIR/build/app/outputs/flutter-apk/"*.apk >/dev/null 2>&1; then
+                  G="$MODDIR/build/app/outputs/flutter-apk/*.apk"
+                  echo "${G#./}"
+                else
+                  echo ""
+                fi
+              ''', returnStdout: true).trim()
+              if (apkGlob) {
+                archiveArtifacts artifacts: apkGlob, fingerprint: true
+              } else {
+                echo "[mobile] no apk to archive (skipped)."
+              }
             }
           }
         }
       }
     }
+
 
 stage('프론트엔드 모바일 - APK 배포') {
   when {
