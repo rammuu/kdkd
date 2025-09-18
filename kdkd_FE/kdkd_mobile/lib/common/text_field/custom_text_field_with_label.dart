@@ -29,7 +29,8 @@ class CustomTextFieldWithLabel extends StatefulWidget {
   final bool autoFormat;
 
   @override
-  State<CustomTextFieldWithLabel> createState() => _CustomTextFieldWithLabelState();
+  State<CustomTextFieldWithLabel> createState() =>
+      _CustomTextFieldWithLabelState();
 }
 
 class _CustomTextFieldWithLabelState extends State<CustomTextFieldWithLabel> {
@@ -68,7 +69,9 @@ class _CustomTextFieldWithLabelState extends State<CustomTextFieldWithLabel> {
     }
 
     // 전화번호 패턴 (10-11자리이고 0으로 시작)
-    if (numbers.length >= 10 && numbers.length <= 11 && numbers.startsWith('0')) {
+    if (numbers.length >= 10 &&
+        numbers.length <= 11 &&
+        numbers.startsWith('0')) {
       return InputFormatType.phone;
     }
 
