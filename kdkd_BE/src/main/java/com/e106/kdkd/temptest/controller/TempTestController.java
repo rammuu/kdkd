@@ -1,11 +1,11 @@
-package com.e106.kdkd.global.temptest.controller;
+package com.e106.kdkd.temptest.controller;
 
 import com.e106.kdkd.global.common.entity.Account;
 import com.e106.kdkd.global.common.entity.User;
 import com.e106.kdkd.global.exception.UserNotFoundException;
-import com.e106.kdkd.global.temptest.dto.RequestTestAccountInfo;
-import com.e106.kdkd.global.temptest.dto.RequestTestUserInfo;
-import com.e106.kdkd.global.temptest.service.TempTestService;
+import com.e106.kdkd.temptest.dto.RequestTestAccountInfo;
+import com.e106.kdkd.temptest.dto.RequestTestUserInfo;
+import com.e106.kdkd.temptest.service.TempTestService;
 import com.e106.kdkd.users.repository.UserRepository;
 import io.swagger.v3.oas.annotations.Hidden;
 import io.swagger.v3.oas.annotations.Operation;
@@ -54,5 +54,4 @@ public class TempTestController {
 
         return ResponseEntity.ok(user);
     }
-
 }

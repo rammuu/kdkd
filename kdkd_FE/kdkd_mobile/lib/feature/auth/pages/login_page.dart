@@ -33,7 +33,7 @@ class LoginPage extends ConsumerWidget {
           SizedBox(height: 178),
           GestureDetector(
             onTap: () {
-              ref.read(authStateProvider.notifier).login(SocialType.google);
+              ref.read(authStateProvider.notifier).login(SocialType.google, context);
             },
             child: Container(
               width: 335,
@@ -67,7 +67,7 @@ class LoginPage extends ConsumerWidget {
           SizedBox(height: 24),
           GestureDetector(
             onTap: () {
-              ref.read(authStateProvider.notifier).login(SocialType.kakao);
+              ref.read(authStateProvider.notifier).login(SocialType.kakao, context);
             },
             child: Container(
               width: 335,

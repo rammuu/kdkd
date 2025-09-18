@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
 
 class SmallVerticalCardWidget extends StatelessWidget {
   const SmallVerticalCardWidget({
     super.key,
-    required this.accountName,
-    required this.accountNumber,
+    this.accountName,
+    this.accountNumber,
     required this.onTap,
   });
 
-  final String accountName;
-  final String accountNumber;
+  final String? accountName;
+  final String? accountNumber;
   final VoidCallback onTap;
 
   @override
@@ -40,32 +41,40 @@ class SmallVerticalCardWidget extends StatelessWidget {
                 ),
               ],
             ),
-            child: Stack(
-              children: [
-                Padding(
-                  padding: EdgeInsets.all(24.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+            child: accountName == null || accountNumber == null
+                ? Center(
+                    child: SvgPicture.asset(
+                      'assets/svgs/account_add.svg',
+                      width: 48,
+                      height: 48,
+                    ),
+                  )
+                : Stack(
                     children: [
-                      Text(
-                        accountName,
-                        style: AppFonts.labelLarge,
+                      Padding(
+                        padding: EdgeInsets.all(24.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              accountName!,
+                              style: AppFonts.labelLarge,
+                            ),
+                            Text(
+                                                          accountNumber!,
+                              style: AppFonts.labelSmall,
+                            ),
+                          ],
+                        ),
                       ),
-                      Text(
-                        accountNumber,
-                        style: AppFonts.labelSmall,
+                      Positioned(
+                        right: -10,
+                        bottom: -1,
+                        width: 130,
+                        child: Image.asset('assets/images/kids_duck.png'),
                       ),
                     ],
                   ),
-                ),
-                Positioned(
-                  right: -10,
-                  bottom: -1,
-                  width: 130,
-                  child: Image.asset('assets/images/kids_duck.png'),
-                ),
-              ],
-            ),
           ),
         ),
       ),

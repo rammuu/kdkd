@@ -1,5 +1,6 @@
 package com.e106.kdkd.parents.controller;
 
+import com.e106.kdkd.global.util.JWTService;
 import com.e106.kdkd.parents.dto.response.ChildAccount;
 import com.e106.kdkd.parents.dto.response.ChildPayment;
 import com.e106.kdkd.parents.dto.response.ChildPaymentDetail;
@@ -11,15 +12,15 @@ import java.time.LocalDate;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-@Tag(name = "부모 도메인 컨트롤러", description = "부모 도메인 API 엔드포인트")
+@Tag(name = "부모 도메인 API", description = "부모 도메인 API 엔드포인트")
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/parents")
@@ -27,26 +28,15 @@ import org.springframework.web.bind.annotation.RestController;
 public class ParentController {
 
     private final ParentService parentService;
-
-    private static final String parentUuid = "aae3f266-8f75-11f0-a2fd-00155d6e6390"; // 임시 parentUuid(로그인 개발 전까지 임시 사용)
-
-//    @PostMapping("/children/{childUuid}")
-//    @Operation(summary = "자녀 등록 API")
-//    public ResponseEntity<String> registerChild(
-//        @PathVariable String childUuid
-//    ) {
-//        log.debug("자녀 등록");
-//        parentService.registerChild(parentUuid, childUuid);
-//
-//        return ResponseEntity.ok("자녀 등록에 성공했습니다.");
-//    }
+    private final JWTService jwtService;
 
     @GetMapping("/children/accounts")
     @Operation(summary = "자녀 계좌 목록 조회")
     public ResponseEntity<List<ChildAccount>> getChildAccounts(
+        @AuthenticationPrincipal Object principal
     ) {
+        String parentUuid = principal.toString();
         log.debug("자녀 계좌 목록 조회");
-
         List<ChildAccount> childAccounts = parentService.queryChildAccounts(parentUuid);
 
         return ResponseEntity.ok(childAccounts);
@@ -56,9 +46,10 @@ public class ParentController {
     @Operation(summary = "자녀 결제 내역 조회")
     public ResponseEntity<List<ChildPayment>> getChildPayments(
         @PathVariable String childUuid,
-        @RequestParam
-        @DateTimeFormat(pattern = "yyyyMMdd") LocalDate date
+        @RequestParam LocalDate date,
+        @AuthenticationPrincipal Object principal
     ) {
+        String parentUuid = principal.toString();
         log.debug("자녀 부모 연결 관계 검증");
         parentService.isLinked(parentUuid, childUuid);
         log.debug("자녀 결제 내역 조회");
@@ -71,8 +62,10 @@ public class ParentController {
     @Operation(summary = "자녀 결제 내역 상세 조회")
     public ResponseEntity<ChildPaymentDetail> getChildPaymentDetail(
         @PathVariable String childUuid,
-        @PathVariable Long accountItemSeq
+        @PathVariable Long accountItemSeq,
+        @AuthenticationPrincipal Object principal
     ) {
+        String parentUuid = principal.toString();
         log.debug("자녀 부모 연결 관계 검증");
         parentService.isLinked(parentUuid, childUuid);
         log.debug("자녀 결제 내역 상세 조회");
@@ -88,8 +81,10 @@ public class ParentController {
     public ResponseEntity<?> getChildPattern(
         @PathVariable String childUuid,
         @RequestParam String year,
-        @RequestParam String month
+        @RequestParam String month,
+        @AuthenticationPrincipal Object principal
     ) {
+        String parentUuid = principal.toString();
         log.debug("자녀 부모 연결 관계 검증");
         parentService.isLinked(parentUuid, childUuid);
         log.debug("자녀 소비 패턴 조회");
@@ -101,12 +96,25 @@ public class ParentController {
     @Operation(summary = "자녀 소비 내역 AI 피드백 조회")
     @Hidden
     public ResponseEntity<?> getAiFeedback(
-        @PathVariable String childUuid
+        @PathVariable String childUuid,
+        @AuthenticationPrincipal Object principal
     ) {
+        String parentUuid = principal.toString();
         log.debug("자녀 부모 연결 관계 검증");
         parentService.isLinked(parentUuid, childUuid);
         return ResponseEntity.ok("OK");
     }
+
+    //    @PostMapping("/children/{childUuid}")
+//    @Operation(summary = "자녀 등록 API")
+//    public ResponseEntity<String> registerChild(
+//        @PathVariable String childUuid
+//    ) {
+//        log.debug("자녀 등록");
+//        parentService.registerChild(parentUuid, childUuid);
+//
+//        return ResponseEntity.ok("자녀 등록에 성공했습니다.");
+//    }
 
 
 }

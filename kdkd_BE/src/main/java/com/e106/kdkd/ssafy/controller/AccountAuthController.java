@@ -12,20 +12,20 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/v1/accountAuth")
+@RequestMapping("/accounts")
 @RequiredArgsConstructor
-@Tag(name = "Ssafy Bank 1원 인증")
+@Tag(name = "계좌 도메인 컨트롤러")
 public class AccountAuthController {
 
     private final BankService bankService;
 
     @Operation(summary = "1원 송금")
-    @PostMapping("/openAccountAuth")
+    @PostMapping("/one-won-send")
     public ResponseEnvelope<OpenAccountAuthRec> openAccountAuth(@RequestParam String accountNo) {
         return bankService.openAccountAuth(accountNo);
     }
 
-    @PostMapping("/checkAuthCode")
+    @PostMapping("/one-won-verification")
     @Operation(summary = "1원 검증")
     public String checkAuthCode(@RequestParam String accountNo,
         @RequestParam String authCode) {
