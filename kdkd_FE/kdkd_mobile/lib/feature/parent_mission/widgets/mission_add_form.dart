@@ -12,28 +12,35 @@ class MissionAddForm extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // 드롭 박스로 자녀 이름
         const CustomTextFieldWithLabel(
           title: "자녀",
         ),
         const DottedLineSeparator(),
-        const CustomTextFieldWithLabel(
-          title: "미션 이름",
-        ),
-        const DottedLineSeparator(),
-        const CustomTextFieldWithLabel(
-          title: "미션 설명",
-        ),
-        const DottedLineSeparator(),
+
+        // 돈이니까 100,000 형식으로 표시 그리고 마지막에 "원"
         const CustomTextFieldWithLabel(
           title: "성공 보상",
         ),
         const DottedLineSeparator(),
-        const CustomTextFieldWithLabel(
-          title: "시작일",
-        ),
-        const DottedLineSeparator(),
+
+        // 날짜 인데
+        // 날짜 직접 입력하게 하는데
+        // 빈칸 안에 0000 / 00 / 00 이렇게 되어있음
         const CustomTextFieldWithLabel(
           title: "종료일",
+        ),
+        const DottedLineSeparator(),
+
+        // 말 그대로 미션 이름 작성하는 곳
+        const CustomTextFieldWithLabel(
+          title: "미션 이름",
+        ),
+        const DottedLineSeparator(),
+
+        // 다른 인풋 값보다 입력하는 창이 더 큼 height가 3줄 까지 입력 가능
+        const CustomTextFieldWithLabel(
+          title: "미션 설명",
         ),
       ],
     );
