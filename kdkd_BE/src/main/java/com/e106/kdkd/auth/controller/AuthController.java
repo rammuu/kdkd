@@ -22,10 +22,8 @@ import jakarta.validation.Valid;
 import java.time.Instant;
 import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -51,7 +49,7 @@ public class AuthController {
         summary = "구글 로그인 (idToken)",
         description = "클라이언트에서 발급받은 Google id_token 을 서버로 전달하여 검증하고, " +
             "검증 성공 시 서비스 전용 accessToken(짧음)과 refreshToken(장기)을 발급합니다. " +
-            "자동 회원가입(익명화 정책 적용 포함)이 진행됩니다."
+            "자동 회원가입이 진행됩니다."
     )
     @PostMapping("/login/google")
     public ResponseEntity<?> googleLogin(@Valid @RequestBody GoogleLoginRequest req) {
@@ -69,7 +67,6 @@ public class AuthController {
         );
 
         try {
-
             // 1) Google id_token 검증
             GoogleIdToken.Payload payload = googleVerifier.verify(idToken);
 
@@ -84,8 +81,8 @@ public class AuthController {
             }
 
             // 1) 기존 사용자 체크 (활성 사용자만)
-            Optional<User> existing = userRepository.findByProviderAndProviderIdAndDeletedAtIsNull(
-                Provider.GOOGLE, googleSub);
+            Optional<User> existing = userService.findActiveByProviderSub(Provider.GOOGLE,
+                googleSub);
             if (existing.isPresent()) {
                 User user = existing.get();
                 String access = jwtService.createAccessToken(user);
@@ -102,8 +99,7 @@ public class AuthController {
                     .build();
                 return ResponseEntity.ok(resp);
             }
-
-            // 2) 신규: 임시 signup token 생성
+            // 2) 신규 온보딩 필요 → signupToken 발급
             String signupToken = tempSignupService.createAndSave(googleSub, email);
             SignupTokenResponse resp = SignupTokenResponse.builder()
                 .onboardingRequired(true)
@@ -134,29 +130,14 @@ public class AuthController {
         }
         TempSignupData signup = opt.get();
 
-        // 2) 이메일 충돌 체크 (활성 계정)
-        if (userRepository.existsByEmailAndDeletedAtIsNull(signup.getEmail())) {
-            return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(Map.of("error", "email_conflict"));
-        }
         // 3) 실제 사용자 생성
-        User user = User.builder()
-            .userUuid(UUID.randomUUID().toString())
-            .provider(Provider.GOOGLE)
-            .providerId(signup.getGoogleSub())
-            .email(signup.getEmail())
-            .name(req.getName())
-            .birthdate(req.getBirthdate() == null ? null : req.getBirthdate())
-            .role(req.getRole())
-            .build();
-
-        try {
-            userRepository.save(user);
-        } catch (DataIntegrityViolationException ex) {
-            // 경쟁 상태: 다른 프로세스가 동일 이메일로 생성했을 수 있음
-            return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(Map.of("error", "email_conflict"));
-        }
+        User user = userService.createUserForGoogleOnboarding(
+            signup.getGoogleSub(),
+            signup.getEmail(),
+            req.getName(),
+            req.getBirthdate(), // null 허용
+            req.getRole()       // 타입 맞춰 전달
+        );
 
         // 4) 토큰 발급 (새로 생성)
         String access = jwtService.createAccessToken(user);

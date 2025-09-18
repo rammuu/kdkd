@@ -2,8 +2,10 @@ package com.e106.kdkd.users.service;
 
 import com.e106.kdkd.global.common.entity.User;
 import com.e106.kdkd.global.common.enums.Provider;
+import com.e106.kdkd.global.common.enums.Role;
 import com.e106.kdkd.global.util.RefreshTokenService;
 import com.e106.kdkd.users.repository.UserRepository;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
@@ -66,6 +68,63 @@ public class UserServiceImpl implements UserService {
 
         // 5) 신규 생성
         return createNewGoogleUser(googleSub, email, name);
+    }
+
+    @Override
+    @Transactional
+    public User createUserForGoogleOnboarding(String googleSub,
+        String email,
+        String name,
+        LocalDate birthdate,
+        Role role
+    ) {
+        if (email == null || email.isBlank()) {
+            throw new IllegalArgumentException("email required");
+        }
+
+        // 1) 동일 provider+sub 활성 사용자 이미 있으면 에러(온보딩은 '신규' 흐름)
+        Optional<User> byProviderActive = userRepository.findByProviderAndProviderIdAndDeletedAtIsNull(
+            Provider.GOOGLE, googleSub);
+        if (byProviderActive.isPresent()) {
+            // 이미 활성 계정이 있으면 온보딩이 아니라 로그인 흐름이어야 함
+            return byProviderActive.get();
+        }
+
+        // 2) provider+sub 로 soft-deleted 포함 존재하면 익명화 후 진행
+        Optional<User> byProviderAny = userRepository.findByProviderAndProviderId(Provider.GOOGLE,
+            googleSub);
+        byProviderAny.filter(u -> u.getDeletedAt() != null)
+            .ifPresent(this::anonymizeUserForRecreate);
+
+        // 3) 이메일 충돌 체크 (활성 사용자)
+        Optional<User> byEmailActive = userRepository.findByEmailAndDeletedAtIsNull(email);
+        if (byEmailActive.isPresent()) {
+            throw new IllegalStateException("Email already in use");
+        }
+
+        // 4) 이메일로 soft-deleted 기록이 있으면 익명화 후 생성
+        Optional<User> byEmailAny = userRepository.findByEmail(email);
+        byEmailAny.filter(u -> u.getDeletedAt() != null).ifPresent(this::anonymizeUserForRecreate);
+
+        // 5) 실제 생성 (role/birthdate 포함)
+        User u = User.builder()
+            .userUuid(UUID.randomUUID().toString())
+            .provider(Provider.GOOGLE)
+            .providerId(googleSub)
+            .email(email)
+            .name(name)
+            .birthdate(birthdate)
+            .role(role)
+            .build();
+
+        try {
+            return userRepository.save(u);
+        } catch (DataIntegrityViolationException ex) {
+            return userRepository.findByProviderAndProviderId(Provider.GOOGLE, googleSub)
+                .or(() -> userRepository.findByEmail(email))
+                .orElseThrow(() -> new IllegalStateException(
+                    "Failed to create user due to integrity violation", ex));
+        }
     }
 
     /**
@@ -136,5 +195,11 @@ public class UserServiceImpl implements UserService {
             // 재시도에도 실패하면 예외로 전파
             throw new IllegalStateException("Failed to create user due to integrity violation", ex);
         }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<User> findActiveByProviderSub(Provider provider, String providerId) {
+        return userRepository.findByProviderAndProviderIdAndDeletedAtIsNull(provider, providerId);
     }
 }
