@@ -1,11 +1,11 @@
-package com.e106.kdkd.global.temptest.service;
+package com.e106.kdkd.temptest.service;
 
 import com.e106.kdkd.account.repository.AccountRepository;
 import com.e106.kdkd.global.common.entity.Account;
 import com.e106.kdkd.global.common.entity.User;
 import com.e106.kdkd.global.exception.UserNotFoundException;
-import com.e106.kdkd.global.temptest.dto.RequestTestAccountInfo;
-import com.e106.kdkd.global.temptest.dto.RequestTestUserInfo;
+import com.e106.kdkd.temptest.dto.RequestTestAccountInfo;
+import com.e106.kdkd.temptest.dto.RequestTestUserInfo;
 import com.e106.kdkd.users.repository.UserRepository;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;

@@ -1,4 +1,4 @@
-package com.e106.kdkd.global.temptest.dto;
+package com.e106.kdkd.temptest.dto;
 
 import com.e106.kdkd.global.common.enums.Provider;
 import com.e106.kdkd.global.common.enums.Role;

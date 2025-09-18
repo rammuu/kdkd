@@ -13,9 +13,9 @@ public interface MissionService {
 
     MissionDetail queryMissionDetail(String missionUuid);
 
-    void requestMissionCompletion(String childUuid, String missionUuid);
+    void requestMissionSuccess(String childUuid, String missionUuid);
 
-    void completeMission(String missionUuid);
+    void successMission(String missionUuid);
 
     void deleteMission(String missionUuid);
 

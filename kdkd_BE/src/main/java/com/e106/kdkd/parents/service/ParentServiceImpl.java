@@ -149,7 +149,7 @@ public class ParentServiceImpl implements ParentService {
         if (count == 0) {
             throw new RelationNotFoundException("연관되지 않은 자녀와 부모 입니다.");
         } else if (count > 1) {
-            throw new NonUniqueResultException("쿼리 결과가 유니크해야 하지만 여러 건이 반환되었습니다");
+            throw new NonUniqueResultException("연관 관계 결과가 유니크해야 하지만 여러 건이 반환되었습니다");
         }
 
     }
