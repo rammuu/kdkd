@@ -2,10 +2,12 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../config/app_config.dart';
+import '../storage/local_storage_service.dart';
 import 'auth_interceptor.dart';
 
 final dioProvider = Provider<Dio>((ref) {
   final cfg = ref.watch(appConfigProvider);
+  final localStorage = ref.watch(localStorageServiceProvider);
 
   final dio = Dio(
     BaseOptions(
@@ -16,8 +18,10 @@ final dioProvider = Provider<Dio>((ref) {
     ),
   );
 
-  // TODO: 나중에 실제 토큰 로딩 로직으로 교체
-  dio.interceptors.add(AuthInterceptor(loadAccessToken: () async => null));
+  dio.interceptors.add(AuthInterceptor(loadAccessToken: () async {
+    await localStorage.initialize();
+    return localStorage.getAccessToken();
+  }));
 
   if (cfg.enableLog) {
     dio.interceptors.add(LogInterceptor(requestBody: true, responseBody: true));
