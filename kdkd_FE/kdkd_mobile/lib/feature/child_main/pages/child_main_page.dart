@@ -3,14 +3,17 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kdkd_mobile/common/button/custom_button_Large.dart';
 import 'package:kdkd_mobile/common/container/custom_container.dart';
 import 'package:kdkd_mobile/common/state/ui_state.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
-import 'package:kdkd_mobile/feature/child_main/data/mock_data.dart';
+import 'package:kdkd_mobile/feature/auth/models/profile_model.dart';
+import 'package:kdkd_mobile/feature/auth/providers/profile_provider.dart';
 import 'package:kdkd_mobile/feature/child_main/models/account_info.dart';
 import 'package:kdkd_mobile/feature/child_main/models/loan_info.dart';
 import 'package:kdkd_mobile/feature/child_main/providers/transaction_provider.dart';
 import 'package:kdkd_mobile/feature/child_mission/models/misson_model.dart';
+import 'package:kdkd_mobile/feature/child_mission/provider/mission_provider.dart';
 import 'package:kdkd_mobile/feature/child_mission/widgets/mission_list_item.dart';
 import 'package:kdkd_mobile/feature/parent_main/widgets/monthly_and_expense_card_widget.dart';
 import 'package:kdkd_mobile/feature/parent_main/widgets/parent_card_widget.dart';
@@ -37,29 +40,89 @@ class _ChildMainPageState extends ConsumerState<ChildMainPage> {
   @override
   void initState() {
     super.initState();
-    _timer = Timer.periodic(const Duration(seconds: 3), (Timer timer) {
-      if (_currentPage < mockMissions.length - 1) {
-        _currentPage++;
-      } else {
-        _currentPage = 0;
-      }
-
-      _missionPageController.animateToPage(
-        _currentPage,
-        duration: const Duration(milliseconds: 350),
-        curve: Curves.easeIn,
-      );
-    });
 
     // 거래 내역 데이터 로드
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(transactionHistoryProvider.notifier).fetchTransactionHistory();
+      ref.read(profileProvider.notifier).loadProfile();
     });
+  }
+
+  void _startMissionCarousel(List<MissionModel> missions) {
+    _timer?.cancel();
+    if (missions.isNotEmpty) {
+      _timer = Timer.periodic(const Duration(seconds: 3), (Timer timer) {
+        if (_currentPage < missions.length - 1) {
+          _currentPage++;
+        } else {
+          _currentPage = 0;
+        }
+
+        _missionPageController.animateToPage(
+          _currentPage,
+          duration: const Duration(milliseconds: 350),
+          curve: Curves.easeIn,
+        );
+      });
+    }
+  }
+
+  Widget _buildCharacterDisplay() {
+    return Center(
+      child: GestureDetector(
+        onTap: () {
+          context.push(AppRoutes.characterDisplay);
+        },
+        child: CustomContainer(
+          height: 94,
+          width: 320,
+          borderRadius: 16,
+          clipBehavior: Clip.antiAlias,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Image.asset(
+                "assets/images/background.png",
+                fit: BoxFit.cover,
+              ),
+              Container(
+                color: Colors.black.withOpacity(0.4),
+              ),
+              Center(
+                child: Text(
+                  "키덕이는 지금 . . .",
+                  style: AppFonts.titleMedium.copyWith(color: Colors.white),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDefaultContent() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        const SizedBox(height: 36),
+        CustomButtonLarge(
+          text: "부모님과 연결해보세요!",
+          onPressed: () {
+            context.push(AppRoutes.childRegisterParent);
+          },
+        ),
+        const SizedBox(height: 20),
+        _buildCharacterDisplay(),
+      ],
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final transactionState = ref.watch(transactionHistoryProvider);
+    final profileState = ref.watch(profileProvider);
+    final missionState = ref.watch(missionProvider);
 
     return SafeArea(
       child: CustomScrollView(
@@ -151,90 +214,104 @@ class _ChildMainPageState extends ConsumerState<ChildMainPage> {
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: (36)),
             sliver: SliverToBoxAdapter(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(height: 36),
-                  Text(
-                    "미션",
-                    style: AppFonts.titleMedium,
-                  ),
-                  SizedBox(
-                    height: 20,
-                  ),
-                  SizedBox(
-                    height: 190, // 그림자를 위해 높이 살짝 추가
-                    child: PageView.builder(
-                      clipBehavior: Clip.none, // 그림자가 잘리지 않도록 설정
-                      controller: _missionPageController,
-                      itemCount: mockMissions.length,
-                      itemBuilder: (context, index) {
-                        final missionData = mockMissions[index];
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8.0,
-                          ), // 카드 간 여백
-                          child: MissionListItem(
-                            mission: MissionModel(
-                              missionUuid: "mission-$index", // 임시 UUID
-                              missionTitle: missionData['title'] as String,
-                              missionDesc: missionData['description'] as String,
-                              reward: missionData['reward'] as int,
-                              startDay: DateTime.now(), // Mock 데이터에 없으므로 임시값 사용
-                              endDay: DateTime.now()
-                                  .add(const Duration(days: 7)), // 임시값
-                              missionStatus: IN_PROGRESS.start,
-                            ),
-                            onTap: () {
-                              // TODO: 미션 상세 페이지로 이동 또는 팝업 표시
-                            },
+              child: profileState.when(
+                idle: () => _buildDefaultContent(),
+                loading: () => const Center(child: CircularProgressIndicator()),
+                success: (profile, isFallback, fromCache) {
+                  if (profile is ChildProfile && profile.parentUuid == null) {
+                    // 부모가 등록되지 않은 경우
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        const SizedBox(height: 36),
+                        CustomButtonLarge(
+                          text: "부모님과 연결해보세요!",
+                          onPressed: () {
+                            // TODO: 부모 등록 페이지로 이동
+                          },
+                        ),
+                        const SizedBox(height: 20),
+                        _buildCharacterDisplay(),
+                      ],
+                    );
+                  } else {
+                    // 부모가 등록된 경우 - 미션 컴포넌트 표시
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: 36),
+                        Text(
+                          "미션",
+                          style: AppFonts.titleMedium,
+                        ),
+                        const SizedBox(height: 20),
+                        missionState.when(
+                          idle: () => const SizedBox.shrink(),
+                          loading: () => const SizedBox(
+                            height: 190,
+                            child: Center(child: CircularProgressIndicator()),
                           ),
-                        );
-                      },
-                    ),
-                  ),
-                  SizedBox(
-                    height: 20,
-                  ),
-                  Center(
-                    // GestureDetector를 Center 위젯으로 감싸서 가운데 정렬합니다.
-                    child: GestureDetector(
-                      onTap: () {
-                        context.push(AppRoutes.characterDisplay);
-                      },
-                      child: CustomContainer(
-                        height: 94,
-                        width: 320,
-                        borderRadius: 16,
-                        // borderRadius가 적용되도록 clipBehavior 추가
-                        clipBehavior: Clip.antiAlias,
-                        child: Stack(
-                          fit: StackFit
-                              .expand, // Stack의 자식들이 CustomContainer를 꽉 채우도록 설정
-                          children: [
-                            // 1. 배경 이미지
-                            Image.asset(
-                              "assets/images/background.png",
-                              fit: BoxFit.cover,
-                            ),
-                            // 2. 검은색 반투명 오버레이
-                            Container(
-                              color: Colors.black.withOpacity(0.4),
-                            ),
-                            // 3. 텍스트
-                            Center(
-                              child: Text(
-                                "키덕이는 지금 . . .",
-                                style: AppFonts.titleMedium
-                                    .copyWith(color: Colors.white),
+                          success: (missions, isFallback, fromCache) {
+                            if (missions.isEmpty) {
+                              // 미션이 없는 경우
+                              return Container(
+                                height: 190,
+                                alignment: Alignment.center,
+                                child: Text(
+                                  "부모님께 미션을 요청해 보세요.",
+                                  style: AppFonts.titleSmall.copyWith(
+                                    color: Colors.grey[600],
+                                  ),
+                                ),
+                              );
+                            } else {
+                              // 미션이 있는 경우 - 카루셀 시작
+                              WidgetsBinding.instance.addPostFrameCallback((_) {
+                                _startMissionCarousel(missions);
+                              });
+
+                              return SizedBox(
+                                height: 190,
+                                child: PageView.builder(
+                                  clipBehavior: Clip.none,
+                                  controller: _missionPageController,
+                                  itemCount: missions.length,
+                                  itemBuilder: (context, index) {
+                                    final mission = missions[index];
+                                    return Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8.0,
+                                      ),
+                                      child: MissionListItem(
+                                        mission: mission,
+                                        onTap: () {
+                                          // TODO: 미션 상세 페이지로 이동 또는 팝업 표시
+                                        },
+                                      ),
+                                    );
+                                  },
+                                ),
+                              );
+                            }
+                          },
+                          failure: (error, message) => Container(
+                            height: 190,
+                            alignment: Alignment.center,
+                            child: Text(
+                              "미션을 불러올 수 없습니다.",
+                              style: AppFonts.titleSmall.copyWith(
+                                color: Colors.grey[600],
                               ),
                             ),
-                          ],
+                          ),
                         ),
-                      ),
-                    ),
-                  ),
-                ],
+                        const SizedBox(height: 20),
+                        _buildCharacterDisplay(),
+                      ],
+                    );
+                  }
+                },
+                failure: (error, message) => _buildDefaultContent(),
               ),
             ),
           ),
