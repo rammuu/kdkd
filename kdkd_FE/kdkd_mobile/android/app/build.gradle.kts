@@ -9,6 +9,22 @@ plugins {
 }
 
 android {
+    signingConfigs {
+        create("release") {
+            storeFile = file("C:/Users/ssafy/my-release-key.jks")
+            storePassword = project.findProperty("MY_KEYSTORE_PASSWORD") as String? ?: ""
+            keyAlias = project.findProperty("MY_KEY_ALIAS") as String? ?: ""
+            keyPassword = project.findProperty("MY_KEY_PASSWORD") as String? ?: ""
+        }
+    }
+
+    buildTypes {
+        getByName("release") {
+            signingConfig = signingConfigs.getByName("release")
+            isMinifyEnabled = false
+            isShrinkResources = false
+        }
+    }
     namespace = "com.sunshinemoongit.kdkd_mobile"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
@@ -34,9 +50,25 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
 
+        manifestPlaceholders.put("YOUR_NATIVE_APP_KEY", System.getenv("KAKAO_NATIVE_APP_KEY") ?: "")
+
+
+    }
+
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("../keystore/debug.keystore")
+            storePassword = "android"
+            keyAlias = "AndroidDebugKey"
+            keyPassword = "android"
+        }
+
     }
 
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("debug")
+        }
         release {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.

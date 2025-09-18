@@ -1,5 +1,6 @@
 package com.e106.kdkd.global.common.entity;
 
+import com.e106.kdkd.boxes.dto.request.RequestSaveBoxInfo;
 import com.e106.kdkd.global.common.enums.BoxStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -12,6 +13,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
+import java.util.UUID;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -63,4 +65,28 @@ public class SaveBox {
     @Column(name = "status", nullable = false)    // NOT NULL
     @Builder.Default
     private BoxStatus status = BoxStatus.IN_PROGRESS;  // 기본값
+
+    public SaveBox(User child, RequestSaveBoxInfo boxInfo) {
+        this.boxUuid = UUID.randomUUID().toString();
+        this.children = child;
+        this.boxName = boxInfo.getBoxName();
+        this.saving = boxInfo.getSaving();
+        this.remain = 0L;
+        this.target = boxInfo.getTarget();
+        this.createdAt = LocalDateTime.now();
+        this.status = BoxStatus.IN_PROGRESS;
+    }
+
+    public void updateApply(RequestSaveBoxInfo boxInfo) {
+        this.boxName = boxInfo.getBoxName();
+        this.saving = boxInfo.getSaving();
+        this.target = boxInfo.getTarget();
+        this.updatedAt = LocalDateTime.now();
+    }
+
+    public void successUpdateAply(SaveBox saveBox) {
+        this.status = BoxStatus.SUCCESS;
+        this.saving = 0L;
+        this.remain = 0L;
+    }
 }

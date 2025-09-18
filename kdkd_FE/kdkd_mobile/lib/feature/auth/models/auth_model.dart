@@ -20,11 +20,11 @@ class GoogleLoginResult {
   final String? accessToken;
   final String? refreshToken;
   final String? userUuid;
-  final int?    expiresIn;
+  final int? expiresIn;
 
-  final bool?   onboardingRequired;
+  final bool? onboardingRequired;
   final String? signupToken;
-  final bool?   newUser;
+  final bool? newUser;
 
   const GoogleLoginResult({
     this.accessToken,
