@@ -1,23 +1,29 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:kdkd_mobile/common/appbar/custom_app_bar.dart';
 import 'package:kdkd_mobile/common/progess/custom_progress_bar.dart';
 import 'package:kdkd_mobile/common/text_field/custom_text_field_with_label.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
-import 'package:kdkd_mobile/routes/app_routes.dart';
+import 'package:kdkd_mobile/core/theme/fonts.dart';
+import 'package:kdkd_mobile/feature/auth/models/sign_up_model.dart';
+import 'package:kdkd_mobile/feature/auth/providers/sign_up_provider.dart';
+import 'package:table_calendar/table_calendar.dart';
 
-class SignUpStep2Page extends StatefulWidget {
+class SignUpStep2Page extends ConsumerStatefulWidget {
   const SignUpStep2Page({super.key});
 
   @override
-  State<SignUpStep2Page> createState() => _SignUpStep2PageState();
+  ConsumerState<SignUpStep2Page> createState() => _SignUpStep2PageState();
 }
 
-class _SignUpStep2PageState extends State<SignUpStep2Page> {
+class _SignUpStep2PageState extends ConsumerState<SignUpStep2Page> {
   final _nameController = TextEditingController();
   final _phoneController = TextEditingController();
   DateTime? _birthDate;
+  DateTime _selectedDate = DateTime.now();
+  bool _showCalendar = false;
 
   @override
   void dispose() {
@@ -26,91 +32,169 @@ class _SignUpStep2PageState extends State<SignUpStep2Page> {
     super.dispose();
   }
 
-  Future<void> _pickDate() async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: DateTime.now(),
-      firstDate: DateTime(1900),
-      lastDate: DateTime.now(),
-    );
-    if (picked != null) {
-      setState(() => _birthDate = picked);
-    }
+  void _onDateSelected(DateTime selectedDay, DateTime focusedDay) {
+    setState(() {
+      _birthDate = selectedDay;
+      _selectedDate = selectedDay;
+      _showCalendar = false;
+    });
+    final birthDateString =
+        "${selectedDay.year}-${selectedDay.month.toString().padLeft(2, '0')}-${selectedDay.day.toString().padLeft(2, '0')}";
+    ref.read(signUpProvider.notifier).setBirthDate(birthDateString);
   }
 
   @override
   Widget build(BuildContext context) {
-    final assetPath = 'assets/svgs/parent_avatar.svg';
+    final signUpState = ref.watch(signUpProvider);
+    final assetPath =
+        signUpState.userRole == UserRole.parent ? 'assets/svgs/parent_avatar.svg' : 'assets/svgs/child_avatar.svg';
 
-    return Scaffold(
-      appBar: CustomAppBar(
-        title: '회원가입',
-        useBackspace: true,
-        actionType: AppBarActionType.none,
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(36),
-        child: Column(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    CustomProgressBar(value: 1),
-                    const SizedBox(height: 24),
-                    Center(
-                      child: SvgPicture.asset(assetPath, width: 80, height: 80),
-                    ),
-                    const SizedBox(height: 24),
-                    CustomTextFieldWithLabel(
-                      title: "이름",
-                      onChanged: (val) => _nameController.text = val,
-                    ),
-                    const SizedBox(height: 16),
-                    CustomTextFieldWithLabel(
-                      title: "전화번호",
-                      onChanged: (val) => _phoneController.text = val,
-                      keyboardType: TextInputType.phone,
-                    ),
-                    const SizedBox(height: 16),
-                    GestureDetector(
-                      onTap: _pickDate,
-                      child: CustomTextFieldWithLabel(
-                        title: "생년월일",
-                        value: _birthDate == null
-                            ? "날짜를 선택해주세요"
-                            : "${_birthDate!.year}년 ${_birthDate!.month}월 ${_birthDate!.day}일",
-                        readOnly: true,
+    return GestureDetector(
+      onTap: () {
+        FocusScope.of(context).unfocus(); // 키보드 내리기
+      },
+      child: Scaffold(
+        appBar: CustomAppBar(
+          title: '회원가입',
+          useBackspace: true,
+          actionType: AppBarActionType.none,
+        ),
+        body: Padding(
+          padding: const EdgeInsets.all(36),
+          child: Column(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      CustomProgressBar(value: 1),
+                      const SizedBox(height: 24),
+                      Center(
+                        child: SvgPicture.asset(assetPath, width: 80, height: 80),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-
-            // 👇 하단 고정 버튼
-            SizedBox(
-              width: double.infinity,
-              height: 56,
-              child: ElevatedButton(
-                onPressed: () {
-                  print("다음 버튼 클릭됨");
-                  context.go(AppRoutes.signUpStep3);
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.violet,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                      const SizedBox(height: 24),
+                      CustomTextFieldWithLabel(
+                        title: "이름",
+                        keyboardType: TextInputType.text,
+                        onChanged: (val) {
+                          _nameController.text = val;
+                          ref.read(signUpProvider.notifier).setName(val);
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      CustomTextFieldWithLabel(
+                        title: "전화번호",
+                        keyboardType: TextInputType.phone,
+                        controller: _phoneController,
+                        autoFormat: true,
+                        onChanged: (val) {
+                          ref.read(signUpProvider.notifier).setPhone(val);
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // onTap: () => setState(() => _showCalendar = !_showCalendar)
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                '생년월일',
+                                style: TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.darkGray,
+                                ),
+                              ),
+                              GestureDetector(
+                                onTap: () => setState(() => _showCalendar = !_showCalendar),
+                                child: Container(
+                                  padding: EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.grayBorder,
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Text(
+                                    DateFormat('yyyy년 MM월 dd일').format(_selectedDate),
+                                    style: AppFonts.titleSmall.copyWith(
+                                      color: AppColors.blueAccent,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (_showCalendar) ...[
+                            const SizedBox(height: 16),
+                            Container(
+                              decoration: BoxDecoration(
+                                border: Border.all(color: AppColors.grayBorder),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: TableCalendar(
+                                locale: 'ko_KR',
+                                firstDay: DateTime(1900),
+                                lastDay: DateTime.now(),
+                                focusedDay: _selectedDate,
+                                selectedDayPredicate: (day) => isSameDay(_birthDate, day),
+                                onDaySelected: _onDateSelected,
+                                headerStyle: HeaderStyle(
+                                  titleCentered: true,
+                                  titleTextFormatter: (date, locale) => DateFormat.yMMMM(locale).format(date),
+                                  formatButtonVisible: false,
+                                  titleTextStyle: const TextStyle(
+                                    fontSize: 18.0,
+                                    color: AppColors.black,
+                                  ),
+                                  headerPadding: const EdgeInsets.symmetric(vertical: 8.0),
+                                  leftChevronIcon: const Icon(Icons.arrow_left, size: 30.0),
+                                  rightChevronIcon: const Icon(Icons.arrow_right, size: 30.0),
+                                ),
+                                calendarStyle: const CalendarStyle(
+                                  todayDecoration: BoxDecoration(),
+                                  todayTextStyle: TextStyle(color: AppColors.black, fontSize: 14.0),
+                                  selectedTextStyle: TextStyle(color: AppColors.white, fontSize: 14.0),
+                                  selectedDecoration: BoxDecoration(
+                                    color: AppColors.violet,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ],
                   ),
                 ),
-                child: const Text(
-                  "다음 →",
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
+
+              // 👇 하단 고정 버튼
+              SizedBox(
+                width: double.infinity,
+                height: 56,
+                child: ElevatedButton(
+                  onPressed: ref.read(signUpProvider.notifier).canComplete
+                      ? () {
+                          ref.read(signUpProvider.notifier).completeSignUp(context);
+                        }
+                      : null,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.violet,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: Text(
+                    "회원가입 완료",
+                    style: AppFonts.titleMedium.copyWith(color: AppColors.white),
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

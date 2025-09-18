@@ -1,17 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kdkd_mobile/common/appbar/custom_app_bar.dart';
 import 'package:kdkd_mobile/common/progess/custom_progress_bar.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
+import 'package:kdkd_mobile/feature/auth/models/sign_up_model.dart';
+import 'package:kdkd_mobile/feature/auth/providers/sign_up_provider.dart';
 import 'package:kdkd_mobile/routes/app_routes.dart';
 
-class SignUpStep1Page extends StatelessWidget {
+class SignUpStep1Page extends ConsumerWidget {
   const SignUpStep1Page({
     super.key,
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       appBar: CustomAppBar(
         title: '회원가입',
@@ -37,6 +40,7 @@ class SignUpStep1Page extends StatelessWidget {
             GestureDetector(
               onTap: () {
                 // 부모 선택 시 처리
+                ref.read(signUpProvider.notifier).setUserRole(UserRole.parent);
                 context.push(AppRoutes.signUpStep2);
               },
               child: AspectRatio(
@@ -100,6 +104,8 @@ class SignUpStep1Page extends StatelessWidget {
             GestureDetector(
               onTap: () {
                 // 자녀 선택 시 처리
+                ref.read(signUpProvider.notifier).setUserRole(UserRole.child);
+                context.push(AppRoutes.signUpStep2);
               },
               child: AspectRatio(
                 aspectRatio: 16 / 9,

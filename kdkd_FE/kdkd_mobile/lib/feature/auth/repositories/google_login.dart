@@ -42,10 +42,8 @@ class GoogleLogin implements ISocialLogin {
       // 잠시 대기 후 다시 시도
       await Future.delayed(Duration(milliseconds: 500));
 
-      // signIn 방식으로 변경 (authenticate 대신)
       final account = await _googleSignIn.authenticate();
 
-      // ⬇️ 꼭 await!
       final auth = account.authentication;
       final idToken = auth.idToken;
 
@@ -58,18 +56,15 @@ class GoogleLogin implements ISocialLogin {
   }
 
   /// 서버까지 교환해서 결과(로그인 성공 or 온보딩 필요)를 반환
-  Future<GoogleLoginResult?> loginAndExchange() async {
-    final idToken = await login();
-    if (idToken == null) return null; // 사용자가 취소
-
-    final result = await _api.loginWithGoogleIdToken(idToken);
-    return result; // LoginOk or NeedOnboarding
+  Future<AuthModel?> loginAndExchange() async {
+    final result = await _api.login(SocialType.google);
+    return result; // AuthModel 또는 null
   }
 
   @override
   Future<void> logout() async {
     try {
-      await _googleSignIn.signOut(); // ✅ v7에서도 signOut은 그대로
+      await _googleSignIn.signOut();
     } catch (e) {
       debugPrint("Google Logout Error: $e");
     }
