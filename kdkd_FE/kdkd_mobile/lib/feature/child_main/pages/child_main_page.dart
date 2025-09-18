@@ -1,68 +1,44 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kdkd_mobile/common/container/custom_container.dart';
+import 'package:kdkd_mobile/common/state/ui_state.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
+import 'package:kdkd_mobile/feature/child_main/data/mock_data.dart';
+import 'package:kdkd_mobile/feature/child_main/models/account_info.dart';
+import 'package:kdkd_mobile/feature/child_main/models/loan_info.dart';
+import 'package:kdkd_mobile/feature/child_main/providers/transaction_provider.dart';
 import 'package:kdkd_mobile/feature/child_mission/models/misson_model.dart';
 import 'package:kdkd_mobile/feature/child_mission/widgets/mission_list_item.dart';
 import 'package:kdkd_mobile/feature/parent_main/widgets/monthly_and_expense_card_widget.dart';
 import 'package:kdkd_mobile/feature/parent_main/widgets/parent_card_widget.dart';
 import 'package:kdkd_mobile/routes/app_routes.dart';
 
-class ChildMainPage extends StatefulWidget {
+class ChildMainPage extends ConsumerStatefulWidget {
   const ChildMainPage({super.key});
 
   @override
-  State<ChildMainPage> createState() => _ChildMainPageState();
+  ConsumerState<ChildMainPage> createState() => _ChildMainPageState();
 }
 
-class _ChildMainPageState extends State<ChildMainPage> {
+class _ChildMainPageState extends ConsumerState<ChildMainPage> {
   final PageController _missionPageController = PageController();
   Timer? _timer;
   int _currentPage = 0;
 
-  // Mock data for missions
-  final List<Map<String, dynamic>> _missions = [
-    {
-      'creator': '강엄마',
-      'dateRange': '8월 5일 09:00 ~ 9월 5일 11:59',
-      'dDay': 'D-7',
-      'title': '지난달 보다 군것질 소비 줄이기',
-      'description': '우리 딸, 지난달보다 잘했어 👍 \n이번 달엔 조금만 더 줄여보자~ \n엄마가 항상 응원해 💖',
-      'reward': 5000,
-    },
-    {
-      'creator': '강아빠',
-      'dateRange': '9월 1일 00:00 ~ 9월 7일 23:59',
-      'dDay': 'D-1',
-      'title': '방 청소하기',
-      'description': '주말에 방 한번 깔끔하게 청소하자!',
-      'reward': 3000,
-    },
-    {
-      'creator': '강엄마',
-      'dateRange': '9월 10일 07:00 ~ 9월 20일 21:00',
-      'dDay': 'D-12',
-      'title': '아침 운동 3번 하기',
-      'description': '이번엔 규칙적으로 아침 운동 도전! 💪\n몸도 마음도 건강해질 거야~',
-      'reward': 4000,
-    },
-    {
-      'creator': '강아빠',
-      'dateRange': '9월 15일 00:00 ~ 9월 30일 23:59',
-      'dDay': 'D-17',
-      'title': '독서 2권 완독하기',
-      'description': '책 읽는 습관을 기르자 📚\n끝까지 다 읽으면 아빠가 맛있는 거 사줄게!',
-      'reward': 6000,
-    },
-  ];
+  // Account data
+  AccountInfo? accountInfo;
+
+  // Loan data
+  LoanInfo? loanInfo;
 
   @override
   void initState() {
     super.initState();
     _timer = Timer.periodic(const Duration(seconds: 3), (Timer timer) {
-      if (_currentPage < _missions.length - 1) {
+      if (_currentPage < mockMissions.length - 1) {
         _currentPage++;
       } else {
         _currentPage = 0;
@@ -74,10 +50,17 @@ class _ChildMainPageState extends State<ChildMainPage> {
         curve: Curves.easeIn,
       );
     });
+
+    // 거래 내역 데이터 로드
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(transactionHistoryProvider.notifier).fetchTransactionHistory();
+    });
   }
 
   @override
   Widget build(BuildContext context) {
+    final transactionState = ref.watch(transactionHistoryProvider);
+
     return SafeArea(
       child: CustomScrollView(
         slivers: [
@@ -90,19 +73,37 @@ class _ChildMainPageState extends State<ChildMainPage> {
                   Expanded(
                     child: SmallVerticalCardWidget(
                       onTap: () {
-                        // 카드 정보가 없을 때
                         context.push(AppRoutes.childRegisterAccount);
                       },
-                      accountName: "자녀 이름",
-                      accountNumber: "1234567-01-12345",
+                      accountName: accountInfo?.accountName,
+                      accountNumber: accountInfo?.accountNumber,
                     ),
                   ),
                   SizedBox(width: 16),
                   Expanded(
-                    child: AspectRatio(
-                      aspectRatio: 148 / 216,
-                      child: MonthlyAndExpenseCardWidget(
-                        isParent: false,
+                    child: GestureDetector(
+                      onTap: () {
+                        context.push(AppRoutes.childMainHistory);
+                      },
+                      child: AspectRatio(
+                        aspectRatio: 148 / 216,
+                        child: transactionState.when(
+                          success: (data, isFallback, fromCache) =>
+                              MonthlyAndExpenseCardWidget(
+                            isParent: false,
+                            recentTransactions: data.list.take(5).toList(),
+                          ),
+                          loading: () => const MonthlyAndExpenseCardWidget(
+                            isParent: false,
+                          ),
+                          failure: (error, message) =>
+                              const MonthlyAndExpenseCardWidget(
+                            isParent: false,
+                          ),
+                          idle: () => const MonthlyAndExpenseCardWidget(
+                            isParent: false,
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -110,47 +111,50 @@ class _ChildMainPageState extends State<ChildMainPage> {
               ),
             ),
           ),
-          SliverToBoxAdapter(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 36),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 36),
-                  child: Text(
-                    "강오리님은 빌리기중입니다 남은 기간은 D-30일 입니다",
-                    style: AppFonts.thinbasic,
+          if (loanInfo != null)
+            SliverToBoxAdapter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 36),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 36),
+                    child: Text(
+                      "강오리님은 빌리기중입니다 남은 기간은 D-${loanInfo!.remainingDays}일 입니다",
+                      style: AppFonts.thinbasic,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 7),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 36),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Text(
-                        "빌린금액",
-                        style: AppFonts.titleLarge,
-                      ),
-                      const SizedBox(
-                        width: 16,
-                      ),
-                      Text(
-                        "150,000원",
-                        style: AppFonts.titleLarge,
-                      ),
-                    ],
+                  const SizedBox(height: 7),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 36),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        Text(
+                          "빌린금액",
+                          style: AppFonts.titleLarge,
+                        ),
+                        const SizedBox(
+                          width: 16,
+                        ),
+                        Text(
+                          loanInfo!.formattedLoanAmount,
+                          style: AppFonts.titleLarge,
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
+
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: (36)),
             sliver: SliverToBoxAdapter(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  const SizedBox(height: 36),
                   Text(
                     "미션",
                     style: AppFonts.titleMedium,
@@ -163,9 +167,9 @@ class _ChildMainPageState extends State<ChildMainPage> {
                     child: PageView.builder(
                       clipBehavior: Clip.none, // 그림자가 잘리지 않도록 설정
                       controller: _missionPageController,
-                      itemCount: _missions.length,
+                      itemCount: mockMissions.length,
                       itemBuilder: (context, index) {
-                        final missionData = _missions[index];
+                        final missionData = mockMissions[index];
                         return Padding(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 8.0,
