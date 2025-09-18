@@ -140,19 +140,31 @@ FORCE_ALL : ${env.FORCE_ALL}
     stage('백엔드 - 빌드') {
       when { anyOf { expression { return env.CHANGED_BACKEND?.trim() }; expression { return env.FORCE_ALL == 'true' } } }
       steps {
-        dir('kdkd_BE') {
-          sh """
-            set -e
-            mkdir -p "${GRADLE_USER_HOME}"
-            export GRADLE_USER_HOME="${GRADLE_USER_HOME}"
+        withCredentials([file(credentialsId: 'firebase_adminsdk_json', variable: 'FIREBASE_JSON')]) {
+          dir('kdkd_BE') {
+            sh """
+              set -e
+              mkdir -p src/main/resources
 
-            chmod +x gradlew || true
-            ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx2g" clean bootJar -x test
-          """
-          archiveArtifacts artifacts: 'build/libs/*.jar', fingerprint: true
+              FIREBASE_JSON_NAME="kdkd-2399a-firebase-adminsdk-fbsvc-7efa3b66b2.json"
+
+              cp "\$FIREBASE_JSON" "src/main/resources/\$FIREBASE_JSON_NAME"
+              echo "[BE] Firebase credential copied to src/main/resources/\$FIREBASE_JSON_NAME"
+
+              mkdir -p "${GRADLE_USER_HOME}"
+              export GRADLE_USER_HOME="${GRADLE_USER_HOME}"
+
+              chmod +x gradlew || true
+              ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx2g" clean bootJar -x test
+
+              test -f "build/resources/main/\$FIREBASE_JSON_NAME" || { echo "[BE][ERROR] resource not packaged"; exit 1; }
+            """
+          }
         }
+        archiveArtifacts artifacts: 'kdkd_BE/build/libs/*.jar', fingerprint: true
       }
     }
+
 
     stage('백엔드 - docker-compose 배포') {
       when {
