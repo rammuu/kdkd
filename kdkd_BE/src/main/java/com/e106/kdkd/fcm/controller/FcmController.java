@@ -1,8 +1,16 @@
 package com.e106.kdkd.fcm.controller;
 
+import com.e106.kdkd.fcm.dto.request.RegisterTokenRequest;
+import com.e106.kdkd.fcm.dto.request.UnregisterTokenRequest;
+import com.e106.kdkd.fcm.dto.response.UnregisterTokenResponse;
 import com.e106.kdkd.fcm.service.FcmService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -14,4 +22,23 @@ public class FcmController {
 
     private final FcmService fcmService;
 
+    @PostMapping("/register")
+    public ResponseEntity<?> register(
+        @Valid @RequestBody RegisterTokenRequest registerTokenRequest,
+        @AuthenticationPrincipal Object principal) {
+
+        String currentUserUuid = principal.toString();
+        var res = fcmService.registerToken(currentUserUuid, registerTokenRequest);
+        return ResponseEntity.ok(res);
+    }
+
+    @PostMapping("/unregister")
+    public ResponseEntity<?> unregister(
+        @Valid @RequestBody UnregisterTokenRequest unregisterTokenRequest,
+        @AuthenticationPrincipal Object principal) {
+
+        String currentUserUuid = principal.toString();
+        int affected = fcmService.unregisterToken(currentUserUuid, unregisterTokenRequest);
+        return ResponseEntity.ok(new UnregisterTokenResponse(affected));
+    }
 }
