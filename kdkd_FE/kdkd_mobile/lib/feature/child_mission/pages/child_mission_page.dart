@@ -65,9 +65,12 @@ class _ChildMissionPageState extends ConsumerState<ChildMissionPage> {
           (curr, next) => curr.reward >= next.reward ? curr : next,
         );
 
-        return CustomScrollView(
-          slivers: [
+        return Column(
+          children: [
             FeaturedMissionCard(featureMission: featureMission, onTap: _handleFeatureMissionTap),
+            SizedBox(
+              height: 16,
+            ),
             MissionFilterSection(
               selectedIndex: _selectedFilterIndex,
               onSelect: (index) {
@@ -76,7 +79,10 @@ class _ChildMissionPageState extends ConsumerState<ChildMissionPage> {
                 });
               },
             ),
-            MissionList(missions: filteredMissions, onItemTap: _handleMissionTap),
+            // MissionList만 스크롤 되게
+            Expanded(
+              child: MissionList(missions: filteredMissions, onItemTap: _handleMissionTap),
+            ),
           ],
         );
       },

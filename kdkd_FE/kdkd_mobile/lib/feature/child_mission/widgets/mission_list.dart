@@ -11,19 +11,18 @@ class MissionList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SliverPadding(
-      padding: const EdgeInsets.only(bottom: 16.0, left: 36, right: 36),
-      sliver: SliverList(
-        delegate: SliverChildBuilderDelegate(
-          (context, index) {
-            return MissionListItem(
-              mission: missions[index],
-              onTap: () => onItemTap(missions[index]),
-            );
-          },
-          childCount: missions.length,
-        ),
+    return ListView.builder(
+      padding: const EdgeInsets.symmetric(
+        vertical: 16.0,
+        horizontal: 36,
       ),
+      itemCount: missions.length,
+      itemBuilder: (context, index) {
+        return MissionListItem(
+          mission: missions[index],
+          onTap: () => onItemTap(missions[index]),
+        );
+      },
     );
   }
 }

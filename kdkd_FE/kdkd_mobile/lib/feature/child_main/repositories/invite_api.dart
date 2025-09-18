@@ -35,7 +35,7 @@ class InviteApi {
   Future<InviteResponse> activateInvite(String code) async {
     try {
       final response = await dio.post(
-        '/invites/activate',
+        'children/invites/activate',
         data: {'code': code},
       );
 
