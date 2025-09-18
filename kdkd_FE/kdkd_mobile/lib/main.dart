@@ -8,6 +8,11 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_naver_map/flutter_naver_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
+
+import 'package:kakao_flutter_sdk_common/kakao_flutter_sdk_common.dart';
+import 'package:kdkd_mobile/core/theme/app_theme.dart';
+import 'package:kdkd_mobile/routes/app_routes.dart';
+
 import 'package:permission_handler/permission_handler.dart';
 
 import 'core/config/app_config.dart';
@@ -27,15 +32,30 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // 환경변수 로드
+  await dotenv.load(fileName: ".env");
+
   // Firebase 초기화
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+
+  // 환경변수 불러오기
+  final kakaoKey = dotenv.env['KAKAO_NATIVE_APP_KEY'];
+  // runApp() 호출 전 Flutter SDK 초기화
+  KakaoSdk.init(
+    nativeAppKey: kakaoKey,
+  );
+
+  print("카카오 키 해시 출력");
+  print(await KakaoSdk.origin);
+
 
   // FCM 알림 초기화
   await NotificationService.initialize();
   await NotificationPermission.ensurePermission();
 
   await dotenv.load(fileName: ".env");
+
   await initializeDateFormatting('ko_KR');
 
   // BLE 권한

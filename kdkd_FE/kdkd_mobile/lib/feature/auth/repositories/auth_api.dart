@@ -1,10 +1,12 @@
 import 'dart:convert';
 
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kdkd_mobile/core/network/dio_client.dart';
 import 'package:kdkd_mobile/feature/auth/models/auth_model.dart';
 import 'package:kdkd_mobile/feature/auth/repositories/google_login.dart';
+import 'package:kdkd_mobile/feature/auth/repositories/kakao_login_api.dart';
 
 /// --- 소셜 로그인 인터페이스 ---
 abstract class ISocialLogin {
@@ -31,7 +33,7 @@ class AuthApi {
     _socialLogins = {
       // ⬇ GoogleLogin이 AuthApi를 인자로 받도록 수정
       SocialType.google: GoogleLogin(this),
-      // SocialType.kakao: KakaoLogin(),
+      SocialType.kakao: KakaoLogin(),
     };
   }
 
