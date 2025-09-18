@@ -31,8 +31,6 @@ import org.hibernate.annotations.UpdateTimestamp;
 @Builder
 public class UserDeviceToken {
 
-    public enum Platform {ANDROID, IOS}
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -50,8 +48,5 @@ public class UserDeviceToken {
     @UpdateTimestamp
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
-
-    @Column(name = "deleted_at")
-    private LocalDateTime deletedAt;
 }
 

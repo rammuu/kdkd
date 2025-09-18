@@ -4,15 +4,13 @@ import com.google.auth.oauth2.GoogleCredentials;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.FirebaseOptions;
 import com.google.firebase.messaging.FirebaseMessaging;
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
 import java.io.IOException;
-import lombok.extern.slf4j.Slf4j;
+import java.io.InputStream;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.io.ClassPathResource;
 
-@Slf4j
 @Configuration
 public class FcmConfig {
 
@@ -24,33 +22,31 @@ public class FcmConfig {
 
     @Bean
     public FirebaseApp firebaseApp() throws IOException {
-        try {
-            FileInputStream serviceAccount = new FileInputStream(firebaseConfigPath);
+        
+        String path = firebaseConfigPath.startsWith("classpath:")
+            ? firebaseConfigPath.substring("classpath:".length())
+            : firebaseConfigPath;
 
+        ClassPathResource resource = new ClassPathResource(path);
+        if (!resource.exists()) {
+            throw new IOException("Firebase credentials not found on classpath: " + path);
+        }
+
+        try (InputStream in = resource.getInputStream()) {
             FirebaseOptions options = FirebaseOptions.builder()
-                .setCredentials(GoogleCredentials.fromStream(serviceAccount))
+                .setCredentials(GoogleCredentials.fromStream(in))
                 .setProjectId(projectId)
                 .build();
 
-            return FirebaseApp.initializeApp(options);
-        } catch (FileNotFoundException e) {
-            throw new IllegalStateException("파일을 찾을 수 없습니다." + e.getMessage());
-        } catch (IOException e) {
-            throw new IOException();
+            if (FirebaseApp.getApps().isEmpty()) {
+                return FirebaseApp.initializeApp(options);
+            }
+            return FirebaseApp.getInstance();
         }
     }
 
     @Bean
-    public FirebaseMessaging firebaseMessaging() {
-        try {
-            return FirebaseMessaging.getInstance(firebaseApp());
-        } catch (IllegalStateException e) {
-            throw new IllegalStateException("FirebaseApp 초기화에 실패하였습니다." + e.getMessage());
-        } catch (NullPointerException e) {
-            throw new IllegalStateException("FirebaseApp을 불러오는데 실패하였습니다." + e.getMessage());
-        } catch (Exception e) {
-            throw new IllegalArgumentException(
-                "firebaseConfigPath를 읽어오는데 실패하였습니다." + e.getMessage());
-        }
+    public FirebaseMessaging firebaseMessaging(FirebaseApp app) {
+        return FirebaseMessaging.getInstance(app);
     }
 }
