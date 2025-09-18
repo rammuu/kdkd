@@ -210,7 +210,7 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: AppRoutes.characterDisplay,
-      pageBuilder: (context, state) => _slidePage(
+      pageBuilder: (context, state) => _bottomUpPage(
         child: const CharacterDisplay(),
         key: state.pageKey,
       ),
