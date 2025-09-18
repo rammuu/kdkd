@@ -12,11 +12,11 @@ import 'package:kdkd_mobile/feature/auth/providers/profile_provider.dart';
 import 'package:kdkd_mobile/feature/child_main/models/account_info.dart';
 import 'package:kdkd_mobile/feature/child_main/models/loan_info.dart';
 import 'package:kdkd_mobile/feature/child_main/providers/transaction_provider.dart';
-import 'package:kdkd_mobile/feature/child_mission/models/misson_model.dart';
 import 'package:kdkd_mobile/feature/child_mission/provider/mission_provider.dart';
 import 'package:kdkd_mobile/feature/child_mission/widgets/mission_list_item.dart';
 import 'package:kdkd_mobile/feature/parent_main/widgets/monthly_and_expense_card_widget.dart';
 import 'package:kdkd_mobile/feature/parent_main/widgets/parent_card_widget.dart';
+import 'package:kdkd_mobile/feature/parent_mission/models/mission_model.dart';
 import 'package:kdkd_mobile/routes/app_routes.dart';
 
 class ChildMainPage extends ConsumerStatefulWidget {
@@ -151,16 +151,14 @@ class _ChildMainPageState extends ConsumerState<ChildMainPage> {
                       child: AspectRatio(
                         aspectRatio: 148 / 216,
                         child: transactionState.when(
-                          success: (data, isFallback, fromCache) =>
-                              MonthlyAndExpenseCardWidget(
+                          success: (data, isFallback, fromCache) => MonthlyAndExpenseCardWidget(
                             isParent: false,
                             recentTransactions: data.list.take(5).toList(),
                           ),
                           loading: () => const MonthlyAndExpenseCardWidget(
                             isParent: false,
                           ),
-                          failure: (error, message) =>
-                              const MonthlyAndExpenseCardWidget(
+                          failure: (error, message) => const MonthlyAndExpenseCardWidget(
                             isParent: false,
                           ),
                           idle: () => const MonthlyAndExpenseCardWidget(

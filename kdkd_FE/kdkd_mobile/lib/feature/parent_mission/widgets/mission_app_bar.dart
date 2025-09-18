@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:kdkd_mobile/common/dropdown/custom_dropdown.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
+import 'package:kdkd_mobile/feature/parent_common/models/child_account_model.dart';
 
 class MissionAppBar extends StatelessWidget {
   final String? selectedChildId;
-  final List<Map<String, String>> children;
+  final List<ChildAccountModel> children;
   final Function(String?) onChildChanged;
   final List<bool> isFilterSelected;
   final Function(int) onFilterPressed;
@@ -35,8 +36,8 @@ class MissionAppBar extends StatelessWidget {
               onChanged: onChildChanged,
               items: children.map((child) {
                 return DropdownMenuItem<String>(
-                  value: child['id'],
-                  child: Text(child['name']!),
+                  value: child.childUuid,
+                  child: Text(child.childName),
                 );
               }).toList(),
             ),
@@ -52,9 +53,8 @@ class MissionAppBar extends StatelessWidget {
               borderRadius: BorderRadius.circular(20),
               constraints: const BoxConstraints(minHeight: 32.0, minWidth: 60.0),
               children: const <Widget>[
-                Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: Text('전체')),
-                Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: Text('달성')),
-                Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: Text('미달성')),
+                Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: Text('진행중')),
+                Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: Text('완료')),
               ],
             ),
           ],

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:intl/intl.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
 
@@ -89,7 +90,7 @@ class CustomCard extends StatelessWidget {
                 bottom: 15,
                 left: 18,
                 child: Text(
-                  balance,
+                  '${NumberFormat('#,###').format(int.parse(balance))}원',
                   style: AppFonts.headlineMedium.copyWith(
                     color: AppColors.white,
                   ),

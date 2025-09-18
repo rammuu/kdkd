@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kdkd_mobile/core/network/dio_client.dart';
-import 'package:kdkd_mobile/feature/child_mission/models/misson_model.dart';
+import 'package:kdkd_mobile/feature/parent_mission/models/mission_model.dart';
 
 class MissionApi {
   final Dio dio;

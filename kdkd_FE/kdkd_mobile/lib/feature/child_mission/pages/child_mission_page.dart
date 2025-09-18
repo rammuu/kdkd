@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kdkd_mobile/common/modal/custom_popup_modal.dart';
 import 'package:kdkd_mobile/common/state/ui_state.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
-import 'package:kdkd_mobile/feature/child_mission/models/misson_model.dart';
 import 'package:kdkd_mobile/feature/child_mission/provider/mission_provider.dart';
 import 'package:kdkd_mobile/feature/child_mission/widgets/mission_detail_modal.dart';
+import 'package:kdkd_mobile/feature/parent_mission/models/mission_model.dart';
 
 import '../widgets/featured_mission_card.dart';
 import '../widgets/mission_filter_section.dart';
@@ -25,10 +25,10 @@ class _ChildMissionPageState extends ConsumerState<ChildMissionPage> {
     CustomPopupModal.show(
       context: context,
       child: MissionDetailModal(mission: mission),
-      buttonType: mission.missionStatus == IN_PROGRESS.inProgress ? AppColors.mint : AppColors.redError,
-      confirmText: mission.missionStatus == IN_PROGRESS.inProgress ? '완료' : "닫기",
+      buttonType: mission.missionStatus == IN_PROGRESS.SUCCESS ? AppColors.mint : AppColors.redError,
+      confirmText: mission.missionStatus == IN_PROGRESS.PROGRESS ? '완료' : "닫기",
       onConfirm: () {
-        if (mission.missionStatus == IN_PROGRESS.inProgress) {
+        if (mission.missionStatus == IN_PROGRESS.PROGRESS) {
           ref.read(missionProvider.notifier).completeMission(mission.missionUuid);
         }
         Navigator.pop(context);
@@ -57,7 +57,7 @@ class _ChildMissionPageState extends ConsumerState<ChildMissionPage> {
       loading: () => const Center(child: CircularProgressIndicator()),
       success: (data, isRefreshing, isIdle) {
         final List<MissionModel> filteredMissions = data.where((m) {
-          final isCompleted = m.missionStatus == IN_PROGRESS.completed;
+          final isCompleted = m.missionStatus == IN_PROGRESS.SUCCESS;
           return _selectedFilterIndex == 0 ? !isCompleted : isCompleted;
         }).toList();
 

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
-import 'package:kdkd_mobile/feature/child_mission/models/misson_model.dart';
+import 'package:kdkd_mobile/feature/parent_mission/models/mission_model.dart';
 
 class FeaturedMissionCard extends StatelessWidget {
   const FeaturedMissionCard({
@@ -63,12 +63,12 @@ class FeaturedMissionCard extends StatelessWidget {
                         style: AppFonts.labelSmall.copyWith(fontWeight: FontWeight.w500),
                       ),
                       Text(
-                        featureMission.missionTitle,
+                        featureMission.missionName,
                         style: AppFonts.titleLarge,
                       ),
                       Spacer(),
                       Text(
-                        featureMission.missionDesc,
+                        featureMission.missionContent,
                         style: AppFonts.labelSmall.copyWith(fontWeight: FontWeight.w500),
                       ),
                       SizedBox(
