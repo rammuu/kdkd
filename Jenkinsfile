@@ -262,7 +262,7 @@ FORCE_ALL : ${env.FORCE_ALL}
           dir('kdkd_FE/kdkd_mobile') {
             script { setupFlutterAndroid(env.CACHE_ROOT) }
             sh '''
-              set -eu
+              set -e
               . /tmp/find_pubspec_dir.sh
               export PUB_CACHE="${PUB_CACHE}"
               mkdir -p "${PUB_CACHE}"
