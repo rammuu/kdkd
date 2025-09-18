@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kdkd_mobile/feature/auth/pages/login_page.dart';
 import 'package:kdkd_mobile/feature/auth/pages/sign_up_step_1_page.dart';
 import 'package:kdkd_mobile/feature/auth/pages/sign_up_step_2_page.dart';
 import 'package:kdkd_mobile/feature/auth/pages/sign_up_step_3_page.dart';
@@ -23,8 +24,6 @@ import 'package:kdkd_mobile/feature/parent_main/pages/parent_root_page.dart';
 import 'package:kdkd_mobile/feature/pay/pages/pay_page.dart';
 import 'package:kdkd_mobile/feature/pay/pages/qr_scanner_page.dart';
 
-import 'package:kdkd_mobile/feature/auth/pages/login_page.dart';
-
 class AppRoutes {
   static const home = '/';
   static const login = '/auth/login';
@@ -36,7 +35,6 @@ class AppRoutes {
   static const parentRoot = '/parent';
   static const childRoot = '/child';
 
-  static const parentMainRegisterAccount = '/parent/register-account';
   static const parentMainCreateCode = '/parent/create-code';
   static const parentMainHistory = '/parent/history';
 
@@ -46,13 +44,14 @@ class AppRoutes {
   static const parentCollectionSpendDetail = '/parent/collection/spend/detail';
   static const parentCollectionAnalysis = '/parent/collection/analysis';
 
-  static const childRegisterAccount = '/child/register-account';
   static const childMainHistory = '/child/history';
   static const childCollectionDetail = '/child/collection/detail';
   static const childLoanPage = '/child/loan';
   static const childRegisterParent = '/child/register-parent';
 
   static const qrScnnerPage = '/qr-scanner';
+
+  static const registerAccount = '/register/account';
 
   static const characterDisplay = '/characterdisplay';
 
@@ -129,7 +128,7 @@ final GoRouter appRouter = GoRouter(
       pageBuilder: (context, state) => _slidePage(child: const ParentRootPage(), key: state.pageKey),
     ),
     GoRoute(
-      path: AppRoutes.parentMainRegisterAccount,
+      path: AppRoutes.registerAccount,
       pageBuilder: (context, state) => _slidePage(
         child: const RegisterAccountPage(),
         key: state.pageKey,
@@ -185,13 +184,6 @@ final GoRouter appRouter = GoRouter(
       path: AppRoutes.childRoot,
       pageBuilder: (context, state) => _slidePage(
         child: const ChildRootPage(),
-        key: state.pageKey,
-      ),
-    ),
-    GoRoute(
-      path: AppRoutes.childRegisterAccount,
-      pageBuilder: (context, state) => _slidePage(
-        child: const RegisterAccountPage(),
         key: state.pageKey,
       ),
     ),

@@ -136,7 +136,7 @@ class _ChildMainPageState extends ConsumerState<ChildMainPage> {
                   Expanded(
                     child: SmallVerticalCardWidget(
                       onTap: () {
-                        context.push(AppRoutes.childRegisterAccount);
+                        context.push(AppRoutes.registerAccount);
                       },
                       accountName: accountInfo?.accountName,
                       accountNumber: accountInfo?.accountNumber,

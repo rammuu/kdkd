@@ -23,7 +23,7 @@ class RenderCardStack extends StatelessWidget {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 36.0),
         child: CustomCardInitial(
-          onTap: () => context.push(AppRoutes.childRegisterAccount),
+          onTap: () => context.push(AppRoutes.registerAccount),
         ),
       );
     } else {}
