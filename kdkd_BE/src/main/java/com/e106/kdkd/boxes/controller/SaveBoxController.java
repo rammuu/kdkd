@@ -92,7 +92,7 @@ public class SaveBoxController {
         return ResponseEntity.ok(saveBoxInfoList);
     }
 
-    @GetMapping("/{boxUuid}/children")
+    @GetMapping("/{boxUuid}")
     @Operation(summary = "모으기 상자 상세 조회 API")
     public ResponseEntity<SaveBoxDetail> getSaveBoxDetail(
         @PathVariable String boxUuid,
