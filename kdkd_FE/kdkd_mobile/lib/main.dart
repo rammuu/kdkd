@@ -3,24 +3,20 @@ import 'dart:io';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_naver_map/flutter_naver_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
-
 import 'package:kakao_flutter_sdk_common/kakao_flutter_sdk_common.dart';
 import 'package:kdkd_mobile/core/theme/app_theme.dart';
 import 'package:kdkd_mobile/routes/app_routes.dart';
-
 import 'package:permission_handler/permission_handler.dart';
 
 import 'core/config/app_config.dart';
 import 'core/notification/notification_permission.dart';
 import 'core/notification/notification_service.dart';
-import 'core/theme/app_theme.dart';
 import 'firebase_options.dart';
-import 'routes/app_routes.dart';
 
 /// 백그라운드 메시지 핸들러 (최상위 함수)
 @pragma('vm:entry-point')
@@ -48,7 +44,6 @@ Future<void> main() async {
 
   print("카카오 키 해시 출력");
   print(await KakaoSdk.origin);
-
 
   // FCM 알림 초기화
   await NotificationService.initialize();
