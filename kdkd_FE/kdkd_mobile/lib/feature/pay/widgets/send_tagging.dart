@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_reactive_ble/flutter_reactive_ble.dart';
@@ -17,6 +18,8 @@ class _SendTaggingState extends State<SendTagging> {
   final _ble = FlutterReactiveBle();
   final TextEditingController _amountController = TextEditingController();
 
+  // KDKD 앱 전용 서비스 UUID (kdkd를 기반으로 생성)
+  static const String _serviceUuid = "4B444444-4444-4444-4444-444444444444";
   final int rssiThreshold = -40;
   StreamSubscription<DiscoveredDevice>? _scanSub;
   Timer? _timer;
@@ -39,6 +42,8 @@ class _SendTaggingState extends State<SendTagging> {
       return;
     }
 
+    debugPrint("🔍 BLE 스캔 시작! 서비스 UUID: $_serviceUuid");
+
     setState(() {
       _isScanning = true;
       _remainingSeconds = 60;
@@ -54,10 +59,14 @@ class _SendTaggingState extends State<SendTagging> {
       }
     });
 
-    _scanSub = _ble.scanForDevices(withServices: []).listen((device) {
+    _scanSub = _ble.scanForDevices(withServices: [Uuid.parse(_serviceUuid)]).listen((device) {
+      debugPrint("📱 기기 발견! ID: ${device.id}, RSSI: ${device.rssi}, Name: ${device.name}");
       if (device.rssi > rssiThreshold) {
+        debugPrint("✅ RSSI 조건 만족! 다이얼로그 표시");
         _stopScan();
         _showConfirmDialog(device);
+      } else {
+        debugPrint("❌ RSSI 너무 약함 (${device.rssi} > $rssiThreshold 필요)");
       }
     });
   }
@@ -71,15 +80,24 @@ class _SendTaggingState extends State<SendTagging> {
   }
 
   void _showConfirmDialog(DiscoveredDevice device) {
-    // manufacturerData를 String으로 변환
-    final manufacturerData =
-        device.manufacturerData.isNotEmpty ? String.fromCharCodes(device.manufacturerData) : "알 수 없음";
+    // manufacturerData에서 kdkd 앱 정보와 자녀 UUID 추출
+    final manufacturerData = _parseManufacturerData(device.manufacturerData);
+
+    if (!manufacturerData['isKdkdApp']) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("KDKD 앱이 아닙니다.")),
+      );
+      return;
+    }
+
+    final childUuid = manufacturerData['childUuid'] ?? "알 수 없음";
+    final userName = manufacturerData['userName'] ?? "익명";
 
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text("수신자 확인"),
-        content: Text("상대 UUID: ${device.id}\nUser UUID: $manufacturerData\n송금하시겠습니까?"),
+        content: Text("받는 사람: $userName\n자녀 UUID: $childUuid\n송금하시겠습니까?"),
         actions: [
           TextButton(
             onPressed: () {
@@ -99,7 +117,42 @@ class _SendTaggingState extends State<SendTagging> {
       ),
     );
   }
- 
+
+  /// manufacturerData 파싱 함수
+  /// 예상 데이터 형식: "kdkd|자녀UUID|사용자명"
+  Map<String, dynamic> _parseManufacturerData(List<int> data) {
+    debugPrint("🔍 받은 manufacturerData: $data");
+
+    if (data.isEmpty) {
+      debugPrint("❌ manufacturerData가 비어있음");
+      return {'isKdkdApp': false};
+    }
+
+    try {
+      // manufacturer ID (2바이트) 건너뛰고 실제 데이터만 추출
+      final actualData = data.length > 2 ? data.sublist(2) : data;
+      debugPrint("🔧 실제 데이터 (manufacturer ID 제거 후): $actualData");
+
+      final dataString = utf8.decode(actualData);
+      debugPrint("📝 변환된 문자열: '$dataString'");
+
+      final parts = dataString.split('|');
+      debugPrint("🔧 분할된 데이터: $parts");
+
+      final isKdkdApp = parts.isNotEmpty && parts[0] == 'kdkd';
+      debugPrint("✅ KDKD 앱 여부: $isKdkdApp (첫번째 부분: '${parts.isNotEmpty ? parts[0] : 'empty'}')");
+
+      return {
+        'isKdkdApp': isKdkdApp,
+        'childUuid': parts.length > 1 ? parts[1] : null,
+        'userName': parts.length > 2 ? parts[2] : null,
+      };
+    } catch (e) {
+      debugPrint("❌ 파싱 에러: $e");
+      return {'isKdkdApp': false};
+    }
+  }
+
   void _sendMoney(String receiverId) {
     final amount = _amountController.text;
     debugPrint("💸 $amount 원 송금 → $receiverId");
