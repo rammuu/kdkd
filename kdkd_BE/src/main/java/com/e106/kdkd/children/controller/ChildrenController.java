@@ -44,6 +44,7 @@ public class ChildrenController {
     public ResponseEntity<String> createAutoDistribution(
         @RequestBody AutoDistributionRequest request,
         @AuthenticationPrincipal CustomPrincipal principal) {
+
         String currentUserUuid = principal.userUuid();
         childrenService.createAutoDistribution(currentUserUuid, request);
         return ResponseEntity.ok("자동 분배 설정 완료");
@@ -52,6 +53,7 @@ public class ChildrenController {
     @GetMapping("/characters")
     @Operation(summary = "키덕키덕 데이터 조회")
     public ResponseEntity<?> getCharacters(@AuthenticationPrincipal CustomPrincipal principal) {
+
         String currentUserUuid = principal.userUuid();
         return ResponseEntity.ok(childrenService.getCharacters(currentUserUuid));
     }
@@ -61,10 +63,9 @@ public class ChildrenController {
     @Hidden
     public ResponseEntity<String> createBorrow(@RequestBody BorrowRequest request,
         @AuthenticationPrincipal CustomPrincipal principal) {
+
         String currentUserUuid = principal.userUuid();
-
         childrenService.createBorrow(currentUserUuid, request);
-
         return ResponseEntity.ok("빌리기 신청 작성 완료");
     }
 
@@ -74,6 +75,7 @@ public class ChildrenController {
         @RequestParam @DateTimeFormat(pattern = "yyyyMM") YearMonth month,
         @RequestParam int pageNum,
         @RequestParam int display) {
+        
         String currentUserUuid = principal.userUuid();
         return ResponseEntity.ok(
             childrenService.getPayments(currentUserUuid, month.atDay(1), pageNum, display));
