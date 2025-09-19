@@ -14,9 +14,9 @@ public class SaveBoxController {
 //    public ResponseEntity<String> createSaveBox(
 //        @Valid @RequestPart RequestSaveBoxInfo requestSaveBoxInfo,
 //        @RequestPart("file") MultipartFile file,
-//        @AuthenticationPrincipal Object principal) {
+//        @AuthenticationPrincipal CustomPrincipal principal) {
 //
-//        String childUuid = principal.toString();
+//        String childUuid = principal.userUuid();
 //        log.debug("childUuid : {}", childUuid);
 //        saveBoxService.createSaveBox(childUuid, requestSaveBoxInfo, file);
 //
@@ -29,9 +29,9 @@ public class SaveBoxController {
 //        @PathVariable String boxUuid,
 //        @RequestPart("file") MultipartFile file,
 //        @Valid @RequestPart RequestSaveBoxInfo requestSaveBoxInfo,
-//        @AuthenticationPrincipal Object principal) {
+//        @AuthenticationPrincipal CustomPrincipal principal) {
 //
-//        String childUuid = principal.toString();
+//        String childUuid = principal.userUuid();
 //        log.debug("childUuid : {}", childUuid);
 //
 //        saveBoxService.updateSaveBox(childUuid, boxUuid, requestSaveBoxInfo, file);
@@ -43,9 +43,9 @@ public class SaveBoxController {
 //    @Operation(summary = "모으기 상자 목록 조회(자녀 입장) API")
 //    public ResponseEntity<List<SaveBoxInfo>> getSaveBoxInfoListByChildren(
 //        @RequestParam BoxStatus boxStatus,
-//        @AuthenticationPrincipal Object principal) {
+//        @AuthenticationPrincipal CustomPrincipal principal) {
 //
-//        String childUuid = principal.toString();
+//        String childUuid = principal.userUuid();
 //        log.debug("childUuid : {}", childUuid);
 //
 //        List<SaveBoxInfo> saveBoxInfoList = saveBoxService.querySaveBoxInfoList(childUuid,
@@ -58,9 +58,9 @@ public class SaveBoxController {
 //    public ResponseEntity<List<SaveBoxInfo>> getSaveBoxInfoListByParents(
 //        @RequestParam String childUuid,
 //        @RequestParam BoxStatus boxStatus,
-//        @AuthenticationPrincipal Object principal) {
+//        @AuthenticationPrincipal CustomPrincipal principal) {
 //
-//        String parentUuid = principal.toString();
+//        String parentUuid = principal.userUuid();
 //        log.debug("parentUuid : {}", parentUuid);
 //
 //        List<SaveBoxInfo> saveBoxInfoList = saveBoxService.querySaveBoxInfoList(childUuid,
@@ -72,9 +72,9 @@ public class SaveBoxController {
 //    @Operation(summary = "모으기 상자 상세 조회 API")
 //    public ResponseEntity<SaveBoxDetail> getSaveBoxDetail(
 //        @PathVariable String boxUuid,
-//        @AuthenticationPrincipal Object principal) {
+//        @AuthenticationPrincipal CustomPrincipal principal) {
 //
-//        String userUuid = principal.toString();
+//        String userUuid = principal.userUuid();
 //        log.debug("childUuid : {}", userUuid);
 //
 //        SaveBoxDetail saveBoxDetail = saveBoxService.querySaveBoxDetail(boxUuid);
@@ -85,9 +85,9 @@ public class SaveBoxController {
 //    @Operation(summary = "모으기 상자 성공 처리 API")
 //    public ResponseEntity<String> successSaveBox(
 //        @PathVariable String boxUuid,
-//        @AuthenticationPrincipal Object principal) {
+//        @AuthenticationPrincipal CustomPrincipal principal) {
 //
-//        String childUuid = principal.toString();
+//        String childUuid = principal.userUuid();
 //        log.debug("childUuid : {}", childUuid);
 //
 //        saveBoxService.successSaveBox(childUuid, boxUuid);
@@ -98,9 +98,9 @@ public class SaveBoxController {
 //    @Operation(summary = "모으기 상자 삭제 API")
 //    public ResponseEntity<String> deleteSaveBox(
 //        @PathVariable String boxUuid,
-//        @AuthenticationPrincipal Object principal) {
+//        @AuthenticationPrincipal CustomPrincipal principal) {
 //
-//        String childUuid = principal.toString();
+//        String childUuid = principal.userUuid();
 //        log.debug("childUuid : {}", childUuid);
 //
 //        saveBoxService.deleteSaveBox(childUuid, boxUuid);

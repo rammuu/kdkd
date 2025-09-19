@@ -4,6 +4,7 @@ import com.e106.kdkd.fcm.dto.request.RegisterTokenRequest;
 import com.e106.kdkd.fcm.dto.request.UnregisterTokenRequest;
 import com.e106.kdkd.fcm.dto.response.UnregisterTokenResponse;
 import com.e106.kdkd.fcm.service.FcmService;
+import com.e106.kdkd.global.security.CustomPrincipal;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -25,9 +26,9 @@ public class FcmController {
     @PostMapping("/register")
     public ResponseEntity<?> register(
         @Valid @RequestBody RegisterTokenRequest registerTokenRequest,
-        @AuthenticationPrincipal Object principal) {
+        @AuthenticationPrincipal CustomPrincipal principal) {
 
-        String currentUserUuid = principal.toString();
+        String currentUserUuid = principal.userUuid();
         var res = fcmService.registerToken(currentUserUuid, registerTokenRequest);
         return ResponseEntity.ok(res);
     }
@@ -35,9 +36,9 @@ public class FcmController {
     @PostMapping("/unregister")
     public ResponseEntity<?> unregister(
         @Valid @RequestBody UnregisterTokenRequest unregisterTokenRequest,
-        @AuthenticationPrincipal Object principal) {
+        @AuthenticationPrincipal CustomPrincipal principal) {
 
-        String currentUserUuid = principal.toString();
+        String currentUserUuid = principal.userUuid();
         int affected = fcmService.unregisterToken(currentUserUuid, unregisterTokenRequest);
         return ResponseEntity.ok(new UnregisterTokenResponse(affected));
     }

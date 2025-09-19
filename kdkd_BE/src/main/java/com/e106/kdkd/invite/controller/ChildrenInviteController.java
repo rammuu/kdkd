@@ -1,5 +1,6 @@
 package com.e106.kdkd.invite.controller;
 
+import com.e106.kdkd.global.security.CustomPrincipal;
 import com.e106.kdkd.invite.dto.ActivateInviteResponse;
 import com.e106.kdkd.invite.service.InviteCodeService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -24,8 +25,8 @@ public class ChildrenInviteController {
     @Operation(summary = "부모 코드 입력으로 자녀 등록 API")
     @PostMapping("/activate")
     public ResponseEntity<ActivateInviteResponse> activate(@RequestParam String code,
-        @AuthenticationPrincipal Object principal) {
-        String childUuid = principal.toString();
+        @AuthenticationPrincipal CustomPrincipal principal) {
+        String childUuid = principal.userUuid();
         return ResponseEntity.ok(service.activate(code, childUuid));
     }
 }
