@@ -129,11 +129,7 @@ class _SendTaggingState extends State<SendTagging> {
     }
 
     try {
-      // manufacturer ID (2바이트) 건너뛰고 실제 데이터만 추출
-      final actualData = data.length > 2 ? data.sublist(2) : data;
-      debugPrint("🔧 실제 데이터 (manufacturer ID 제거 후): $actualData");
-
-      final dataString = utf8.decode(actualData);
+      final dataString = utf8.decode(data);
       debugPrint("📝 변환된 문자열: '$dataString'");
 
       final parts = dataString.split('|');

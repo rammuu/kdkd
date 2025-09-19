@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kdkd_mobile/common/state/ui_state.dart';
+import 'package:kdkd_mobile/feature/auth/models/auth_model.dart';
 import 'package:kdkd_mobile/feature/auth/models/sign_up_model.dart';
+import 'package:kdkd_mobile/feature/auth/providers/auth_provider.dart';
 import 'package:kdkd_mobile/feature/auth/repositories/auth_api.dart';
 import 'package:kdkd_mobile/routes/app_routes.dart';
 
@@ -45,8 +48,10 @@ class SignUpController extends StateNotifier<SignUpModel> {
 
     try {
       final authApi = ref.read(authApiProvider);
+      final NewUserAuth authData = (ref.read(authStateProvider) as Success).data;
 
       final result = await authApi.onboard(
+        userEmail: authData.email,
         signupToken: state.signupToken!,
         role: state.userRole == UserRole.parent ? 'PARENT' : 'CHILD',
         name: state.name!,
