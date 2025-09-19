@@ -112,7 +112,7 @@ public class CreditCardServiceImpl implements CreditCardService {
     }
 
     @Override
-    public ResponseEnvelope<CreateCreditCardRec> createCreditCard(CreateCreditCardRequest request) {
+    public ResponseEnvelope<CreateCreditCardRec> createCreditCard(CreateCreditCardRequest request, String userKey) {
         RequestHeader header = HeaderFactory.of("createCreditCard", apiKey, userKey);
 
         ObjectNode root = objectMapper.createObjectNode();
