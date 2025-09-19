@@ -5,6 +5,7 @@ import com.e106.kdkd.fcm.dto.request.UnregisterTokenRequest;
 import com.e106.kdkd.fcm.dto.response.UnregisterTokenResponse;
 import com.e106.kdkd.fcm.service.FcmService;
 import com.e106.kdkd.global.security.CustomPrincipal;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+@Tag(name = "FCM 알림 API", description = "FCM 관련 API 엔드포인트")
 @Slf4j
 @RestController
 @RequiredArgsConstructor
