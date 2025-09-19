@@ -1,0 +1,111 @@
+import 'package:dio/dio.dart';
+import 'package:kdkd_mobile/feature/common/models/account_register_request.dart';
+import 'package:kdkd_mobile/feature/common/models/account_register_response.dart';
+
+class AccountRepository {
+  final Dio _dio;
+
+  AccountRepository(this._dio);
+
+  // 🔹 API endpoints
+  static const String _accountFirstPath = "/accounts/account-first";
+  static const String _accountSecondPath = "/accounts/account-second";
+
+  /// 아이 계좌 등록 (POST /accounts/account-first)
+  Future<AccountRegisterResponse> registerChildAccount({
+    required String userUuid,
+    required String accountNumber,
+    required String accountPassword,
+    required String bankName,
+  }) async {
+    try {
+      final request = AccountRegisterRequest(
+        userUuid: userUuid,
+        accountNumber: accountNumber,
+        accountPassword: accountPassword,
+        bankName: bankName,
+      );
+
+      final response = await _dio.post(
+        _accountFirstPath,
+        data: request.toJson(),
+      );
+
+      return AccountRegisterResponse.fromJson(response.data);
+    } on DioException catch (e) {
+      throw _handleDioException(e, "계좌 등록");
+    } catch (e) {
+      throw Exception("알 수 없는 에러 발생 (계좌 등록): $e");
+    }
+  }
+
+  /// 계좌 검증 (POST /accounts/account-second)
+  Future<AccountVerificationResponse> verifyAccount({
+    required String accountNumber,
+  }) async {
+    try {
+      final request = AccountVerificationRequest(
+        accountNumber: accountNumber,
+      );
+
+      final response = await _dio.post(
+        _accountSecondPath,
+        data: request.toJson(),
+      );
+
+      return AccountVerificationResponse.fromJson(response.data);
+    } on DioException catch (e) {
+      throw _handleDioException(e, "계좌 검증");
+    } catch (e) {
+      throw Exception("알 수 없는 에러 발생 (계좌 검증): $e");
+    }
+  }
+
+  /// DioException 공통 처리
+  Exception _handleDioException(DioException e, String operation) {
+    switch (e.type) {
+      case DioExceptionType.connectionTimeout:
+        return Exception("$operation 실패: 연결 시간 초과");
+      case DioExceptionType.sendTimeout:
+        return Exception("$operation 실패: 요청 시간 초과");
+      case DioExceptionType.receiveTimeout:
+        return Exception("$operation 실패: 응답 시간 초과");
+      case DioExceptionType.badResponse:
+        final statusCode = e.response?.statusCode;
+        final message = e.response?.data?['message'] ?? e.message;
+        return Exception("$operation 실패 ($statusCode): $message");
+      case DioExceptionType.cancel:
+        return Exception("$operation 취소됨");
+      case DioExceptionType.unknown:
+        return Exception("$operation 실패: 네트워크 연결을 확인해주세요");
+      default:
+        return Exception("$operation 실패: ${e.message}");
+    }
+  }
+
+  /// 계좌번호 포맷팅 (0000-00-0000000)
+  String formatAccountNumber(String accountNumber) {
+    final numbersOnly = accountNumber.replaceAll(RegExp(r'[^0-9]'), '');
+
+    if (numbersOnly.length >= 11) {
+      return '${numbersOnly.substring(0, 4)}-${numbersOnly.substring(4, 6)}-${numbersOnly.substring(6, 13)}';
+    } else if (numbersOnly.length >= 6) {
+      return '${numbersOnly.substring(0, 4)}-${numbersOnly.substring(4, 6)}-${numbersOnly.substring(6)}';
+    } else if (numbersOnly.length >= 4) {
+      return '${numbersOnly.substring(0, 4)}-${numbersOnly.substring(4)}';
+    }
+
+    return numbersOnly;
+  }
+
+  /// 계좌번호 유효성 검사
+  bool isValidAccountNumber(String accountNumber) {
+    final numbersOnly = accountNumber.replaceAll(RegExp(r'[^0-9]'), '');
+    return numbersOnly.length >= 10 && numbersOnly.length <= 14;
+  }
+
+  /// 비밀번호 유효성 검사 (4자리 숫자)
+  bool isValidPassword(String password) {
+    return RegExp(r'^\d{4}$').hasMatch(password);
+  }
+}
