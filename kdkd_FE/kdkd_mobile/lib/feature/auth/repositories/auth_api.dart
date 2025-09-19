@@ -192,18 +192,15 @@ class AuthApi {
       // }
       // 회원 가입 전에 SSAFY 멤버 조회하여 userKey 획득
 
-      final ssafyMemberRes = await dio.get(
+      await dio.get(
         'https://finopenapi.ssafy.io/ssafy/api/v1/member/search',
         queryParameters: {'userEmail': userEmail},
       );
-
-      final userKey = ssafyMemberRes.data['userKey'] as String;
 
       // 회원 가입
       final res = await dio.post(
         '/auth/onboard',
         data: {
-          'userKey': userKey,
           'signupToken': signupToken,
           'role': role,
           'name': name,
