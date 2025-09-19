@@ -171,7 +171,7 @@ class AuthApi {
   /// [birthdate] 생년월일 (YYYY-MM-DD)
   ///
   /// Returns [AuthModel] 회원가입 완료 후 토큰 정보
-  Future<AuthModel?> onboard({
+  Future<ExistingUserAuth?> onboard({
     required String userEmail,
     required String signupToken,
     required String role,
@@ -213,12 +213,13 @@ class AuthApi {
       // 회원가입 완료 시 토큰 저장
       if (authData is ExistingUserAuth) {
         await _localStorage.saveTokens(authData.accessToken, authData.refreshToken);
-      }
 
-      return authData;
+        return authData;
+      }
     } catch (e) {
       return null;
     }
+    return null;
   }
 }
 

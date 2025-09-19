@@ -50,13 +50,15 @@ class SignUpController extends StateNotifier<SignUpModel> {
       final authApi = ref.read(authApiProvider);
       final NewUserAuth authData = (ref.read(authStateProvider) as Success).data;
 
-      final result = await authApi.onboard(
+      final ExistingUserAuth? result = await authApi.onboard(
         userEmail: authData.email,
         signupToken: state.signupToken!,
         role: state.userRole == UserRole.parent ? 'PARENT' : 'CHILD',
         name: state.name!,
         birthdate: state.birthDate!,
       );
+
+      
 
       if (result != null && context.mounted) {
         // 회원가입 성공 시 적절한 페이지로 이동
