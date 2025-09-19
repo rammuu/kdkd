@@ -166,13 +166,15 @@ public class FcmServiceImpl implements FcmService {
     public int unregisterToken(String userUuid, UnregisterTokenRequest req) {
         var row = userDeviceTokenRepository.findByToken(req.token()).orElse(null);
         if (row != null && row.getUserUuid().equals(userUuid)) {
-            userDeviceTokenRepository.delete(row); // 최소 설계: 비활성 대신 삭제
+            userDeviceTokenRepository.delete(row);
             return 1;
         }
         return 0;
     }
 
-    // 특정 유저에게 전송
+    // 특정 유저의 모든 기기에 전송
+    @Transactional
+    @Override
     public MultiFcmResponse sendToUser(String userUuid, String title, String body)
         throws FirebaseMessagingException {
         var tokens = userDeviceTokenRepository.findByUserUuid(userUuid)
