@@ -34,15 +34,6 @@ public class CreditCardController {
         return ResponseEntity.ok(res);
     }
 
-    @Operation(summary = "신용카드 발급")
-    @PostMapping("/credit-card")
-    public ResponseEntity<ResponseEnvelope<CreateCreditCardRec>> createCreditCard(
-        @RequestBody CreateCreditCardRequest request
-    ) {
-        var res = creditCardService.createCreditCard(request);
-        return ResponseEntity.ok(res);
-    }
-
     @Operation(summary = "신용카드 상품 목록 조회")
     @GetMapping("/credit-card/list")
     public ResponseEntity<ResponseEnvelope<List<CreateCreditCardProductRec>>> inquireCreditCardList() {
