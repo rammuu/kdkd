@@ -85,4 +85,8 @@ class AuthController extends StateNotifier<UiState<AuthModel>> {
       }
     }
   }
+
+  void completeSignUp(ExistingUserAuth newState) {
+    state = Success(newState);
+  }
 }
