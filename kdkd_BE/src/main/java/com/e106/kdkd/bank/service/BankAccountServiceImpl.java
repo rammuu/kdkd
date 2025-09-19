@@ -33,12 +33,21 @@ public class BankAccountServiceImpl implements BankAccountService {
 
     @Override
     @Transactional
-    public CardIssueResponse issueCreditCardByAccountNumber(String accountNumber) {
-        // 1) 우리 DB에서 account_number가 일치하는 row 조회
+    public CardIssueResponse issueCreditCardByAccountNumber(String accountNumber, String userUuid) {
+        // 0) userKey 조회
+        String userKey = userRepository.findUserKeyByUserUuid(userUuid)
+            .orElseThrow(() -> new IllegalArgumentException("유저의 userKey를 찾을 수 없습니다. userUuid=" + userUuid));
+
+        // 1) 계좌 조회
         Account account = accountRepository.findByAccountNumber(accountNumber)
             .orElseThrow(() -> new IllegalArgumentException("계좌번호가 일치하는 계좌를 찾을 수 없습니다."));
 
-        // 2) 이미 발급된 경우 정책에 따라 처리 (여기서는 기존 정보 반환)
+        // (선택) 소유자 검증
+        if (account.getUser() == null || !userUuid.equals(account.getUser().getUserUuid())) {
+            throw new IllegalArgumentException("해당 계좌의 소유자가 아닙니다.");
+        }
+
+        // 2) 이미 발급됐다면 그대로 반환
         if (account.getVirtualCard() != null && !account.getVirtualCard().isEmpty()) {
             return CardIssueResponse.builder()
                 .cardNo(account.getVirtualCard())
@@ -46,24 +55,25 @@ public class BankAccountServiceImpl implements BankAccountService {
                 .build();
         }
 
-        // 3) SSAFY 카드 발급 요청 바디 구성
+        // 3) 외부 API 요청 바디
         CreateCreditCardRequest ssafyReq = CreateCreditCardRequest.builder()
-            .cardUniqueNo(defaultCardUniqueNo)           // ENV 고정
-            .withdrawalDate(defaultWithdrawalDate)      // "1" 고정
-            .withdrawalAccountNo(account.getAccountNumber()) // DB의 계좌번호 사용
+            .cardUniqueNo(defaultCardUniqueNo)
+            .withdrawalDate(defaultWithdrawalDate)
+            .withdrawalAccountNo(account.getAccountNumber())
             .build();
 
-        // 4) 외부 API 호출
-        ResponseEnvelope<CreateCreditCardRec> ssafyResp = creditCardService.createCreditCard(
-            ssafyReq);
+        // 4) 외부 API 호출 (userKey 전달)
+        ResponseEnvelope<CreateCreditCardRec> ssafyResp =
+            creditCardService.createCreditCard(ssafyReq, userKey);
+
         CreateCreditCardRec rec = ssafyResp.getREC();
 
-        // 5) 우리 DB 업데이트 (암호화 컨버터가 있으면 평문 set → VARBINARY 저장)
+        // 5) DB 업데이트
         account.setVirtualCard(rec.getCardNo());
         account.setVirtualCardCvc(rec.getCvc());
         accountRepository.save(account);
 
-        // 6) 응답 반환
+        // 6) 응답
         return CardIssueResponse.builder()
             .cardNo(rec.getCardNo())
             .cvc(rec.getCvc())
@@ -77,7 +87,7 @@ public class BankAccountServiceImpl implements BankAccountService {
         User user = userRepository.findById(request.getUserUuid())
             .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 userUuid 입니다."));
 
-        // 2) Account 엔티티 생성 (totalUsePayment = 0)
+        // 2) Account 생성
         Account account = Account.builder()
             .user(user)
             .accountNumber(request.getAccountNumber())
@@ -97,7 +107,6 @@ public class BankAccountServiceImpl implements BankAccountService {
                 .build();
 
         } catch (DataIntegrityViolationException e) {
-            // UNIQUE 제약(계좌번호 중복 등) 충돌 케이스 처리
             throw new IllegalStateException("이미 존재하는 계좌번호입니다.", e);
         }
     }

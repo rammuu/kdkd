@@ -18,7 +18,7 @@ public interface CreditCardService {
 
     ResponseEnvelope<List<CreateCreditCardProductRec>> inquireCreditCardList();
 
-    ResponseEnvelope<CreateCreditCardRec> createCreditCard(CreateCreditCardRequest request);
+    ResponseEnvelope<CreateCreditCardRec> createCreditCard(CreateCreditCardRequest request, String userKey);
 
     ResponseEnvelope<List<SignUpCreditCardRec>> inquireSignUpCreditCardList();
 }

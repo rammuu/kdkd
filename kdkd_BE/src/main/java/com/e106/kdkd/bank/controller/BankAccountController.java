@@ -5,11 +5,15 @@ import com.e106.kdkd.bank.dto.AccountCreateResponse;
 import com.e106.kdkd.bank.dto.CardIssueByNumberRequest;
 import com.e106.kdkd.bank.dto.CardIssueResponse;
 import com.e106.kdkd.bank.service.BankAccountService;
+import com.e106.kdkd.global.security.CustomPrincipal;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -24,13 +28,12 @@ public class BankAccountController {
     private final BankAccountService bankAccountService;
 
     @PostMapping("/account-first")
-    @Operation(summary = "계좌에 카드 발급/매핑 2단계 (accountNumber로 조회)")
-    public ResponseEntity<CardIssueResponse> issueCardByAccountNumber(
-        @Valid @RequestBody CardIssueByNumberRequest request
-    ) {
-        CardIssueResponse resp = bankAccountService.issueCreditCardByAccountNumber(
-            request.getAccountNumber());
-        return ResponseEntity.ok(resp);
+    public ResponseEntity<CardIssueResponse> issueCardByAccountNumber(@Valid @RequestBody CardIssueByNumberRequest request, @AuthenticationPrincipal CustomPrincipal principal
+        ) {
+        String userUuid = principal.userUuid();
+        return ResponseEntity.ok(
+            bankAccountService.issueCreditCardByAccountNumber(request.getAccountNumber(), userUuid)
+        );
     }
 
     @PostMapping("/account-second")
