@@ -10,8 +10,8 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class ToSingleRequest {
 
-    @NotNull(message = "수신자 UUID를 입력해 주세요.")
-    private String userUuid;
+    @NotNull(message = "기기 등록 토큰을 입력해 주세요.")
+    private String registrationToken;
 
     @NotNull(message = "알림 제목을 입력해 주세요.")
     private String title;

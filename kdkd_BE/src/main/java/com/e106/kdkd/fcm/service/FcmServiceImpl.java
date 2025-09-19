@@ -59,12 +59,8 @@ public class FcmServiceImpl implements FcmService {
             .setAps(Aps.builder().build())
             .build();
 
-        UserDeviceToken token = userDeviceTokenRepository.findUserDeviceTokenByUserUuid(
-                req.getUserUuid())
-            .orElseThrow(() -> new IllegalArgumentException("토큰을 찾을 수 없습니다"));
-
         Message message = Message.builder()
-            .setToken(token.getToken())
+            .setToken(req.getRegistrationToken())
             .setNotification(notification)
             .setAndroidConfig(android)
             .setApnsConfig(apns)
@@ -172,7 +168,7 @@ public class FcmServiceImpl implements FcmService {
         return 0;
     }
 
-    // 특정 유저의 모든 기기에 전송
+    // 특정 유저에게 전송
     @Transactional
     @Override
     public MultiFcmResponse sendToUser(String userUuid, String title, String body)
