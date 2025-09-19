@@ -200,7 +200,7 @@ class _CustomTextFieldWithLabelState extends State<CustomTextFieldWithLabel> {
               readOnly: widget.readOnly,
               keyboardType: widget.keyboardType,
               obscureText: isPassword ? true : widget.obscureText,
-              maxLength: isPassword ? 4 : widget.maxLines,
+              maxLength: isPassword ? 4 : null,
               maxLines: widget.maxLines,
               height: widget.maxLines > 1 ? (widget.maxLines * 20.0 + 20) : 40,
             ),

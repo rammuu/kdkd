@@ -1,17 +1,18 @@
 package com.e106.kdkd.parents.controller;
 
-import com.e106.kdkd.global.util.JWTService;
+import com.e106.kdkd.children.dto.response.PaymentResponse;
+import com.e106.kdkd.children.service.ChildrenService;
 import com.e106.kdkd.parents.dto.response.ChildAccount;
-import com.e106.kdkd.parents.dto.response.ChildPayment;
 import com.e106.kdkd.parents.dto.response.ChildPaymentDetail;
 import com.e106.kdkd.parents.service.ParentService;
 import io.swagger.v3.oas.annotations.Hidden;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -28,7 +29,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class ParentController {
 
     private final ParentService parentService;
-    private final JWTService jwtService;
+    private final ChildrenService childrenService;
 
     @GetMapping("/children/accounts")
     @Operation(summary = "자녀 계좌 목록 조회")
@@ -44,18 +45,22 @@ public class ParentController {
 
     @GetMapping("/parents/{childUuid}/payments")
     @Operation(summary = "자녀 결제 내역 조회")
-    public ResponseEntity<List<ChildPayment>> getChildPayments(
+    public ResponseEntity<PaymentResponse> getChildPayments(
         @PathVariable String childUuid,
-        @RequestParam LocalDate date,
+        @RequestParam @DateTimeFormat(pattern = "yyyyMM") YearMonth month,
+        @RequestParam int pageNum,
+        @RequestParam int display,
         @AuthenticationPrincipal Object principal
     ) {
         String parentUuid = principal.toString();
         log.debug("자녀 부모 연결 관계 검증");
         parentService.isLinked(parentUuid, childUuid);
         log.debug("자녀 결제 내역 조회");
-        List<ChildPayment> childPayments = parentService.queryChildPayments(childUuid, date);
 
-        return ResponseEntity.ok(childPayments);
+        PaymentResponse paymentResponse = childrenService.getPayments(childUuid, month.atDay(1),
+            pageNum, display);
+
+        return ResponseEntity.ok(paymentResponse);
     }
 
     @GetMapping("/parents/{childUuid}/payments/{accountItemSeq}")

@@ -1,15 +1,11 @@
 package com.e106.kdkd.missions.service;
 
-import com.e106.kdkd.global.common.entity.Alert;
 import com.e106.kdkd.global.common.entity.Mission;
 import com.e106.kdkd.global.common.entity.ParentRelation;
-import com.e106.kdkd.global.common.entity.User;
 import com.e106.kdkd.global.common.enums.MissionStatus;
 import com.e106.kdkd.global.exception.ResourceNotFoundException;
-import com.e106.kdkd.global.exception.UserNotFoundException;
 import com.e106.kdkd.global.repository.AlertRepository;
 import com.e106.kdkd.missions.dto.request.RequestMissionInfo;
-import com.e106.kdkd.missions.dto.response.MissionDetail;
 import com.e106.kdkd.missions.dto.response.MissionInfo;
 import com.e106.kdkd.missions.repository.MissionRepository;
 import com.e106.kdkd.parents.repository.ParentRelationRepository;
@@ -72,14 +68,13 @@ public class MissionServiceImpl implements MissionService {
         List<Mission> missions = missionRepository.findAllByRelation_RelationUuid(
             parentRelation.getRelationUuid());
 
-        LocalDateTime now = LocalDateTime.now();
         int changed = 0;
 
         log.debug("Mission Status 갱신 및 MissionInfo 리스트 생성");
         List<MissionInfo> missionInfoList = new ArrayList<>();
         for (Mission m : missions) {
             if (m.getEndAt() != null
-                && m.getEndAt().isBefore(now)
+                && m.getEndAt().isBefore(LocalDateTime.now())
                 && (m.getStatus() == MissionStatus.IN_PROGRESS)) {
                 m.setStatus(MissionStatus.FAILED);
             }
@@ -89,50 +84,6 @@ public class MissionServiceImpl implements MissionService {
         log.debug("만료로 전환된 미션 수: {}", changed);
 
         return missionInfoList;
-    }
-
-    @Override
-    public MissionDetail queryMissionDetail(String missionUuid) {
-        log.debug("미션 조회");
-        Mission mission = missionRepository.findById(missionUuid).orElseThrow(
-            () -> new IllegalArgumentException("존재하지 않는 mission입니다."));
-        MissionDetail missionDetail = new MissionDetail(mission);
-        return missionDetail;
-    }
-
-    @Transactional
-    @Override
-    public void requestMissionSuccess(String childUuid, String missionUuid) {
-        log.debug(" 미션 조회");
-        Mission mission = missionRepository.findById(missionUuid).orElseThrow(
-            () -> new IllegalArgumentException("존재하지 않는 미션입니다."));
-
-        log.debug("미션 status 검증");
-        if (mission.getStatus() != MissionStatus.IN_PROGRESS) {
-            throw new IllegalArgumentException("미션 완료 요청 보낼 수 없는 Status입니다.");
-        }
-
-        log.debug("해당 child User 객체 조회");
-        User child = userRepository.findById(childUuid).orElseThrow(
-            () -> new UserNotFoundException("해당 child는 존재하지 않는 유저입니다."));
-
-        log.debug("ParentRelation 조회");
-        ParentRelation parentRelation = parentRelationRepository.findByChild_UserUuid(childUuid);
-
-        String content =
-            "자녀 " + child.getName() + "님이 미션(" + mission.getMissionTitle() + ") 승인 요청을 하였습니다.";
-
-        log.debug("alert 초기화");
-        Alert alert = Alert.builder()
-            .alertUuid(UUID.randomUUID().toString())
-            .sender(child)
-            .receiver(parentRelation.getParent())
-            .content(content)
-            .createdAt(LocalDateTime.now())
-            .build();
-
-        log.debug("alert db 저장");
-        alertRepository.save(alert);
     }
 
     @Transactional

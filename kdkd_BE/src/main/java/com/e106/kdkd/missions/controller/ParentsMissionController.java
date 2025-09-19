@@ -1,7 +1,6 @@
 package com.e106.kdkd.missions.controller;
 
 import com.e106.kdkd.missions.dto.request.RequestMissionInfo;
-import com.e106.kdkd.missions.dto.response.MissionDetail;
 import com.e106.kdkd.missions.dto.response.MissionInfo;
 import com.e106.kdkd.missions.service.MissionService;
 import com.e106.kdkd.parents.service.ParentService;
@@ -64,16 +63,6 @@ public class ParentsMissionController {
         return ResponseEntity.ok(missionInfoList);
     }
 
-
-    @GetMapping("/{missionUuid}/detail")
-    @Operation(summary = "미션 상세 정보 조회 API")
-    public ResponseEntity<MissionDetail> getMissionDetail(
-        @PathVariable String missionUuid
-    ) {
-        log.debug("미션 상세 정보 조회 수행");
-        MissionDetail missionDetail = missionService.queryMissionDetail(missionUuid);
-        return ResponseEntity.ok(missionDetail);
-    }
 
     @Hidden
     @PostMapping("/{missionUuid}/success")
