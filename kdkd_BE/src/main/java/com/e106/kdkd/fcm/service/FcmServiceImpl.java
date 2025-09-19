@@ -33,7 +33,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 public class FcmServiceImpl implements FcmService {
 
-    private static final String ANDROID_CHANNEL_ID = "FCM Channel";
+    private static final String ANDROID_CHANNEL_ID = "high_importance_channel";
 
     private final FirebaseMessaging firebaseMessaging;
     private final UserDeviceTokenRepository userDeviceTokenRepository;
@@ -59,8 +59,12 @@ public class FcmServiceImpl implements FcmService {
             .setAps(Aps.builder().build())
             .build();
 
+        UserDeviceToken token = userDeviceTokenRepository.findUserDeviceTokenByUserUuid(
+                req.getUserUuid())
+            .orElseThrow(() -> new IllegalArgumentException("토큰을 찾을 수 없습니다"));
+
         Message message = Message.builder()
-            .setToken(req.getRegistrationToken())
+            .setToken(token.getToken())
             .setNotification(notification)
             .setAndroidConfig(android)
             .setApnsConfig(apns)
