@@ -1,4 +1,3 @@
-// 계좌 등록 폼 상태 관리
 class AccountFormState {
   final String bank;
   final String accountNumber;
@@ -38,4 +37,17 @@ class AccountFormState {
       bank.isNotEmpty &&
       accountNumber.replaceAll(RegExp(r'[^0-9]'), '').length >= 10 &&
       password.length == 4;
+
+  @override
+  String toString() {
+    return 'AccountFormState('
+        'bank: $bank, '
+        'accountNumber: $accountNumber, '
+        'password: $password, '
+        'isLoading: $isLoading, '
+        'error: $error, '
+        'isRegistered: $isRegistered, '
+        'isValid: $isValid'
+        ')';
+  }
 }

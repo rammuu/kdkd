@@ -62,14 +62,16 @@ class AuthController extends StateNotifier<UiState<AuthModel>> {
 
       final profileState = ref.read(profileProvider);
 
+      print('loadprofileandroute : $profileState');
+
       profileState.when(
         idle: () {},
         loading: () {},
         success: (profile, isFallback, fromCache) {
           if (context.mounted) {
-            if (profile is ParentProfile) {
+            if (profile.r == role.PARENT) {
               context.go(AppRoutes.parentRoot);
-            } else if (profile is ChildProfile) {
+            } else {
               context.go(AppRoutes.childRoot);
             }
           }

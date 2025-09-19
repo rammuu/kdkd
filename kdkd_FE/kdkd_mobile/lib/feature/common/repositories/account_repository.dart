@@ -12,13 +12,14 @@ class AccountRepository {
   static const String _accountSecondPath = "/accounts/account-second";
 
   /// 아이 계좌 등록 (POST /accounts/account-first)
-  Future<AccountRegisterResponse> registerChildAccount({
+  Future<bool> registerChildAccount({
     required String userUuid,
     required String accountNumber,
     required String accountPassword,
     required String bankName,
   }) async {
     try {
+      // 1
       final request = AccountRegisterRequest(
         userUuid: userUuid,
         accountNumber: accountNumber,
@@ -26,15 +27,20 @@ class AccountRepository {
         bankName: bankName,
       );
 
-      final response = await _dio.post(
-        _accountFirstPath,
+      await _dio.post(
+        _accountSecondPath,
         data: request.toJson(),
       );
 
-      return AccountRegisterResponse.fromJson(response.data);
+      // 2
+      await _dio.post(_accountFirstPath, data: {accountNumber: accountNumber});
+
+      return true;
+      // return AccountRegisterResponse.fromJson(response.data);
     } on DioException catch (e) {
       throw _handleDioException(e, "계좌 등록");
     } catch (e) {
+      return false;
       throw Exception("알 수 없는 에러 발생 (계좌 등록): $e");
     }
   }

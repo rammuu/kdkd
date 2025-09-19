@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kdkd_mobile/common/state/ui_state.dart';
 import 'package:kdkd_mobile/core/network/dio_client.dart';
 import 'package:kdkd_mobile/feature/auth/providers/profile_provider.dart';
-import 'package:kdkd_mobile/feature/common/models/account_register_response.dart';
 import 'package:kdkd_mobile/feature/common/models/account_state.dart';
 import 'package:kdkd_mobile/feature/common/repositories/account_repository.dart';
 
@@ -44,13 +43,15 @@ class AccountFormNotifier extends StateNotifier<AccountFormState> {
 
   /// 계좌 등록 실행
   Future<bool> registerAccount() async {
+    print(state.toString());
     if (!state.isValid) {
       state = state.copyWith(error: "모든 정보를 올바르게 입력해주세요");
       return false;
     }
-
+    print(2);
     state = state.copyWith(isLoading: true, error: null);
 
+    print(3);
     try {
       // 현재 사용자 UUID 가져오기
       final profileState = _ref.read(profileProvider);
@@ -60,40 +61,27 @@ class AccountFormNotifier extends StateNotifier<AccountFormState> {
         idle: () => userUuid = null,
         loading: () => userUuid = null,
         success: (profile, _, __) {
+          print(profile);
           userUuid = profile.uuid;
         },
         failure: (_, __) => userUuid = null,
       );
 
+      print(userUuid);
+
       if (userUuid == null) {
         throw Exception("사용자 정보를 찾을 수 없습니다");
       }
 
-      final response = await _repository.registerChildAccount(
+      final bool response = await _repository.registerChildAccount(
         userUuid: userUuid!,
         accountNumber: state.accountNumber.replaceAll(RegExp(r'[^0-9]'), ''),
         accountPassword: state.password,
         bankName: state.bank,
       );
 
-      if (response.success) {
-        state = state.copyWith(
-          isLoading: false,
-          isRegistered: true,
-        );
-        return true;
-      } else {
-        state = state.copyWith(
-          isLoading: false,
-          error: response.message,
-        );
-        return false;
-      }
+      return response;
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: e.toString().replaceFirst('Exception: ', ''),
-      );
       return false;
     }
   }
@@ -142,14 +130,13 @@ final accountFormProvider =
 });
 
 // 계좌 등록 결과 상태 관리 (UiState 패턴 사용)
-final accountRegistrationProvider = StateNotifierProvider<
-    AccountRegistrationNotifier, UiState<AccountRegisterResponse>>((ref) {
+final accountRegistrationProvider =
+    StateNotifierProvider<AccountRegistrationNotifier, UiState<bool>>((ref) {
   final repository = ref.watch(accountRepositoryProvider);
   return AccountRegistrationNotifier(repository, ref);
 });
 
-class AccountRegistrationNotifier
-    extends StateNotifier<UiState<AccountRegisterResponse>> {
+class AccountRegistrationNotifier extends StateNotifier<UiState<bool>> {
   final AccountRepository _repository;
   final Ref _ref;
 

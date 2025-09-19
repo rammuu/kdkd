@@ -116,7 +116,9 @@ class _RegisterAccountPageState extends ConsumerState<RegisterAccountPage> {
                     keyboardType: TextInputType.number,
                     obscureText: true,
                     inputFormatType: InputFormatType.password,
-                    onChanged: (value) {},
+                    onChanged: (value) {
+                      ref.read(accountFormProvider.notifier).setPassword(value);
+                    },
                   ),
                 ),
               ),
