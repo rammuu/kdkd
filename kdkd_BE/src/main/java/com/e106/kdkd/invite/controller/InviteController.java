@@ -12,8 +12,8 @@ public class InviteController {
 //    @Operation(summary = "부모 코드 생성 API")
 //    @PostMapping("/code")
 //    public ResponseEntity<CreateInviteCodeResponse> create(
-//        @AuthenticationPrincipal Object principal) {
-//        String parentUuid = principal.toString();
+//        @AuthenticationPrincipal CustomPrincipal principal) {
+//        String parentUuid = principal.userUuid();
 //        return ResponseEntity.ok(service.createCode(parentUuid, 600L));
 //    }
 //
@@ -21,8 +21,8 @@ public class InviteController {
 //    @Operation(summary = "부모 코드 입력으로 자녀 등록 API")
 //    @PostMapping("/activate")
 //    public ResponseEntity<ActivateInviteResponse> activate(@RequestParam String code,
-//        @AuthenticationPrincipal Object principal) {
-//        String childUuid = principal.toString();
+//        @AuthenticationPrincipal CustomPrincipal principal) {
+//        String childUuid = principal.userUuid());
 //        return ResponseEntity.ok(service.activate(code, childUuid));
 //    }
 }

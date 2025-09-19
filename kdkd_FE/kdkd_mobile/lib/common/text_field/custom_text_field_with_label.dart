@@ -35,7 +35,8 @@ class CustomTextFieldWithLabel extends StatefulWidget {
   final String? suffix;
 
   @override
-  State<CustomTextFieldWithLabel> createState() => _CustomTextFieldWithLabelState();
+  State<CustomTextFieldWithLabel> createState() =>
+      _CustomTextFieldWithLabelState();
 }
 
 class _CustomTextFieldWithLabelState extends State<CustomTextFieldWithLabel> {
@@ -47,7 +48,9 @@ class _CustomTextFieldWithLabelState extends State<CustomTextFieldWithLabel> {
     super.initState();
     if (widget.controller == null) {
       String initialValue = widget.value ?? '';
-      if (widget.autoFormat && widget.inputFormatType != null && initialValue.isNotEmpty) {
+      if (widget.autoFormat &&
+          widget.inputFormatType != null &&
+          initialValue.isNotEmpty) {
         initialValue = _formatInput(initialValue);
       }
       _internalController = TextEditingController(text: initialValue);
@@ -63,7 +66,9 @@ class _CustomTextFieldWithLabelState extends State<CustomTextFieldWithLabel> {
     super.didUpdateWidget(oldWidget);
     if (widget.value != oldWidget.value && _isUsingInternalController) {
       String newValue = widget.value ?? '';
-      if (widget.autoFormat && widget.inputFormatType != null && newValue.isNotEmpty) {
+      if (widget.autoFormat &&
+          widget.inputFormatType != null &&
+          newValue.isNotEmpty) {
         newValue = _formatInput(newValue);
       }
       _internalController.text = newValue;
@@ -147,7 +152,8 @@ class _CustomTextFieldWithLabelState extends State<CustomTextFieldWithLabel> {
   }
 
   void _handleTextChange(String value) {
-    if (!widget.autoFormat && _getInputFormatType() != InputFormatType.password) {
+    if (!widget.autoFormat &&
+        _getInputFormatType() != InputFormatType.password) {
       widget.onChanged?.call(value);
       return;
     }
@@ -180,7 +186,9 @@ class _CustomTextFieldWithLabelState extends State<CustomTextFieldWithLabel> {
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      crossAxisAlignment: widget.maxLines > 1 ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+      crossAxisAlignment: widget.maxLines > 1
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.center,
       children: [
         Text(
           widget.title,

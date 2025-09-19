@@ -151,14 +151,16 @@ class _ChildMainPageState extends ConsumerState<ChildMainPage> {
                       child: AspectRatio(
                         aspectRatio: 148 / 216,
                         child: transactionState.when(
-                          success: (data, isFallback, fromCache) => MonthlyAndExpenseCardWidget(
+                          success: (data, isFallback, fromCache) =>
+                              MonthlyAndExpenseCardWidget(
                             isParent: false,
                             recentTransactions: data.list.take(5).toList(),
                           ),
                           loading: () => const MonthlyAndExpenseCardWidget(
                             isParent: false,
                           ),
-                          failure: (error, message) => const MonthlyAndExpenseCardWidget(
+                          failure: (error, message) =>
+                              const MonthlyAndExpenseCardWidget(
                             isParent: false,
                           ),
                           idle: () => const MonthlyAndExpenseCardWidget(
@@ -216,7 +218,7 @@ class _ChildMainPageState extends ConsumerState<ChildMainPage> {
                 idle: () => _buildDefaultContent(),
                 loading: () => const Center(child: CircularProgressIndicator()),
                 success: (profile, isFallback, fromCache) {
-                  if (profile is ChildProfile && profile.parentUuid == null) {
+                  if (profile.r == role.CHILD) {
                     // 부모가 등록되지 않은 경우
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.center,

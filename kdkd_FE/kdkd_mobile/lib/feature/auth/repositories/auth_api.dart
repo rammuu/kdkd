@@ -171,7 +171,7 @@ class AuthApi {
   /// [birthdate] 생년월일 (YYYY-MM-DD)
   ///
   /// Returns [AuthModel] 회원가입 완료 후 토큰 정보
-  Future<AuthModel?> onboard({
+  Future<ExistingUserAuth?> onboard({
     required String userEmail,
     required String signupToken,
     required String role,
@@ -192,18 +192,15 @@ class AuthApi {
       // }
       // 회원 가입 전에 SSAFY 멤버 조회하여 userKey 획득
 
-      final ssafyMemberRes = await dio.get(
+      await dio.get(
         'https://finopenapi.ssafy.io/ssafy/api/v1/member/search',
         queryParameters: {'userEmail': userEmail},
       );
-
-      final userKey = ssafyMemberRes.data['userKey'] as String;
 
       // 회원 가입
       final res = await dio.post(
         '/auth/onboard',
         data: {
-          'userKey': userKey,
           'signupToken': signupToken,
           'role': role,
           'name': name,
@@ -216,12 +213,13 @@ class AuthApi {
       // 회원가입 완료 시 토큰 저장
       if (authData is ExistingUserAuth) {
         await _localStorage.saveTokens(authData.accessToken, authData.refreshToken);
-      }
 
-      return authData;
+        return authData;
+      }
     } catch (e) {
       return null;
     }
+    return null;
   }
 }
 

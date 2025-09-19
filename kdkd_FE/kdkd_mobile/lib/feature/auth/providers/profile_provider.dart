@@ -3,7 +3,8 @@ import 'package:kdkd_mobile/common/state/ui_state.dart';
 import 'package:kdkd_mobile/feature/auth/models/profile_model.dart';
 import 'package:kdkd_mobile/feature/auth/repositories/profile_api.dart';
 
-final profileProvider = StateNotifierProvider<ProfileController, UiState<Profile>>(
+final profileProvider =
+    StateNotifierProvider<ProfileController, UiState<Profile>>(
   (ref) => ProfileController(ref),
 );
 
@@ -18,7 +19,10 @@ class ProfileController extends StateNotifier<UiState<Profile>> {
       final profileApi = ref.read(profileApiProvider);
       final profile = await profileApi.getMyProfile();
 
+      print('12313123131231 : $profile');
+
       if (profile != null) {
+        print('123123123412412414 : 프로필 업데이트 성공');
         state = Success(profile);
       } else {
         state = const Failure('프로필을 불러올 수 없습니다');
@@ -35,14 +39,14 @@ class ProfileController extends StateNotifier<UiState<Profile>> {
   bool get isParent => state.when(
         idle: () => false,
         loading: () => false,
-        success: (profile, isFallback, fromCache) => profile is ParentProfile,
+        success: (profile, isFallback, fromCache) => profile.r == role.PARENT,
         failure: (error, message) => false,
       );
 
-  bool get isChild => state.when(
-        idle: () => false,
-        loading: () => false,
-        success: (profile, isFallback, fromCache) => profile is ChildProfile,
-        failure: (error, message) => false,
+  String get uuid => state.when(
+        idle: () => '',
+        loading: () => '',
+        success: (profile, isFallback, fromCache) => profile.uuid,
+        failure: (error, message) => '',
       );
 }

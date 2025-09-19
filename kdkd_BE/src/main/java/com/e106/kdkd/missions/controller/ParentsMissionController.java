@@ -1,5 +1,6 @@
 package com.e106.kdkd.missions.controller;
 
+import com.e106.kdkd.global.security.CustomPrincipal;
 import com.e106.kdkd.missions.dto.request.RequestMissionInfo;
 import com.e106.kdkd.missions.dto.response.MissionInfo;
 import com.e106.kdkd.missions.service.MissionService;
@@ -38,9 +39,9 @@ public class ParentsMissionController {
     @Operation(summary = "미션 등록 API")
     public ResponseEntity<String> createMission(
         @Valid @RequestBody RequestMissionInfo requestMissionInfo,
-        @AuthenticationPrincipal Object principal
+        @AuthenticationPrincipal CustomPrincipal principal
     ) {
-        String parentUuid = principal.toString();
+        String parentUuid = principal.userUuid();
 
         log.debug("미션 등록 수행");
         missionService.createMission(parentUuid, requestMissionInfo);
@@ -51,9 +52,9 @@ public class ParentsMissionController {
     @Operation(summary = "부모가 자녀의 미션 목록 조회 API")
     public ResponseEntity<List<MissionInfo>> getMissionsFromParent(
         @RequestParam String childUuid,
-        @AuthenticationPrincipal Object principal
+        @AuthenticationPrincipal CustomPrincipal principal
     ) {
-        String parentUuid = principal.toString();
+        String parentUuid = principal.userUuid();
 
         log.debug("부모 자녀 연결 관계 확인");
         parentService.checkRelation(parentUuid, childUuid);

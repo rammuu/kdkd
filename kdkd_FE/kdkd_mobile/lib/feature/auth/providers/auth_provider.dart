@@ -10,7 +10,8 @@ import 'package:kdkd_mobile/feature/auth/repositories/auth_api.dart';
 import 'package:kdkd_mobile/feature/common/repositories/fcm_api.dart';
 import 'package:kdkd_mobile/routes/app_routes.dart';
 
-final authStateProvider = StateNotifierProvider<AuthController, UiState<AuthModel>>(
+final authStateProvider =
+    StateNotifierProvider<AuthController, UiState<AuthModel>>(
   (ref) => AuthController(ref),
 );
 
@@ -61,14 +62,16 @@ class AuthController extends StateNotifier<UiState<AuthModel>> {
 
       final profileState = ref.read(profileProvider);
 
+      print('loadprofileandroute : $profileState');
+
       profileState.when(
         idle: () {},
         loading: () {},
         success: (profile, isFallback, fromCache) {
           if (context.mounted) {
-            if (profile is ParentProfile) {
+            if (profile.r == role.PARENT) {
               context.go(AppRoutes.parentRoot);
-            } else if (profile is ChildProfile) {
+            } else {
               context.go(AppRoutes.childRoot);
             }
           }
@@ -84,5 +87,9 @@ class AuthController extends StateNotifier<UiState<AuthModel>> {
         context.go(AppRoutes.test);
       }
     }
+  }
+
+  void completeSignUp(ExistingUserAuth newState) {
+    state = Success(newState);
   }
 }
