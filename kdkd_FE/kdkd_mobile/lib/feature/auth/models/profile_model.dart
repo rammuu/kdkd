@@ -3,92 +3,96 @@ enum role {
   CHILD,
 }
 
-abstract class Profile {
+class Profile {
+  final role r;
+  final String email;
   final String uuid;
-  final String name;
+  final String? name;
   final String? profileImageUrl;
-  final int age;
-  final DateTime birthdate;
-  final String? accountNumber;
+  final int? age;
+  final DateTime? birthdate;
 
   const Profile({
+    required this.r,
+    required this.email,
     required this.uuid,
-    required this.name,
+    this.name,
     this.profileImageUrl,
-    required this.age,
-    required this.birthdate,
-    this.accountNumber,
+    this.age,
+    this.birthdate,
   });
 
-  Map<String, dynamic> toJson();
-}
+  factory Profile.fromJson(Map<String, dynamic> json) {
+    return Profile(
+      r: role.values.firstWhere((e) => e.name == json['role']),
+      email: json['email'],
+      uuid: json['uuid'],
+      name: json['name'],
+      profileImageUrl: json['profileImageUrl'],
+      age: json['age'],
+      birthdate:
+          json['birthdate'] != null ? DateTime.parse(json['birthdate']) : null,
+    );
+  }
 
-class ChildProfile extends Profile {
-  final String? parentUuid;
+  Map<String, dynamic> toJson() {
+    return {
+      'role': r.name,
+      'email': email,
+      'uuid': uuid,
+      'name': name,
+      'profileImageUrl': profileImageUrl,
+      'age': age,
+      'birthdate': birthdate?.toIso8601String(),
+    };
+  }
 
-  const ChildProfile({
-    required super.uuid,
-    required super.name,
-    super.profileImageUrl,
-    required super.age,
-    required super.birthdate,
-    super.accountNumber,
-    this.parentUuid,
-  });
-
-  factory ChildProfile.fromJson(Map<String, dynamic> json) => ChildProfile(
-        uuid: json['uuid'] as String,
-        name: json['name'] as String,
-        profileImageUrl: json['profileImageUrl'] as String?,
-        age: (json['age'] as num).toInt(),
-        birthdate: DateTime.parse(json['birthdate'] as String),
-        accountNumber: json['accountNumber'] as String?,
-        parentUuid: json['parentUuid'] as String?,
-      );
+  Profile copyWith({
+    role? r,
+    String? email,
+    String? uuid,
+    String? name,
+    String? profileImageUrl,
+    int? age,
+    DateTime? birthdate,
+  }) {
+    return Profile(
+      r: r ?? this.r,
+      email: email ?? this.email,
+      uuid: uuid ?? this.uuid,
+      name: name ?? this.name,
+      profileImageUrl: profileImageUrl ?? this.profileImageUrl,
+      age: age ?? this.age,
+      birthdate: birthdate ?? this.birthdate,
+    );
+  }
 
   @override
-  Map<String, dynamic> toJson() => {
-        'uuid': uuid,
-        'name': name,
-        'profileImageUrl': profileImageUrl,
-        'age': age,
-        'birthdate': birthdate.toIso8601String(),
-        'accountNumber': accountNumber,
-        'parentUuid': parentUuid,
-      };
-}
-
-class ParentProfile extends Profile {
-  final List<String>? childUuids;
-
-  const ParentProfile({
-    required super.uuid,
-    required super.name,
-    super.profileImageUrl,
-    required super.age,
-    required super.birthdate,
-    super.accountNumber,
-    this.childUuids,
-  });
-
-  factory ParentProfile.fromJson(Map<String, dynamic> json) => ParentProfile(
-        uuid: json['uuid'] as String,
-        name: json['name'] as String,
-        profileImageUrl: json['profileImageUrl'] as String?,
-        age: (json['age'] as num).toInt(),
-        birthdate: DateTime.parse(json['birthdate'] as String),
-        accountNumber: json['accountNumber'] as String?,
-        childUuids: (json['childUuids'] as List<dynamic>?)?.map((e) => e as String).toList(),
-      );
+  String toString() {
+    return 'Profile(r: $r, email: $email, uuid: $uuid, name: $name, profileImageUrl: $profileImageUrl, age: $age, birthdate: $birthdate)';
+  }
 
   @override
-  Map<String, dynamic> toJson() => {
-        'uuid': uuid,
-        'name': name,
-        'profileImageUrl': profileImageUrl,
-        'age': age,
-        'birthdate': birthdate.toIso8601String(),
-        'accountNumber': accountNumber,
-        'childUuids': childUuids,
-      };
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is Profile &&
+        other.r == r &&
+        other.email == email &&
+        other.uuid == uuid &&
+        other.name == name &&
+        other.profileImageUrl == profileImageUrl &&
+        other.age == age &&
+        other.birthdate == birthdate;
+  }
+
+  @override
+  int get hashCode {
+    return r.hashCode ^
+        email.hashCode ^
+        uuid.hashCode ^
+        name.hashCode ^
+        profileImageUrl.hashCode ^
+        age.hashCode ^
+        birthdate.hashCode;
+  }
 }
