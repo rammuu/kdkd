@@ -17,8 +17,7 @@ public class JWTService {
 
     private final Key key;
     private final long accessExpMs;
-
-
+    
     public JWTService(@Value("${APP_JWT_SECRET}") String secret,
         @Value("${APP_JWT_ACCESS_EXP_MS:900000}") long accessExpMs) {
         this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));

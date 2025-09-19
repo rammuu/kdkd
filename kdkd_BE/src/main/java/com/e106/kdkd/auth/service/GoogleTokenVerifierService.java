@@ -42,7 +42,6 @@ public class GoogleTokenVerifierService {
 
     @PostConstruct
     public void init() {
-        // parse CSV into list, trim entries
         if (googleClientIdsCsv != null && !googleClientIdsCsv.isBlank()) {
             allowedAudiences = Arrays.stream(googleClientIdsCsv.split(","))
                 .map(String::trim)
@@ -67,7 +66,7 @@ public class GoogleTokenVerifierService {
             verifier = new GoogleIdTokenVerifier.Builder(new NetHttpTransport(),
                 JacksonFactory.getDefaultInstance())
                 .setAudience(new ArrayList<>(allowedAudiences))
-                .build(); // try again (best-effort)
+                .build();
         }
     }
 
@@ -84,8 +83,6 @@ public class GoogleTokenVerifierService {
         // Google client 라이브러리의 verify() 사용
         GoogleIdToken idToken = verifier.verify(idTokenString);
         if (idToken == null) {
-            // verifier returned null -> give helpful diagnostic info
-            // try to decode minimal claims to give more info (safe: don't log full token)
             try {
                 GoogleIdToken.Payload tmp = GoogleIdToken.parse(JacksonFactory.getDefaultInstance(),
                     idTokenString).getPayload();

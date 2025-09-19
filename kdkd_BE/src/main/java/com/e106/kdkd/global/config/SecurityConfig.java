@@ -53,13 +53,17 @@ public class SecurityConfig {
                         "/v3/api-docs/**",
                         "/swagger-ui.html",
                         "/api/ssafy/**"          // ← Swagger로 테스트할 프록시 API 오픈
+
                     ).permitAll()
+                    .requestMatchers("/parent/**").hasRole("PARENT")
+                    .requestMatchers("/child/**").hasRole("CHILD")
                     .anyRequest().permitAll()    // ← 개발 동안 전부 오픈 (운영에서 변경)
 //                        // 인증 관련 엔드포인트와 OAuth 콜백은 열어둠
 //                        .requestMatchers(
 //                                "/api/auth/**",
 //                                "/api/oauth2/**",
-//                                "/api/login/oauth2/**"
+//                                "
+//                                /api/login/oauth2/**"
 //                        ).permitAll()
             )
             .httpBasic(basic -> basic.disable())   // ← 기본 인증 팝업 비활성화
