@@ -20,7 +20,7 @@ public class MissionDetail {
     private String missionContent;
     private Long reward;
     private MissionStatus missionStatus;
-    private LocalDateTime startAt;
+    private LocalDateTime createdAt;
     private LocalDateTime endAt;
 
     public MissionDetail(Mission m) {
@@ -29,7 +29,7 @@ public class MissionDetail {
         this.missionContent = m.getMissionContent();
         this.reward = m.getReward();
         this.missionStatus = m.getStatus();
-        this.startAt = m.getStartAt();
+        this.createdAt = m.getCreatedAt();
         this.endAt = m.getEndAt();
     }
 }
