@@ -7,6 +7,7 @@ import 'package:kdkd_mobile/feature/auth/models/profile_model.dart';
 import 'package:kdkd_mobile/feature/auth/providers/profile_provider.dart';
 import 'package:kdkd_mobile/feature/auth/providers/sign_up_provider.dart';
 import 'package:kdkd_mobile/feature/auth/repositories/auth_api.dart';
+import 'package:kdkd_mobile/feature/common/repositories/fcm_api.dart';
 import 'package:kdkd_mobile/routes/app_routes.dart';
 
 final authStateProvider = StateNotifierProvider<AuthController, UiState<AuthModel>>(
@@ -21,21 +22,22 @@ class AuthController extends StateNotifier<UiState<AuthModel>> {
     state = const Loading();
     try {
       final repo = ref.read(authApiProvider);
+      final fcm = ref.read(fcmApiProvider);
       final token = await repo.login(provider);
       if (token == null) {
         state = const Failure('로그인 실패 또는 취소');
       } else {
         state = Success(token);
 
-        // 로그인 성공 후 사용자 타입에 따라 라우팅
-        if (token.isExistingUser) {
+        fcm.registerFcm();
+
+        if (token is ExistingUserAuth) {
           // 기존 유저 → 프로필 정보를 가져와서 부모/자녀 확인 후 라우팅
+
           await _loadProfileAndRoute(context);
-        } else if (token.isNewUser) {
+        } else if (token is NewUserAuth) {
           // 신규 유저 → signupToken 저장 후 회원가입 첫 단계로
-          if (token.signupToken != null) {
-            ref.read(signUpProvider.notifier).setSignupToken(token.signupToken!);
-          }
+          ref.read(signUpProvider.notifier).setSignupToken(token.signupToken);
           if (context.mounted) {
             context.go(AppRoutes.signUpStep1);
           }
