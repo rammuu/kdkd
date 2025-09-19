@@ -197,10 +197,13 @@ class AuthApi {
         queryParameters: {'userEmail': userEmail},
       );
 
+      final userKey = ssafyMemberRes.data['userKey'] as String;
+
       // 회원 가입
       final res = await dio.post(
         '/auth/onboard',
         data: {
+          'userKey': userKey,
           'signupToken': signupToken,
           'role': role,
           'name': name,
