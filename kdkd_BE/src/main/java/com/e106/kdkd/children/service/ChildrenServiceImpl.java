@@ -164,6 +164,7 @@ public class ChildrenServiceImpl implements ChildrenService {
 
         return PaymentResponse.builder()
             .totalPages(page.getTotalPages())
+            .childUuid(childUuid)
             .payments(page.getContent())
             .build();
     }

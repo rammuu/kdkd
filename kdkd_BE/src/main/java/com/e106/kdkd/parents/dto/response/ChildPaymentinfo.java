@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class ChildPayment {
+public class ChildPaymentinfo {
 
     String childUuid;
     Long accountItemSeq;
@@ -19,7 +19,7 @@ public class ChildPayment {
     Long paymentBalance;
     LocalDateTime transactedAt;
 
-    public ChildPayment(AccountItem item) {
+    public ChildPaymentinfo(AccountItem item) {
         this.accountItemSeq = item.getAccountItemSeq();
         this.merchantName = item.getMerchantName();
         this.paymentBalance = item.getPaymentBalance();

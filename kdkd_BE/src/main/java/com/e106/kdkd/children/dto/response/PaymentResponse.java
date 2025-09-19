@@ -13,5 +13,6 @@ import lombok.NoArgsConstructor;
 public class PaymentResponse {
 
     int totalPages;
+    String childUuid;
     List<PaymentResponseItem> payments;
 }
