@@ -1,5 +1,6 @@
 package com.e106.kdkd.missions.controller;
 
+import com.e106.kdkd.global.security.CustomPrincipal;
 import com.e106.kdkd.missions.dto.response.MissionInfo;
 import com.e106.kdkd.missions.service.MissionService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -25,9 +26,9 @@ public class ChildrenMissionController {
     @GetMapping("/list")
     @Operation(summary = "자녀 자신의 미션 목록 조회 API")
     public ResponseEntity<List<MissionInfo>> getMissionsFromChild(
-        @AuthenticationPrincipal Object principal
+        @AuthenticationPrincipal CustomPrincipal principal
     ) {
-        String childUuid = principal.toString();
+        String childUuid = principal.userUuid();
 
         log.debug("미션 리스트 조회 수행");
         List<MissionInfo> missionInfoList = missionService.queryMissionInfoList(childUuid);

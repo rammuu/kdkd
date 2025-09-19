@@ -2,6 +2,7 @@ package com.e106.kdkd.parents.controller;
 
 import com.e106.kdkd.children.dto.response.PaymentResponse;
 import com.e106.kdkd.children.service.ChildrenService;
+import com.e106.kdkd.global.security.CustomPrincipal;
 import com.e106.kdkd.parents.dto.response.ChildAccount;
 import com.e106.kdkd.parents.dto.response.ChildPaymentDetail;
 import com.e106.kdkd.parents.service.ParentService;
@@ -34,9 +35,9 @@ public class ParentController {
     @GetMapping("/children/accounts")
     @Operation(summary = "자녀 계좌 목록 조회")
     public ResponseEntity<List<ChildAccount>> getChildAccounts(
-        @AuthenticationPrincipal Object principal
+        @AuthenticationPrincipal CustomPrincipal principal
     ) {
-        String parentUuid = principal.toString();
+        String parentUuid = principal.userUuid();
         log.debug("자녀 계좌 목록 조회");
         List<ChildAccount> childAccounts = parentService.queryChildAccounts(parentUuid);
 
@@ -50,9 +51,9 @@ public class ParentController {
         @RequestParam @DateTimeFormat(pattern = "yyyyMM") YearMonth month,
         @RequestParam int pageNum,
         @RequestParam int display,
-        @AuthenticationPrincipal Object principal
+        @AuthenticationPrincipal CustomPrincipal principal
     ) {
-        String parentUuid = principal.toString();
+        String parentUuid = principal.userUuid();
         log.debug("자녀 부모 연결 관계 검증");
         parentService.isLinked(parentUuid, childUuid);
         log.debug("자녀 결제 내역 조회");
@@ -68,9 +69,9 @@ public class ParentController {
     public ResponseEntity<ChildPaymentDetail> getChildPaymentDetail(
         @PathVariable String childUuid,
         @PathVariable Long accountItemSeq,
-        @AuthenticationPrincipal Object principal
+        @AuthenticationPrincipal CustomPrincipal principal
     ) {
-        String parentUuid = principal.toString();
+        String parentUuid = principal.userUuid();
         log.debug("자녀 부모 연결 관계 검증");
         parentService.isLinked(parentUuid, childUuid);
         log.debug("자녀 결제 내역 상세 조회");
@@ -87,9 +88,9 @@ public class ParentController {
         @PathVariable String childUuid,
         @RequestParam String year,
         @RequestParam String month,
-        @AuthenticationPrincipal Object principal
+        @AuthenticationPrincipal CustomPrincipal principal
     ) {
-        String parentUuid = principal.toString();
+        String parentUuid = principal.userUuid();
         log.debug("자녀 부모 연결 관계 검증");
         parentService.isLinked(parentUuid, childUuid);
         log.debug("자녀 소비 패턴 조회");
@@ -102,9 +103,9 @@ public class ParentController {
     @Hidden
     public ResponseEntity<?> getAiFeedback(
         @PathVariable String childUuid,
-        @AuthenticationPrincipal Object principal
+        @AuthenticationPrincipal CustomPrincipal principal
     ) {
-        String parentUuid = principal.toString();
+        String parentUuid = principal.userUuid();
         log.debug("자녀 부모 연결 관계 검증");
         parentService.isLinked(parentUuid, childUuid);
         return ResponseEntity.ok("OK");

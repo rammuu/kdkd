@@ -4,6 +4,7 @@ import com.e106.kdkd.boxes.dto.response.SaveBoxDetail;
 import com.e106.kdkd.boxes.dto.response.SaveBoxInfo;
 import com.e106.kdkd.boxes.service.SaveBoxService;
 import com.e106.kdkd.global.common.enums.BoxStatus;
+import com.e106.kdkd.global.security.CustomPrincipal;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
@@ -31,9 +32,9 @@ public class ParentsSaveBoxController {
     public ResponseEntity<List<SaveBoxInfo>> getSaveBoxInfoListByParents(
         @RequestParam String childUuid,
         @RequestParam BoxStatus boxStatus,
-        @AuthenticationPrincipal Object principal) {
+        @AuthenticationPrincipal CustomPrincipal principal) {
 
-        String parentUuid = principal.toString();
+        String parentUuid = principal.userUuid();
         log.debug("parentUuid : {}", parentUuid);
 
         List<SaveBoxInfo> saveBoxInfoList = saveBoxService.querySaveBoxInfoList(childUuid,
@@ -45,9 +46,9 @@ public class ParentsSaveBoxController {
     @Operation(summary = "모으기 상자 상세 조회 API")
     public ResponseEntity<SaveBoxDetail> getSaveBoxDetail(
         @PathVariable String boxUuid,
-        @AuthenticationPrincipal Object principal) {
+        @AuthenticationPrincipal CustomPrincipal principal) {
 
-        String userUuid = principal.toString();
+        String userUuid = principal.userUuid();
         log.debug("childUuid : {}", userUuid);
 
         SaveBoxDetail saveBoxDetail = saveBoxService.querySaveBoxDetail(boxUuid);
