@@ -9,8 +9,8 @@ import com.e106.kdkd.global.common.entity.User;
 import com.e106.kdkd.global.exception.EntityAlreadyExistsException;
 import com.e106.kdkd.global.exception.UserNotFoundException;
 import com.e106.kdkd.parents.dto.response.ChildAccount;
-import com.e106.kdkd.parents.dto.response.ChildPayment;
 import com.e106.kdkd.parents.dto.response.ChildPaymentDetail;
+import com.e106.kdkd.parents.dto.response.ChildPaymentinfo;
 import com.e106.kdkd.parents.exception.RelationNotFoundException;
 import com.e106.kdkd.parents.repository.ParentRelationRepository;
 import com.e106.kdkd.ssafy.service.backend.ApiAccountService;
@@ -103,8 +103,8 @@ public class ParentServiceImpl implements ParentService {
     }
 
     @Override
-    public List<ChildPayment> queryChildPayments(String childUuid, LocalDate date) {
-        List<ChildPayment> childPayments = new ArrayList<>();
+    public List<ChildPaymentinfo> queryChildPayments(String childUuid, LocalDate date) {
+        List<ChildPaymentinfo> childPayments = new ArrayList<>();
 
         log.debug("자녀 계좌 조회");
         Account account = accountRepository.findByUser_UserUuid(childUuid);
@@ -117,7 +117,7 @@ public class ParentServiceImpl implements ParentService {
             account.getAccountSeq(), date);
 
         for (AccountItem item : accountItems) {
-            ChildPayment childPayment = new ChildPayment(item);
+            ChildPaymentinfo childPayment = new ChildPaymentinfo(item);
             childPayment.setChildUuid(childUuid);
             childPayments.add(childPayment);
         }

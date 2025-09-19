@@ -10,7 +10,7 @@ class ConnectionCodeApi {
 
   Future<ConnectionCodeModel?> generateCode() async {
     try {
-      final response = await dio.post('/invites/code');
+      final response = await dio.post('parents/invites/code');
       final data = Map<String, dynamic>.from(response.data);
 
       return ConnectionCodeModel.fromJson(data);

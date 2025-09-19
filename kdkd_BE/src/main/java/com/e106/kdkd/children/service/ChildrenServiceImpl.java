@@ -13,6 +13,7 @@ import com.e106.kdkd.children.dto.response.PaymentResponse;
 import com.e106.kdkd.children.dto.response.PaymentResponseItem;
 import com.e106.kdkd.children.repository.CharacterListRepository;
 import com.e106.kdkd.children.repository.UserCharacterRepository;
+import com.e106.kdkd.fcm.service.FcmService;
 import com.e106.kdkd.global.common.entity.Account;
 import com.e106.kdkd.global.common.entity.CharacterList;
 import com.e106.kdkd.global.common.entity.Loan;
@@ -26,6 +27,7 @@ import com.e106.kdkd.global.repository.LoanRepository;
 import com.e106.kdkd.parents.repository.ParentRelationRepository;
 import com.e106.kdkd.s3.service.S3Service;
 import com.e106.kdkd.users.repository.UserRepository;
+import com.google.firebase.messaging.FirebaseMessagingException;
 import jakarta.persistence.EntityNotFoundException;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -44,6 +46,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class ChildrenServiceImpl implements ChildrenService {
 
     private final S3Service s3Service;
+    private final FcmService fcmService;
+
     private final StringRedisTemplate redisTemplate;
     private final UserRepository userRepository;
     private final UserCharacterRepository userCharacterRepository;
@@ -79,6 +83,14 @@ public class ChildrenServiceImpl implements ChildrenService {
             .build();
 
         parentRelationRepository.save(relation);
+
+        // 알림 전송
+        try {
+            fcmService.sendToUser(parentUuid, "자녀 등록",
+                String.format("자녀 %s(이)가 등록되었습니다.", child.getName()));
+        } catch (FirebaseMessagingException e) {
+            log.warn("[FCM] 자녀 등록 알림 전송 실패: parentUuid={}, err={}", parentUuid, e.getMessage());
+        }
 
         redisTemplate.delete(code);
 
@@ -164,6 +176,7 @@ public class ChildrenServiceImpl implements ChildrenService {
 
         return PaymentResponse.builder()
             .totalPages(page.getTotalPages())
+            .childUuid(childUuid)
             .payments(page.getContent())
             .build();
     }

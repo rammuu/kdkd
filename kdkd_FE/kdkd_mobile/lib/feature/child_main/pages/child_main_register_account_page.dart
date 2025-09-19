@@ -15,13 +15,13 @@ class ChildRegisterAccountPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final account = ref.watch(accountProvider);
 
-    return Scaffold(
-      appBar: CustomAppBar(isLogo: false, title: '내 계좌 등록', useBackspace: true),
-      body: GestureDetector(
-        behavior: HitTestBehavior.translucent,
-        onTap: () => FocusScope.of(context).unfocus(), // 다른 곳 터치 시 키보드 닫기
-        child: SafeArea(
-          bottom: true,
+    return SafeArea(
+      top: false,
+      child: Scaffold(
+        appBar: CustomAppBar(isLogo: false, title: '내 계좌 등록', useBackspace: true),
+        body: GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onTap: () => FocusScope.of(context).unfocus(), // 다른 곳 터치 시 키보드 닫기
           child: CustomScrollView(
             slivers: [
               SliverToBoxAdapter(
@@ -62,7 +62,7 @@ class ChildRegisterAccountPage extends ConsumerWidget {
               ),
 
               // 계좌번호
-              // !TODO 계좌번호 자동 하이픈 추가, 길이 제한
+              // 계좌번호 자동 하이픈 추가, 길이 제한 (0000-00-0000000)
               SliverToBoxAdapter(
                 child: Padding(
                   padding: EdgeInsetsGeometry.symmetric(
@@ -73,8 +73,11 @@ class ChildRegisterAccountPage extends ConsumerWidget {
                     title: "계좌번호",
                     value: account.account,
                     keyboardType: TextInputType.number,
+                    autoFormat: true,
                     onChanged: (value) {
-                      ref.read(accountProvider.notifier).setAccount(value);
+                      // 숫자만 추출하여 저장 (하이픈 제거)
+                      final numbersOnly = value.replaceAll(RegExp(r'[^0-9]'), '');
+                      ref.read(accountProvider.notifier).setAccount(numbersOnly);
                     },
                   ),
                 ),
@@ -101,14 +104,14 @@ class ChildRegisterAccountPage extends ConsumerWidget {
             ],
           ),
         ),
-      ),
-      bottomNavigationBar: CustomButtonHalfRound(
-        text: "등록",
-        onPressed: () {
-          print(account.bank);
-          print(account.account);
-          print(account.password);
-        },
+        bottomNavigationBar: CustomButtonHalfRound(
+          text: "등록",
+          onPressed: () {
+            print(account.bank);
+            print(account.account);
+            print(account.password);
+          },
+        ),
       ),
     );
   }

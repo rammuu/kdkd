@@ -1,17 +1,27 @@
 package com.e106.kdkd.ssafy.service;
 
+import com.e106.kdkd.global.common.entity.User;
+import com.e106.kdkd.users.repository.UserRepository;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.*;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
-import java.util.HashMap;
-import java.util.Map;
-
 @Service
+@RequiredArgsConstructor
 public class SsafyApiServiceImpl implements SsafyApiService {
 
     private final RestTemplate restTemplate = new RestTemplate();
+    private final UserRepository userRepository;
 
     @Value("${SSAFY_API_BASE}")
     private String base;
@@ -48,10 +58,10 @@ public class SsafyApiServiceImpl implements SsafyApiService {
         HttpEntity<Map<String, Object>> entity = new HttpEntity<>(request, headers);
 
         ResponseEntity<Map> response = restTemplate.exchange(
-                url,
-                HttpMethod.POST,
-                entity,
-                Map.class
+            url,
+            HttpMethod.POST,
+            entity,
+            Map.class
         );
 
         return response.getBody();
@@ -71,10 +81,10 @@ public class SsafyApiServiceImpl implements SsafyApiService {
         HttpEntity<Map<String, Object>> entity = new HttpEntity<>(request, headers);
 
         ResponseEntity<Map> response = restTemplate.exchange(
-                url,
-                HttpMethod.POST,
-                entity,
-                Map.class
+            url,
+            HttpMethod.POST,
+            entity,
+            Map.class
         );
 
         return response.getBody();
@@ -95,10 +105,10 @@ public class SsafyApiServiceImpl implements SsafyApiService {
         HttpEntity<Map<String, Object>> entity = new HttpEntity<>(request, headers);
 
         ResponseEntity<Map> response = restTemplate.exchange(
-                url,
-                HttpMethod.POST,
-                entity,
-                Map.class
+            url,
+            HttpMethod.POST,
+            entity,
+            Map.class
         );
 
         return response.getBody();
@@ -112,8 +122,6 @@ public class SsafyApiServiceImpl implements SsafyApiService {
         request.put("apiKey", apiKey);
         request.put("userId", userEmail);
 
-        System.out.println("request = " + request);
-
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         headers.setAccept(java.util.List.of(MediaType.APPLICATION_JSON));
@@ -121,12 +129,40 @@ public class SsafyApiServiceImpl implements SsafyApiService {
         HttpEntity<Map<String, Object>> entity = new HttpEntity<>(request, headers);
 
         ResponseEntity<Map> response = restTemplate.exchange(
-                url,
-                HttpMethod.POST,
-                entity,
-                Map.class
+            url,
+            HttpMethod.POST,
+            entity,
+            Map.class
         );
 
-        return response.getBody();
+        Map<String, Object> body = response.getBody();
+        if (body == null) {
+            throw new IllegalStateException("회원 조회 실패: response body null");
+        }
+
+        String ssafyUserKey = (String) body.get("userKey");
+        String userName = (String) body.get("userName");
+        String userId = (String) body.get("userId");
+
+        // ✅ 이메일 기준으로 기존 사용자 찾기
+        Optional<User> existingUserOpt = userRepository.findByEmailAndDeletedAtIsNull(userId);
+
+        User user;
+        if (existingUserOpt.isPresent()) {
+            user = existingUserOpt.get();
+            user.setName(userName);
+            user.setSsafyUserKey(ssafyUserKey);
+        } else {
+            user = User.builder()
+                .userUuid(UUID.randomUUID().toString())
+                .name(userName)
+                .email(userId)
+                .ssafyUserKey(ssafyUserKey)
+                .build();
+        }
+
+        userRepository.save(user);
+
+        return body;
     }
 }

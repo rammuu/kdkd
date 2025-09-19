@@ -28,9 +28,10 @@ class CustomButtonHalfRound extends StatelessWidget {
         style: ElevatedButton.styleFrom(
           backgroundColor: color ?? AppColors.primary,
           foregroundColor: AppColors.white,
-          shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(bottom: Radius.circular(31.5)),
-          ),
+          shape: LinearBorder(),
+          // const RoundedRectangleBorder(
+          //   borderRadius: BorderRadius.vertical(bottom: Radius.circular(31.5)),
+          // ),
           textStyle: textStyle ?? AppFonts.labelLarge.copyWith(height: 1.2),
         ),
         child: Text(text),

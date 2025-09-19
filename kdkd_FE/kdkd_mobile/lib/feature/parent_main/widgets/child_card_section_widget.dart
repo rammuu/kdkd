@@ -5,8 +5,8 @@ import 'package:kdkd_mobile/common/button/custom_button_Large.dart';
 import 'package:kdkd_mobile/common/card/custom_card.dart';
 import 'package:kdkd_mobile/common/state/ui_state.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
-import 'package:kdkd_mobile/feature/parent_main/models/child_account_model.dart';
-import 'package:kdkd_mobile/feature/parent_main/providers/child_accounts_provider.dart';
+import 'package:kdkd_mobile/feature/parent_common/models/child_account_model.dart';
+import 'package:kdkd_mobile/feature/parent_common/providers/child_accounts_provider.dart';
 import 'package:kdkd_mobile/routes/app_routes.dart';
 
 class ChildCardSectionWidget extends ConsumerWidget {
@@ -70,6 +70,9 @@ Widget _Success(List<ChildAccountModel> data, BuildContext context, {bool isRefr
               accountName: account.childName,
               accountNumber: account.accountNumber,
               balance: account.childRemain,
+              onTap: () {
+                context.push(AppRoutes.parentMainHistory);
+              },
             ),
           ),
         ),

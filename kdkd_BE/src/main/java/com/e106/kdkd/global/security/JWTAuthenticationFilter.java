@@ -1,6 +1,7 @@
 package com.e106.kdkd.global.security;
 
 import com.e106.kdkd.global.common.entity.User;
+import com.e106.kdkd.global.common.enums.Role;
 import com.e106.kdkd.global.util.JWTService;
 import com.e106.kdkd.users.repository.UserRepository;
 import io.jsonwebtoken.Claims;
@@ -13,6 +14,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -22,15 +24,11 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 @Component
+@RequiredArgsConstructor
 public class JWTAuthenticationFilter extends OncePerRequestFilter {
 
     private final JWTService jwtService;
     private final UserRepository userRepository;
-
-    public JWTAuthenticationFilter(JWTService jwtService, UserRepository userRepository) {
-        this.jwtService = jwtService;
-        this.userRepository = userRepository;
-    }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
@@ -68,11 +66,18 @@ public class JWTAuthenticationFilter extends OncePerRequestFilter {
 
             User user = optUser.get();
 
-            String roleName = (user.getRole() != null) ? user.getRole().name() : "CHILD";
-            SimpleGrantedAuthority authority = new SimpleGrantedAuthority("ROLE_" + roleName);
+            Role roleName = (user.getRole() != null) ? user.getRole() : Role.CHILD;
+            var authority = new SimpleGrantedAuthority("ROLE_" + roleName.name());
 
-            UsernamePasswordAuthenticationToken authentication =
-                new UsernamePasswordAuthenticationToken(user, null, List.of(authority));
+            String email = claims.get("email", String.class);
+            if (email == null) {
+                email = user.getEmail();
+            }
+
+            CustomPrincipal principal = new CustomPrincipal(userUuid, email, roleName);
+
+            var authentication =
+                new UsernamePasswordAuthenticationToken(principal, null, List.of(authority));
             authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
 
             SecurityContextHolder.getContext().setAuthentication(authentication);

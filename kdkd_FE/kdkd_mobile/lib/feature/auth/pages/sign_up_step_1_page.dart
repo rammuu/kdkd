@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kdkd_mobile/common/appbar/custom_app_bar.dart';
-import 'package:kdkd_mobile/common/progess/custom_progress_bar.dart';
+import 'package:kdkd_mobile/common/progress/custom_progress_bar.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/feature/auth/models/sign_up_model.dart';
 import 'package:kdkd_mobile/feature/auth/providers/sign_up_provider.dart';

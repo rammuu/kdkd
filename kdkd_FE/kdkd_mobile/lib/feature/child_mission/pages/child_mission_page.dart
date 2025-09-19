@@ -3,13 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kdkd_mobile/common/modal/custom_popup_modal.dart';
 import 'package:kdkd_mobile/common/state/ui_state.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
-import 'package:kdkd_mobile/feature/child_mission/models/misson_model.dart';
 import 'package:kdkd_mobile/feature/child_mission/provider/mission_provider.dart';
 import 'package:kdkd_mobile/feature/child_mission/widgets/mission_detail_modal.dart';
+import 'package:kdkd_mobile/feature/parent_mission/models/mission_model.dart';
 
-import '../widgets/featured_mission_card.dart';
-import '../widgets/mission_filter_section.dart';
-import '../widgets/mission_list.dart';
+import 'package:kdkd_mobile/feature/child_mission/widgets/featured_mission_card.dart';
+import 'package:kdkd_mobile/feature/child_mission/widgets/mission_filter_section.dart';
+import 'package:kdkd_mobile/feature/child_mission/widgets/mission_list.dart';
 
 class ChildMissionPage extends ConsumerStatefulWidget {
   const ChildMissionPage({super.key});
@@ -25,10 +25,10 @@ class _ChildMissionPageState extends ConsumerState<ChildMissionPage> {
     CustomPopupModal.show(
       context: context,
       child: MissionDetailModal(mission: mission),
-      buttonType: mission.missionStatus == IN_PROGRESS.inProgress ? AppColors.mint : AppColors.redError,
-      confirmText: mission.missionStatus == IN_PROGRESS.inProgress ? '완료' : "닫기",
+      buttonType: mission.missionStatus == IN_PROGRESS.SUCCESS ? AppColors.mint : AppColors.redError,
+      confirmText: mission.missionStatus == IN_PROGRESS.PROGRESS ? '완료' : "닫기",
       onConfirm: () {
-        if (mission.missionStatus == IN_PROGRESS.inProgress) {
+        if (mission.missionStatus == IN_PROGRESS.PROGRESS) {
           ref.read(missionProvider.notifier).completeMission(mission.missionUuid);
         }
         Navigator.pop(context);
@@ -57,7 +57,7 @@ class _ChildMissionPageState extends ConsumerState<ChildMissionPage> {
       loading: () => const Center(child: CircularProgressIndicator()),
       success: (data, isRefreshing, isIdle) {
         final List<MissionModel> filteredMissions = data.where((m) {
-          final isCompleted = m.missionStatus == IN_PROGRESS.completed;
+          final isCompleted = m.missionStatus == IN_PROGRESS.SUCCESS;
           return _selectedFilterIndex == 0 ? !isCompleted : isCompleted;
         }).toList();
 
@@ -65,9 +65,12 @@ class _ChildMissionPageState extends ConsumerState<ChildMissionPage> {
           (curr, next) => curr.reward >= next.reward ? curr : next,
         );
 
-        return CustomScrollView(
-          slivers: [
+        return Column(
+          children: [
             FeaturedMissionCard(featureMission: featureMission, onTap: _handleFeatureMissionTap),
+            SizedBox(
+              height: 16,
+            ),
             MissionFilterSection(
               selectedIndex: _selectedFilterIndex,
               onSelect: (index) {
@@ -76,7 +79,10 @@ class _ChildMissionPageState extends ConsumerState<ChildMissionPage> {
                 });
               },
             ),
-            MissionList(missions: filteredMissions, onItemTap: _handleMissionTap),
+            // MissionList만 스크롤 되게
+            Expanded(
+              child: MissionList(missions: filteredMissions, onItemTap: _handleMissionTap),
+            ),
           ],
         );
       },

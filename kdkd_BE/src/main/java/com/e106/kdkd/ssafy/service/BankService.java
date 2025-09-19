@@ -62,7 +62,8 @@ public interface BankService {
         String accountNo, String refundAccountNo
     );
 
-    ResponseEnvelope<OpenAccountAuthRec> openAccountAuth(String accountNo);
+    ResponseEnvelope<OpenAccountAuthRec> openAccountAuth(String accountNo, String userUuid);
 
-    String checkAuthCode(String accountNo, String authCode);
+    String checkAuthCode(String accountNo, String authCode, String userUuid);
+
 }

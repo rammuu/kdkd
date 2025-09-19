@@ -16,8 +16,10 @@ import com.e106.kdkd.ssafy.dto.TransactionHistoryItem;
 import com.e106.kdkd.ssafy.dto.TransactionHistoryRec;
 import com.e106.kdkd.ssafy.dto.accountauth.CheckAuthCodeRec;
 import com.e106.kdkd.ssafy.dto.accountauth.OpenAccountAuthRec;
+import com.e106.kdkd.ssafy.jpa.SsafyUserRepository;
 import com.e106.kdkd.ssafy.util.BankApiException;
 import com.e106.kdkd.ssafy.util.HeaderFactory;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.util.List;
@@ -37,6 +39,7 @@ public class BankServiceImpl implements BankService {
 
     private final WebClient bankWebClient;
     private final ObjectMapper objectMapper;
+    private final SsafyUserRepository ssafyUserRepository;
 
     @Value("${SSAFY_API_BASE}")
     private String baseUrl;
@@ -89,73 +92,25 @@ public class BankServiceImpl implements BankService {
     @Value("${SSAFY_ACCOUNT_AUTH_CHECK_PATH}")
     private String accountAuthCheckPath;
 
-
-    @Override
-    public String checkAuthCode(String accountNo, String authCode) {
-        // 1) Header
-        RequestHeader header = HeaderFactory.of("checkAuthCode", apiKey, userKey);
-
-        // 2) 요청 JSON: Header + accountNo + authText="SSAFY" + authCode
-        var root = objectMapper.createObjectNode();
-        root.set("Header", objectMapper.valueToTree(header));
-        root.put("accountNo", accountNo);
-        root.put("authText", "SSAFY");  // ✅ 고정
-        root.put("authCode", authCode);
-
-        try {
-            log.info("[BankAPI][checkAuthCode] request JSON = \n{}",
-                objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(root));
-
-            ResponseEnvelope<CheckAuthCodeRec> resp = bankWebClient.post()
-                .uri(baseUrl + accountAuthCheckPath)
-                .contentType(MediaType.APPLICATION_JSON)
-                .accept(MediaType.APPLICATION_JSON)
-                .bodyValue(root)
-                .retrieve()
-                .onStatus(s -> s.isError(), clientResponse ->
-                    clientResponse.bodyToMono(String.class).flatMap(errorBody -> {
-                        log.error("[BankAPI][checkAuthCode] error body = \n{}", errorBody);
-                        try {
-                            ResponseEnvelope<?> errorResp = objectMapper.readValue(
-                                errorBody,
-                                objectMapper.getTypeFactory()
-                                    .constructParametricType(ResponseEnvelope.class, Object.class)
-                            );
-                            return Mono.error(new BankApiException(errorResp));
-                        } catch (Exception parseEx) {
-                            return Mono.error(
-                                new RuntimeException("Bank API error, raw=" + errorBody, parseEx));
-                        }
-                    })
-                )
-                .bodyToMono(new ParameterizedTypeReference<ResponseEnvelope<CheckAuthCodeRec>>() {
-                })
-                .block();
-
-            log.info("[BankAPI][checkAuthCode] parsed response = {}", resp);
-
-            // 3) 우리 백엔드 최종 응답은 status만 리턴
-            if (resp == null || resp.getREC() == null) {
-                throw new RuntimeException("Empty response from checkAuthCode");
-            }
-            return resp.getREC().getStatus();
-
-        } catch (Exception e) {
-            log.error("[BankAPI][checkAuthCode] error", e);
-            throw new RuntimeException("Bank API call failed", e);
-        }
+    private String getSsafyUserKeyOrThrow(String userUuid) {
+        return ssafyUserRepository.findSsafyUserKeyByUserUuid(userUuid)
+            .orElseThrow(() -> new IllegalArgumentException(
+                "ssafy_user_key not found for userUuid=" + userUuid));
     }
 
     @Override
-    public ResponseEnvelope<OpenAccountAuthRec> openAccountAuth(String accountNo) {
-        // 1) Header (userKey 포함)
-        RequestHeader header = HeaderFactory.of("openAccountAuth", apiKey, userKey);
+    public ResponseEnvelope<OpenAccountAuthRec> openAccountAuth(String accountNo, String userUuid) {
+        // 0) 사용자별 userKey (DB에 존재 전제)
+        String ssafyUserKey = getSsafyUserKeyOrThrow(userUuid);
 
-        // 2) 요청 JSON: Header + accountNo + authText="SSAFY"
+        // 1) Header (userKey 포함)
+        RequestHeader header = HeaderFactory.of("openAccountAuth", apiKey, ssafyUserKey);
+
+        // 2) 요청 JSON
         var root = objectMapper.createObjectNode();
         root.set("Header", objectMapper.valueToTree(header));
         root.put("accountNo", accountNo);
-        root.put("authText", "SSAFY"); // ✅ 서버에서 고정 세팅
+        root.put("authText", "SSAFY"); // 고정
 
         try {
             log.info("[BankAPI][openAccountAuth] request JSON = \n{}",
@@ -171,11 +126,10 @@ public class BankServiceImpl implements BankService {
                     clientResponse.bodyToMono(String.class).flatMap(errorBody -> {
                         log.error("[BankAPI][openAccountAuth] error body = \n{}", errorBody);
                         try {
-                            ResponseEnvelope<?> errorResp = objectMapper.readValue(
-                                errorBody,
-                                objectMapper.getTypeFactory()
-                                    .constructParametricType(ResponseEnvelope.class, Object.class)
-                            );
+                            ResponseEnvelope<?> errorResp =
+                                objectMapper.readValue(errorBody,
+                                    new TypeReference<ResponseEnvelope<?>>() {
+                                    });
                             return Mono.error(new BankApiException(errorResp));
                         } catch (Exception parseEx) {
                             return Mono.error(
@@ -192,6 +146,63 @@ public class BankServiceImpl implements BankService {
 
         } catch (Exception e) {
             log.error("[BankAPI][openAccountAuth] error", e);
+            throw new RuntimeException("Bank API call failed", e);
+        }
+    }
+
+    @Override
+    public String checkAuthCode(String accountNo, String authCode, String userUuid) {
+        // 0) 사용자별 userKey (DB에 존재 전제)
+        String ssafyUserKey = getSsafyUserKeyOrThrow(userUuid);
+
+        // 1) Header (userKey 포함)
+        RequestHeader header = HeaderFactory.of("checkAuthCode", apiKey, ssafyUserKey);
+
+        // 2) 요청 JSON
+        var root = objectMapper.createObjectNode();
+        root.set("Header", objectMapper.valueToTree(header));
+        root.put("accountNo", accountNo);
+        root.put("authText", "SSAFY"); // 고정
+        root.put("authCode", authCode);
+
+        try {
+            log.info("[BankAPI][checkAuthCode] request JSON = \n{}",
+                objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(root));
+
+            ResponseEnvelope<CheckAuthCodeRec> resp = bankWebClient.post()
+                .uri(baseUrl + accountAuthCheckPath)
+                .contentType(MediaType.APPLICATION_JSON)
+                .accept(MediaType.APPLICATION_JSON)
+                .bodyValue(root)
+                .retrieve()
+                .onStatus(s -> s.isError(), clientResponse ->
+                    clientResponse.bodyToMono(String.class).flatMap(errorBody -> {
+                        log.error("[BankAPI][checkAuthCode] error body = \n{}", errorBody);
+                        try {
+                            ResponseEnvelope<?> errorResp =
+                                objectMapper.readValue(errorBody,
+                                    new TypeReference<ResponseEnvelope<?>>() {
+                                    });
+                            return Mono.error(new BankApiException(errorResp));
+                        } catch (Exception parseEx) {
+                            return Mono.error(
+                                new RuntimeException("Bank API error, raw=" + errorBody, parseEx));
+                        }
+                    })
+                )
+                .bodyToMono(new ParameterizedTypeReference<ResponseEnvelope<CheckAuthCodeRec>>() {
+                })
+                .block();
+
+            log.info("[BankAPI][checkAuthCode] parsed response = {}", resp);
+
+            if (resp == null || resp.getREC() == null) {
+                throw new RuntimeException("Empty response from checkAuthCode");
+            }
+            return resp.getREC().getStatus();
+
+        } catch (Exception e) {
+            log.error("[BankAPI][checkAuthCode] error", e);
             throw new RuntimeException("Bank API call failed", e);
         }
     }

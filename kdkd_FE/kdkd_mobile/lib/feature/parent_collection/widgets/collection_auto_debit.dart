@@ -2,16 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 
 class CollectionAutoDebit extends StatelessWidget {
-  final bool isEnabled;
+  final bool isAutoDebit;
   final Function(bool) onChanged;
 
-  const CollectionAutoDebit({super.key, required this.isEnabled, required this.onChanged});
+  const CollectionAutoDebit({super.key, required this.isAutoDebit, required this.onChanged});
 
   @override
   Widget build(BuildContext context) {
     return SliverToBoxAdapter(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(36, 16, 36, 48),
+        padding: const EdgeInsets.fromLTRB(36, 16, 36, 16),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 12),
           decoration: BoxDecoration(
@@ -46,7 +46,7 @@ class CollectionAutoDebit extends StatelessWidget {
                   Transform.scale(
                     scale: 0.8,
                     child: Switch(
-                      value: isEnabled,
+                      value: isAutoDebit,
                       onChanged: onChanged,
                       activeThumbColor: AppColors.mint,
                       inactiveThumbColor: AppColors.grayMedium,
