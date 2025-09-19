@@ -20,4 +20,7 @@ public interface FcmService {
     RegisterTokenResponse registerToken(String userUuid, RegisterTokenRequest req);
 
     int unregisterToken(String userUuid, UnregisterTokenRequest req);
+
+    MultiFcmResponse sendToUser(String userUuid, String title, String body)
+        throws FirebaseMessagingException;
 }

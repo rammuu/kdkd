@@ -45,6 +45,20 @@ class AuthApi {
     _lastLoginProvider = _localStorage.getLastLoginProvider();
   }
 
+  /// 서버 응답을 적절한 AuthModel 타입으로 파싱
+  AuthModel _parseAuthResponse(Map<String, dynamic> data) {
+    // 기존 회원인지 신규 회원인지 판단
+    if (data.containsKey('accessToken') && data.containsKey('refreshToken')) {
+      // 기존 회원: accessToken, refreshToken이 있음
+      return ExistingUserAuth.fromJson(data);
+    } else if (data.containsKey('signupToken') && data.containsKey('onboardingRequired')) {
+      // 신규 회원: signupToken, onboardingRequired가 있음
+      return NewUserAuth.fromJson(data);
+    } else {
+      throw Exception('알 수 없는 인증 응답 형식: $data');
+    }
+  }
+
   /// 소셜 로그인 수행
   ///
   /// 1. 소셜 로그인으로 idToken 획득
@@ -73,15 +87,15 @@ class AuthApi {
         data: {'idToken': idToken},
       );
 
-      final authData = AuthModel.fromJson(Map<String, dynamic>.from(res.data));
+      final authData = _parseAuthResponse(Map<String, dynamic>.from(res.data));
 
       // 3. 로그인 성공 시 정보 저장
       _lastLoginProvider = provider;
       await _localStorage.saveLastLoginProvider(provider);
 
-      // 4. 토큰 저장
-      if (authData.accessToken != null && authData.refreshToken != null) {
-        await _localStorage.saveTokens(authData.accessToken!, authData.refreshToken!);
+      // 4. 토큰 저장 (기존 회원인 경우만)
+      if (authData is ExistingUserAuth) {
+        await _localStorage.saveTokens(authData.accessToken, authData.refreshToken);
       }
 
       return authData;
@@ -134,11 +148,11 @@ class AuthApi {
         data: {'refreshToken': refreshToken},
       );
 
-      final authData = AuthModel.fromJson(Map<String, dynamic>.from(res.data));
+      final authData = _parseAuthResponse(Map<String, dynamic>.from(res.data));
 
       // 새로운 토큰 자동 저장
-      if (authData.accessToken != null && authData.refreshToken != null) {
-        await _localStorage.saveTokens(authData.accessToken!, authData.refreshToken!);
+      if (authData is ExistingUserAuth) {
+        await _localStorage.saveTokens(authData.accessToken, authData.refreshToken);
       }
 
       return authData;
@@ -157,13 +171,33 @@ class AuthApi {
   /// [birthdate] 생년월일 (YYYY-MM-DD)
   ///
   /// Returns [AuthModel] 회원가입 완료 후 토큰 정보
-  Future<AuthModel?> onboard({
+  Future<ExistingUserAuth?> onboard({
+    required String userEmail,
     required String signupToken,
     required String role,
     required String name,
     required String birthdate,
   }) async {
     try {
+      // 회원 가입 전에 멤버 조회
+      // 예시 : https://finopenapi.ssafy.io/ssafy/api/v1/member/search?userEmail=sunshinemoongit%40gmail.com
+
+      // respose : {
+      //   "userId": "sunshinemoongit@gmail.com",
+      //   "userName": "sunshinemoongit",
+      //   "institutionCode": "00100",
+      //   "userKey": "ecb990d9-2aa5-43aa-85e3-aaa765961153",
+      //   "created": "2025-09-19T10:55:46.600457+09:00",
+      //   "modified": "2025-09-19T10:55:46.600456+09:00"
+      // }
+      // 회원 가입 전에 SSAFY 멤버 조회하여 userKey 획득
+
+      await dio.get(
+        'https://finopenapi.ssafy.io/ssafy/api/v1/member/search',
+        queryParameters: {'userEmail': userEmail},
+      );
+
+      // 회원 가입
       final res = await dio.post(
         '/auth/onboard',
         data: {
@@ -174,17 +208,18 @@ class AuthApi {
         },
       );
 
-      final authData = AuthModel.fromJson(Map<String, dynamic>.from(res.data));
+      final authData = _parseAuthResponse(Map<String, dynamic>.from(res.data));
 
       // 회원가입 완료 시 토큰 저장
-      if (authData.accessToken != null && authData.refreshToken != null) {
-        await _localStorage.saveTokens(authData.accessToken!, authData.refreshToken!);
-      }
+      if (authData is ExistingUserAuth) {
+        await _localStorage.saveTokens(authData.accessToken, authData.refreshToken);
 
-      return authData;
+        return authData;
+      }
     } catch (e) {
       return null;
     }
+    return null;
   }
 }
 

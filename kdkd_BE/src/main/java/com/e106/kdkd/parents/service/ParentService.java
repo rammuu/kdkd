@@ -1,8 +1,8 @@
 package com.e106.kdkd.parents.service;
 
 import com.e106.kdkd.parents.dto.response.ChildAccount;
-import com.e106.kdkd.parents.dto.response.ChildPayment;
 import com.e106.kdkd.parents.dto.response.ChildPaymentDetail;
+import com.e106.kdkd.parents.dto.response.ChildPaymentinfo;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -12,7 +12,7 @@ public interface ParentService {
 
     List<ChildAccount> queryChildAccounts(String parentUuid);
 
-    List<ChildPayment> queryChildPayments(String childUuid, LocalDate date);
+    List<ChildPaymentinfo> queryChildPayments(String childUuid, LocalDate date);
 
     void isLinked(String parentUuid, String childUuid);
 

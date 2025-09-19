@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -15,6 +16,10 @@ class ReceiveTagging extends StatefulWidget {
 
 class _ReceiveTaggingState extends State<ReceiveTagging> {
   final _blePeripheral = FlutterBlePeripheral();
+
+  // KDKD 앱 전용 서비스 UUID (send_tagging과 동일)
+  static const String _serviceUuid = "4B444444-4444-4444-4444-444444444444";
+
   Timer? _timer;
   int _remainingSeconds = 60;
   bool _isRequesting = true;
@@ -22,26 +27,37 @@ class _ReceiveTaggingState extends State<ReceiveTagging> {
   @override
   void initState() {
     super.initState();
+    debugPrint("🚀 ReceiveTagging 페이지 시작됨!");
     _startAdvertising();
     _startTimer();
   }
 
   Future<void> _startAdvertising() async {
     try {
-      // 자녀 고유 UUID (계좌 UUID 등)
-      const userUuid = "12345678-1234-5678-1234-56789abcdef0";
+      // 자녀 정보 (실제로는 로그인한 사용자 정보를 가져와야 함)
+      const childUuid = "child-12345-6789";
+      const userName = "김철수";
 
-      // UUID를 byte 배열로 변환
-      final uuidBytes = Uint8List.fromList(userUuid.codeUnits);
+      // KDKD 앱 식별 데이터: "kdkd|자녀UUID|사용자명"
+      const advertisementData = "kdkd|$childUuid|$userName";
+
+      // 문자열을 UTF-8로 인코딩하여 byte 배열로 변환
+      final dataBytes = Uint8List.fromList(utf8.encode(advertisementData));
 
       final advertiseData = AdvertiseData(
         includeDeviceName: true,
+        serviceUuid: _serviceUuid, // KDKD 서비스 UUID 추가
         manufacturerId: 1234,
-        manufacturerData: uuidBytes,
+        manufacturerData: dataBytes,
       );
 
+      debugPrint("🔄 BLE 광고 시작 시도...");
+      debugPrint("📡 서비스 UUID: $_serviceUuid");
+      debugPrint("📝 광고 데이터: $advertisementData");
+      debugPrint("🔢 데이터 바이트: $dataBytes");
+
       await _blePeripheral.start(advertiseData: advertiseData);
-      debugPrint("✅ BLE 광고 시작됨 (UUID: $userUuid)");
+      debugPrint("✅ BLE 광고 시작됨!");
     } catch (e) {
       debugPrint("❌ BLE 광고 에러: $e");
     }
