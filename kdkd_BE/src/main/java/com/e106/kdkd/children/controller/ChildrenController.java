@@ -4,6 +4,7 @@ import com.e106.kdkd.children.dto.request.AutoDistributionRequest;
 import com.e106.kdkd.children.dto.request.BorrowRequest;
 import com.e106.kdkd.children.dto.request.ChildrenRegisterRequest;
 import com.e106.kdkd.children.service.ChildrenService;
+import io.swagger.v3.oas.annotations.Hidden;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.time.YearMonth;
@@ -19,7 +20,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-@Tag(name = "자식 도메인 컨트롤러", description = "자식 도메인 API 엔드포인트")
+@Tag(name = "자식 도메인 API", description = "자식 도메인 API 엔드포인트")
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/children")
@@ -54,6 +55,7 @@ public class ChildrenController {
 
     @PostMapping("/borrow")
     @Operation(summary = "빌리기 신청")
+    @Hidden
     public ResponseEntity<String> createBorrow(@RequestBody BorrowRequest request,
         @AuthenticationPrincipal Object principal) {
         String currentUserUuid = principal.toString();

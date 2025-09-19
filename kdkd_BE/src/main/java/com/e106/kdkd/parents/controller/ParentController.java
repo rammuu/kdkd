@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-@Tag(name = "부모 도메인 컨트롤러", description = "부모 도메인 API 엔드포인트")
+@Tag(name = "부모 도메인 API", description = "부모 도메인 API 엔드포인트")
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/parents")

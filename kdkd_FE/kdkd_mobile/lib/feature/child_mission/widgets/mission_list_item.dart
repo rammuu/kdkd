@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:kdkd_mobile/common/data_format/date_format.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
-import 'package:kdkd_mobile/feature/child_mission/models/misson_model.dart';
+import 'package:kdkd_mobile/feature/parent_mission/models/mission_model.dart';
 
 class MissionListItem extends StatelessWidget {
   final MissionModel mission;
@@ -19,7 +18,7 @@ class MissionListItem extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        margin: const EdgeInsets.only(bottom: 36),
+        margin: const EdgeInsets.only(bottom: 24),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: Colors.white,
@@ -45,26 +44,26 @@ class MissionListItem extends StatelessWidget {
                 ),
                 Text('의 미션', style: AppFonts.labelSmall),
                 const SizedBox(width: 8),
-                Text(
-                  DateFormatter.range(mission.startDay, mission.endDay),
-                  style: AppFonts.labelSmall.copyWith(
-                    color: AppColors.grayMedium,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const Spacer(),
-                Text(
-                  DateFormatter.dDay(mission.endDay),
-                  style: AppFonts.labelSmall.copyWith(
-                    color: AppColors.black,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+                // Text(
+                //   DateFormatter.range(mission.startDay, mission.endDay),
+                //   style: AppFonts.labelSmall.copyWith(
+                //     color: AppColors.grayMedium,
+                //     fontWeight: FontWeight.w500,
+                //   ),
+                // ),
+                // const Spacer(),
+                // Text(
+                //   DateFormatter.dDay(mission.endDay),
+                //   style: AppFonts.labelSmall.copyWith(
+                //     color: AppColors.black,
+                //     fontWeight: FontWeight.w600,
+                //   ),
+                // ),
               ],
             ),
             const SizedBox(height: 6),
             Text(
-              mission.missionTitle,
+              mission.missionName,
               style: AppFonts.titleSmall.copyWith(
                 fontWeight: FontWeight.w700,
               ),
@@ -75,7 +74,7 @@ class MissionListItem extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    mission.missionDesc,
+                    mission.missionContent,
                     style: AppFonts.bodySmall.copyWith(
                       fontWeight: FontWeight.w500,
                     ),
@@ -105,8 +104,7 @@ class MissionListItem extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       '+ ${mission.reward}원',
-                      style: AppFonts.headlineMedium
-                          .copyWith(color: AppColors.primary),
+                      style: AppFonts.headlineMedium.copyWith(color: AppColors.primary),
                     ),
                   ],
                 ),

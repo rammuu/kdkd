@@ -1,25 +1,106 @@
-class Mission {
-  final String id;
-  final String childId;
-  final String title;
-  final String description;
-  final int reward;
-  final DateTime startDate;
-  final DateTime endDate;
-  final MissionStatus status;
+// ignore_for_file: public_member_api_docs, sort_constructors_first
+import 'dart:convert';
 
-  Mission({
-    required this.id,
-    required this.childId,
-    required this.title,
-    required this.description,
-    required this.reward,
-    required this.startDate,
-    required this.endDate,
-    required this.status,
-  });
+enum IN_PROGRESS { SUCCESS, PROGRESS }
+
+extension InProgressExtension on IN_PROGRESS {
+  String toValue() {
+    return toString().split('.').last;
+  }
+
+  static IN_PROGRESS fromValue(String value) {
+    return IN_PROGRESS.values.firstWhere(
+      (e) => e.toString().split('.').last == value,
+      orElse: () => IN_PROGRESS.PROGRESS,
+    );
+  }
 }
 
-enum MissionStatus { achieve, unAchieve }
+class MissionModel {
+  final String missionUuid;
+  final String missionName;
+  final IN_PROGRESS missionStatus;
+  final String missionContent;
+  final int reward;
+  final DateTime createdAt; // ✅ createAt → createdAt 으로 수정
 
-enum MissionFilterStatus { all, achieve, unAchieve }
+  MissionModel({
+    required this.missionUuid,
+    required this.missionName,
+    required this.missionStatus,
+    required this.missionContent,
+    required this.reward,
+    required this.createdAt,
+  });
+
+  MissionModel copyWith({
+    String? missionUuid,
+    String? missionName,
+    IN_PROGRESS? missionStatus,
+    String? missionContent,
+    int? reward,
+    DateTime? createdAt,
+  }) {
+    return MissionModel(
+      missionUuid: missionUuid ?? this.missionUuid,
+      missionName: missionName ?? this.missionName,
+      missionStatus: missionStatus ?? this.missionStatus,
+      missionContent: missionContent ?? this.missionContent,
+      reward: reward ?? this.reward,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'missionUuid': missionUuid,
+      'missionName': missionName,
+      'missionStatus': missionStatus.toValue(),
+      'missionContent': missionContent,
+      'reward': reward,
+      'createdAt': createdAt.toIso8601String(), // ✅ string 형태로 저장
+    };
+  }
+
+  factory MissionModel.fromMap(Map<String, dynamic> map) {
+    return MissionModel(
+      missionUuid: map['missionUuid'] as String,
+      missionName: map['missionName'] as String,
+      missionStatus: InProgressExtension.fromValue(map['missionStatus'] as String),
+      missionContent: map['missionContent'] as String,
+      reward: map['reward'] as int,
+      createdAt: DateTime.parse(map['createdAt'] as String),
+    );
+  }
+
+  String toJson() => json.encode(toMap());
+
+  factory MissionModel.fromJson(String source) => MissionModel.fromMap(json.decode(source));
+
+  @override
+  String toString() {
+    return 'MissionModel(missionUuid: $missionUuid, missionName: $missionName, missionStatus: $missionStatus, missionContent: $missionContent, reward: $reward, createdAt: $createdAt)';
+  }
+
+  @override
+  bool operator ==(covariant MissionModel other) {
+    if (identical(this, other)) return true;
+
+    return other.missionUuid == missionUuid &&
+        other.missionName == missionName &&
+        other.missionStatus == missionStatus &&
+        other.missionContent == missionContent &&
+        other.reward == reward &&
+        other.createdAt == createdAt;
+  }
+
+  @override
+  int get hashCode {
+    return missionUuid.hashCode ^
+        missionName.hashCode ^
+        missionStatus.hashCode ^
+        missionContent.hashCode ^
+        reward.hashCode ^
+        createdAt.hashCode;
+  }
+}

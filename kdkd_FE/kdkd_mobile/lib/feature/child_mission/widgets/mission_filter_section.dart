@@ -10,17 +10,15 @@ class MissionFilterSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SliverToBoxAdapter(
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 16),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            _buildFilterButton(0, '진행중'),
-            const SizedBox(width: 8),
-            _buildFilterButton(1, '완료'),
-          ],
-        ),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 36),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          _buildFilterButton(0, '진행중'),
+          const SizedBox(width: 8),
+          _buildFilterButton(1, '완료'),
+        ],
       ),
     );
   }

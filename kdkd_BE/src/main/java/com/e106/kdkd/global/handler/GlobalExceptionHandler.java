@@ -9,6 +9,7 @@ import com.e106.kdkd.s3.exception.FileUploadFailureException;
 import com.e106.kdkd.s3.exception.IllegalFileTypeException;
 import com.e106.kdkd.s3.exception.StorageWriteException;
 import com.e106.kdkd.s3.exception.TooBigFileSizeException;
+import com.google.firebase.messaging.FirebaseMessagingException;
 import io.swagger.v3.oas.annotations.Hidden;
 import jakarta.persistence.NonUniqueResultException;
 import org.springframework.http.HttpStatus;
@@ -64,6 +65,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(NonUniqueResultException.class)
     public ResponseEntity<?> nonUniqueResultExceptionHandler(NonUniqueResultException e) {
         return ResponseEntity.status(HttpStatus.CONFLICT) // 409 충돌 (데이터 무결성 위반)
+            .body(e.getMessage());
+    }
+
+    @ExceptionHandler(FirebaseMessagingException.class)
+    public ResponseEntity<?> firebaseMessagingExceptionHandler(FirebaseMessagingException e) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
             .body(e.getMessage());
     }
 
