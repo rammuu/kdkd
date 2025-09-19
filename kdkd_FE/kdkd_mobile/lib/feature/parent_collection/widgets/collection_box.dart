@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:kdkd_mobile/common/progess/custom_progress_bar.dart';
+import 'package:kdkd_mobile/common/progress/custom_progress_bar.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/routes/app_routes.dart';
 

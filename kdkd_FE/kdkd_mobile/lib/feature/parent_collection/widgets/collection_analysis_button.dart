@@ -15,11 +15,9 @@ class CollectionAnalysisButton extends StatelessWidget {
       height: buttonAreaHeight,
       padding: const EdgeInsets.symmetric(horizontal: 36),
       margin: EdgeInsets.only(bottom: buttonAreaMargin),
-      color: AppColors.grayBG, // Match the background color
+      color: AppColors.grayBG,
       child: ElevatedButton(
         onPressed: () {
-          // TODO: Navigate to analysis pattern page
-
           context.push(AppRoutes.parentCollectionAnalysis);
         },
         style: ElevatedButton.styleFrom(

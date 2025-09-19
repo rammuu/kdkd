@@ -8,12 +8,26 @@ class ChildAccountModel {
   final String accountNumber;
   final String childRemain;
 
+  final bool isAutoDebit;
+  final int autoDebitMoney;
+  final int? autoDebitDay; // 0 < 30
+
+  final bool isLoan;
+  final int loanMoney;
+  final DateTime? loanDay;
+
   ChildAccountModel({
     required this.childUuid,
     required this.accountSeq,
     required this.childName,
     required this.accountNumber,
     required this.childRemain,
+    this.isAutoDebit = false,
+    this.autoDebitMoney = 0,
+    this.autoDebitDay,
+    this.isLoan = false,
+    this.loanMoney = 0,
+    this.loanDay,
   });
 
   ChildAccountModel copyWith({
@@ -22,6 +36,12 @@ class ChildAccountModel {
     String? childName,
     String? accountNumber,
     String? childRemain,
+    bool? isAutoDebit,
+    int? autoDebitMoney,
+    int? autoDebitDay,
+    bool? isLoan,
+    int? loanMoney,
+    DateTime? loanDay,
   }) {
     return ChildAccountModel(
       childUuid: childUuid ?? this.childUuid,
@@ -29,6 +49,12 @@ class ChildAccountModel {
       childName: childName ?? this.childName,
       accountNumber: accountNumber ?? this.accountNumber,
       childRemain: childRemain ?? this.childRemain,
+      isAutoDebit: isAutoDebit ?? this.isAutoDebit,
+      autoDebitMoney: autoDebitMoney ?? this.autoDebitMoney,
+      autoDebitDay: autoDebitDay ?? this.autoDebitDay,
+      isLoan: isLoan ?? this.isLoan,
+      loanMoney: loanMoney ?? this.loanMoney,
+      loanDay: loanDay ?? this.loanDay,
     );
   }
 
@@ -39,6 +65,12 @@ class ChildAccountModel {
       'childName': childName,
       'accountNumber': accountNumber,
       'childRemain': childRemain,
+      'isAutoDebit': isAutoDebit,
+      'autoDebitMoney': autoDebitMoney,
+      'autoDebitDay': autoDebitDay,
+      'isLoan': isLoan,
+      'loanMoney': loanMoney,
+      'loanDay': loanDay?.millisecondsSinceEpoch,
     };
   }
 
@@ -49,6 +81,12 @@ class ChildAccountModel {
       childName: map['childName'] as String,
       accountNumber: map['accountNumber'] as String,
       childRemain: map['childRemain'] as String,
+      isAutoDebit: map['isAutoDebit'] as bool,
+      autoDebitMoney: map['autoDebitMoney'] as int,
+      autoDebitDay: map['autoDebitDay'] != null ? map['autoDebitDay'] as int : null,
+      isLoan: map['isLoan'] as bool,
+      loanMoney: map['loanMoney'] as int,
+      loanDay: map['loanDay'] != null ? DateTime.fromMillisecondsSinceEpoch(map['loanDay'] as int) : null,
     );
   }
 
@@ -59,7 +97,7 @@ class ChildAccountModel {
 
   @override
   String toString() {
-    return 'ChildAccountModel(childUuid: $childUuid, accountSeq: $accountSeq, childName: $childName, accountNumber: $accountNumber, childRemain: $childRemain)';
+    return 'ChildAccountModel(childUuid: $childUuid, accountSeq: $accountSeq, childName: $childName, accountNumber: $accountNumber, childRemain: $childRemain, isAutoDebit: $isAutoDebit, autoDebitMoney: $autoDebitMoney, autoDebitDay: $autoDebitDay, isLoan: $isLoan, loanMoney: $loanMoney, loanDay: $loanDay)';
   }
 
   @override
@@ -70,7 +108,13 @@ class ChildAccountModel {
         other.accountSeq == accountSeq &&
         other.childName == childName &&
         other.accountNumber == accountNumber &&
-        other.childRemain == childRemain;
+        other.childRemain == childRemain &&
+        other.isAutoDebit == isAutoDebit &&
+        other.autoDebitMoney == autoDebitMoney &&
+        other.autoDebitDay == autoDebitDay &&
+        other.isLoan == isLoan &&
+        other.loanMoney == loanMoney &&
+        other.loanDay == loanDay;
   }
 
   @override
@@ -79,6 +123,12 @@ class ChildAccountModel {
         accountSeq.hashCode ^
         childName.hashCode ^
         accountNumber.hashCode ^
-        childRemain.hashCode;
+        childRemain.hashCode ^
+        isAutoDebit.hashCode ^
+        autoDebitMoney.hashCode ^
+        autoDebitDay.hashCode ^
+        isLoan.hashCode ^
+        loanMoney.hashCode ^
+        loanDay.hashCode;
   }
 }

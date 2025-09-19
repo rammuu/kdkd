@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:kdkd_mobile/common/appbar/custom_app_bar.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
-class QrScnnerPage extends StatefulWidget {
-  const QrScnnerPage({super.key});
+class QrScannerPage extends StatefulWidget {
+  const QrScannerPage({super.key});
   @override
-  State<QrScnnerPage> createState() => _QrScnnerPageState();
+  State<QrScannerPage> createState() => _QrScannerPageState();
 }
 
-class _QrScnnerPageState extends State<QrScnnerPage> {
+class _QrScannerPageState extends State<QrScannerPage> {
   final MobileScannerController cameraController = MobileScannerController(
     detectionSpeed: DetectionSpeed.noDuplicates, // 중복 스캔 방지
     // 가능한 설정: torchEnabled, formats, facing, etc.

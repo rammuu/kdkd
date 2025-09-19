@@ -190,14 +190,18 @@ class _ChildCollectionPageState extends ConsumerState<ChildCollectionPage> {
       children: [
         CustomScrollView(
           slivers: [
-            MissionFilterSection(
-              selectedIndex: _selectedFilterIndex,
-              onSelect: (index) {
-                setState(() {
-                  _selectedFilterIndex = index;
-                });
-                _loadCollections();
-              },
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16.0),
+                child: MissionFilterSection(
+                  selectedIndex: _selectedFilterIndex,
+                  onSelect: (index) {
+                    setState(() {
+                      _selectedFilterIndex = index;
+                    });
+                  },
+                ),
+              ),
             ),
             collectionState.when(
               idle: () => const SliverToBoxAdapter(

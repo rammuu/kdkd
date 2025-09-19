@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kdkd_mobile/common/state/ui_state.dart';
 import 'package:kdkd_mobile/feature/child_mission/data/mock_data.dart';
-import 'package:kdkd_mobile/feature/child_mission/models/misson_model.dart';
 import 'package:kdkd_mobile/feature/child_mission/repositories/mission_api.dart';
+import 'package:kdkd_mobile/feature/parent_mission/models/mission_model.dart';
 
 class MissionNotifier extends StateNotifier<UiState<List<MissionModel>>> {
   final MissionApi api;
@@ -44,7 +44,7 @@ class MissionNotifier extends StateNotifier<UiState<List<MissionModel>>> {
       final missions = (state as Success<List<MissionModel>>).data;
       final updatedMissions = missions.map((mission) {
         if (mission.missionUuid == missionUuid) {
-          return mission.copyWith(missionStatus: IN_PROGRESS.completed);
+          return mission.copyWith(missionStatus: IN_PROGRESS.SUCCESS);
         }
         return mission;
       }).toList();

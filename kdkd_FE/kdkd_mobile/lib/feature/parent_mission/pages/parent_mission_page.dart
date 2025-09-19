@@ -1,120 +1,191 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kdkd_mobile/common/button/custom_button_add.dart';
+import 'package:kdkd_mobile/common/container/custom_container.dart';
 import 'package:kdkd_mobile/common/modal/custom_bottom_modal.dart';
 import 'package:kdkd_mobile/common/modal/custom_popup_modal.dart';
+import 'package:kdkd_mobile/common/state/ui_state.dart';
+import 'package:kdkd_mobile/core/theme/colors.dart';
+import 'package:kdkd_mobile/core/theme/fonts.dart';
+import 'package:kdkd_mobile/feature/parent_common/providers/child_accounts_provider.dart';
+import 'package:kdkd_mobile/feature/parent_common/providers/selected_child_provider.dart';
+import 'package:kdkd_mobile/feature/parent_mission/models/mission_model.dart';
+import 'package:kdkd_mobile/feature/parent_mission/providers/mission_filter_provider.dart';
+import 'package:kdkd_mobile/feature/parent_mission/providers/mission_provider.dart';
 import 'package:kdkd_mobile/feature/parent_mission/widgets/mission_add_form.dart';
+import 'package:kdkd_mobile/feature/parent_mission/widgets/mission_app_bar.dart';
 import 'package:kdkd_mobile/feature/parent_mission/widgets/mission_detail_popup.dart';
+import 'package:kdkd_mobile/feature/parent_mission/widgets/mission_list.dart';
 
-import '../data/mock_data.dart';
-import '../models/mission_model.dart';
-import '../widgets/mission_app_bar.dart';
-import '../widgets/mission_list.dart';
-
-class ParentMissionPage extends StatefulWidget {
+class ParentMissionPage extends ConsumerWidget {
   const ParentMissionPage({super.key});
 
-  @override
-  State<ParentMissionPage> createState() => _ParentMissionPageState();
-}
+  void _showAddMissionModal(BuildContext context, WidgetRef ref) {
+    final nameController = TextEditingController();
+    final contentController = TextEditingController();
+    final rewardController = TextEditingController();
 
-class _ParentMissionPageState extends State<ParentMissionPage> {
-  String? _selectedValue = 'child1';
-  MissionFilterStatus _filterStatus = MissionFilterStatus.all;
-  final List<bool> _isSelected = [true, false, false];
-
-  // State for missions, initialized with mock data
-  late List<Mission> _missions;
-
-  @override
-  void initState() {
-    super.initState();
-    _missions = List.from(mockMissions);
-  }
-
-  void _addMission(String title) {
-    if (title.isNotEmpty && _selectedValue != null) {
-      setState(() {
-        _missions.add(
-          Mission(
-            id: 'm${DateTime.now().millisecondsSinceEpoch}',
-            childId: _selectedValue!,
-            title: title,
-            description: '새로 추가된 미션입니다.', // Placeholder
-            reward: 1000, // Placeholder
-            startDate: DateTime.now(), // Placeholder
-            endDate: DateTime.now().add(const Duration(days: 7)), // Placeholder
-            status: MissionStatus.unAchieve,
-          ),
-        );
-      });
-    }
-  }
-
-  void _showAddMissionModal() {
-    final TextEditingController controller = TextEditingController();
     CustomBottomModal.show(
       context: context,
       confirmText: '등록',
       onConfirm: () {
-        _addMission(controller.text);
-        Navigator.pop(context); // Close the bottom sheet
+        final selectedChild = ref.read(selectedChildProvider);
+        if (selectedChild != null &&
+            nameController.text.isNotEmpty &&
+            contentController.text.isNotEmpty &&
+            rewardController.text.isNotEmpty) {
+          final reward = int.tryParse(rewardController.text) ?? 0;
+          ref.read(missionProvider.notifier).createMission(
+                missionName: nameController.text,
+                missionContent: contentController.text,
+                reward: reward,
+              );
+        }
+        Navigator.pop(context);
       },
-      child: MissionAddForm(controller: controller),
+      child: MissionAddForm(
+        nameController: nameController,
+        contentController: contentController,
+        rewardController: rewardController,
+      ),
     );
   }
 
   @override
-  Widget build(BuildContext context) {
-    var filteredMissions = _missions.where((m) => m.childId == _selectedValue).toList();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final childAccounts = ref.read(childAccountsProvider.notifier).accounts;
+    final selectedChild = ref.watch(selectedChildProvider);
+    final missionState = ref.watch(missionProvider);
+    final filterStatus = ref.watch(missionFilterProvider);
+    final isSelected = ref.watch(missionFilterSelectedProvider);
 
-    if (_filterStatus == MissionFilterStatus.achieve) {
-      filteredMissions = filteredMissions.where((m) => m.status == MissionStatus.achieve).toList();
-    } else if (_filterStatus == MissionFilterStatus.unAchieve) {
-      filteredMissions = filteredMissions.where((m) => m.status == MissionStatus.unAchieve).toList();
+    // 자녀가 없을 때 빈 상태 표시
+    if (childAccounts.isEmpty) {
+      return Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(36),
+            child: CustomContainer(
+              width: double.infinity,
+              height: 100,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    "등록 된 자녀가 없습니다",
+                    style: AppFonts.titleMedium.copyWith(
+                      color: AppColors.darkGray,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      );
     }
 
-    filteredMissions.sort((a, b) {
-      if (a.status == b.status) return 0;
-      if (a.status == MissionStatus.unAchieve) return -1;
-      return 1;
-    });
+    return missionState.when(
+      idle: () => const Center(child: Text('Loading...')),
+      loading: () => const Center(child: CircularProgressIndicator()),
+      success: (missions, isFallback, fromCache) {
+        // 필터링 로직
+        var filteredMissions = missions;
 
-    return Stack(
-      children: [
-        CustomScrollView(
-          slivers: [
-            MissionAppBar(
-              selectedChildId: _selectedValue,
-              children: mockChildren,
-              onChildChanged: (String? newValue) {
-                setState(() {
-                  _selectedValue = newValue;
-                });
-              },
-              isFilterSelected: _isSelected,
-              onFilterPressed: (int index) {
-                setState(() {
-                  for (int i = 0; i < _isSelected.length; i++) {
-                    _isSelected[i] = i == index;
-                  }
-                  _filterStatus = MissionFilterStatus.values[index];
-                });
-              },
+        if (filterStatus == IN_PROGRESS.SUCCESS) {
+          filteredMissions = missions.where((m) => m.missionStatus == IN_PROGRESS.SUCCESS).toList();
+        } else if (filterStatus == IN_PROGRESS.PROGRESS) {
+          filteredMissions = missions.where((m) => m.missionStatus == IN_PROGRESS.PROGRESS).toList();
+        }
+
+        filteredMissions.sort((a, b) {
+          if (a.missionStatus == b.missionStatus) return 0;
+          if (a.missionStatus == IN_PROGRESS.PROGRESS) return -1;
+          return 1;
+        });
+
+        return Stack(
+          children: [
+            CustomScrollView(
+              slivers: [
+                MissionAppBar(
+                  selectedChildId: selectedChild?.childUuid,
+                  children: childAccounts,
+                  onChildChanged: (String? newValue) {
+                    ref.read(selectedChildProvider.notifier).selectChild(newValue);
+                  },
+                  isFilterSelected: isSelected,
+                  onFilterPressed: (int index) {
+                    final newSelected = List<bool>.filled(isSelected.length, false);
+                    newSelected[index] = true;
+                    ref.read(missionFilterSelectedProvider.notifier).state = newSelected;
+
+                    // index 0: 진행중(PROGRESS), index 1: 완료(SUCCESS)
+                    if (index == 0) {
+                      ref.read(missionFilterProvider.notifier).state = IN_PROGRESS.PROGRESS;
+                    } else if (index == 1) {
+                      ref.read(missionFilterProvider.notifier).state = IN_PROGRESS.SUCCESS;
+                    }
+                  },
+                ),
+                // 필터링된 미션이 없을 때 빈 상태 표시
+                if (filteredMissions.isEmpty)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.all(36),
+                      child: CustomContainer(
+                        width: double.infinity,
+                        height: 100,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              filterStatus == IN_PROGRESS.PROGRESS ? "진행중인 미션이 없습니다" : "완료한 미션이 없습니다",
+                              style: AppFonts.titleMedium.copyWith(
+                                color: AppColors.darkGray,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  )
+                else
+                  MissionList(
+                    missions: filteredMissions,
+                    onItemTap: (mission) => _handleMissionTap(context, mission),
+                  ),
+              ],
             ),
-            MissionList(missions: filteredMissions, onItemTap: _handleMissionTap),
+            Positioned(
+              bottom: 36.0,
+              right: 36.0,
+              child: CustomButtonAdd(onPressed: () => _showAddMissionModal(context, ref)),
+            ),
+          ],
+        );
+      },
+      failure: (error, message) => Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              message ?? 'Failed to load missions',
+              style: const TextStyle(color: Colors.red),
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: () => ref.read(missionProvider.notifier).refresh(),
+              child: const Text('Retry'),
+            ),
           ],
         ),
-        Positioned(
-          bottom: 36.0,
-          right: 36.0,
-          child: CustomButtonAdd(onPressed: _showAddMissionModal),
-        ),
-      ],
+      ),
     );
   }
 
-  void _handleMissionTap(Mission mission) {
-    if (mission.status == MissionStatus.achieve) {
+  void _handleMissionTap(BuildContext context, MissionModel mission) {
+    if (mission.missionStatus == IN_PROGRESS.SUCCESS) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('이미 완료된 미션입니다.')),
       );

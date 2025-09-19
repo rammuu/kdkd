@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class CustomTextField extends StatefulWidget {
   /// 라벨 표시 여부
@@ -41,6 +42,9 @@ class CustomTextField extends StatefulWidget {
   /// 텍스트 정렬
   final TextAlign textAlign;
 
+  /// 입력 최대 길이
+  final int? maxLength;
+
   const CustomTextField({
     super.key,
     this.showLabel = false,
@@ -57,6 +61,7 @@ class CustomTextField extends StatefulWidget {
     this.maxLines = 1,
     this.controller,
     this.textAlign = TextAlign.left,
+    this.maxLength,
   });
 
   @override
@@ -108,7 +113,10 @@ class _CustomTextFieldState extends State<CustomTextField> {
         obscureText: widget.obscureText,
         textAlign: widget.textAlign,
         controller: _controller,
+        maxLength: widget.maxLength,
+        maxLengthEnforcement: MaxLengthEnforcement.enforced,
         decoration: InputDecoration(
+          counterText: '',
           label: widget.showLabel ? Text(widget.labelText ?? '') : null,
           hintText: widget.placeholder,
           contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 12),

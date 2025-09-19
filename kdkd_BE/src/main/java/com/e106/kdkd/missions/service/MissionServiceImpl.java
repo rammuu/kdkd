@@ -53,7 +53,6 @@ public class MissionServiceImpl implements MissionService {
             .reward(requestMissionInfo.getReward())
             .status(MissionStatus.IN_PROGRESS)
             .createdAt(LocalDateTime.now())
-            .startAt(LocalDateTime.now())
             .endAt(requestMissionInfo.getEndAt())
             .build();
         log.debug("생성한 객체 db 저장");
@@ -81,8 +80,7 @@ public class MissionServiceImpl implements MissionService {
         for (Mission m : missions) {
             if (m.getEndAt() != null
                 && m.getEndAt().isBefore(now)
-                && (m.getStatus() == MissionStatus.IN_PROGRESS
-                || m.getStatus() == MissionStatus.WAITING_REWARD)) {
+                && (m.getStatus() == MissionStatus.IN_PROGRESS)) {
                 m.setStatus(MissionStatus.FAILED);
             }
             MissionInfo missionInfo = new MissionInfo(m);

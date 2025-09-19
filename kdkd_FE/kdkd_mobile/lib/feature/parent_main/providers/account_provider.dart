@@ -8,7 +8,11 @@ class AccountState {
   const AccountState({this.bank = '', this.account = '', this.password = ''});
 
   AccountState copyWith({String? bank, String? account, String? password}) {
-    return AccountState(bank: bank ?? this.bank, account: account ?? this.account, password: password ?? this.password);
+    return AccountState(
+      bank: bank ?? this.bank,
+      account: account ?? this.account,
+      password: password ?? this.password,
+    );
   }
 }
 

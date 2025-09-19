@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:kdkd_mobile/common/dropdown/custom_dropdown.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
-import 'package:kdkd_mobile/feature/parent_mission/data/mock_data.dart';
+import 'package:kdkd_mobile/feature/parent_common/models/child_account_model.dart';
 
 class CollectionAppBar extends StatelessWidget {
   final String selectedValue;
   final Function(String?) onChanged;
+  final List<ChildAccountModel> children;
 
-  const CollectionAppBar({super.key, required this.selectedValue, required this.onChanged});
+  const CollectionAppBar({
+    super.key,
+    required this.selectedValue,
+    required this.onChanged,
+    required this.children,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -24,10 +30,10 @@ class CollectionAppBar extends StatelessWidget {
             CustomDropdown<String>(
               value: selectedValue,
               onChanged: onChanged,
-              items: mockChildren.map((child) {
+              items: children.map((child) {
                 return DropdownMenuItem<String>(
-                  value: child['id'],
-                  child: Text(child['name']!),
+                  value: child.childUuid,
+                  child: Text(child.childName),
                 );
               }).toList(),
             ),

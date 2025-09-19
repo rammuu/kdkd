@@ -140,19 +140,31 @@ FORCE_ALL : ${env.FORCE_ALL}
     stage('백엔드 - 빌드') {
       when { anyOf { expression { return env.CHANGED_BACKEND?.trim() }; expression { return env.FORCE_ALL == 'true' } } }
       steps {
-        dir('kdkd_BE') {
-          sh """
-            set -e
-            mkdir -p "${GRADLE_USER_HOME}"
-            export GRADLE_USER_HOME="${GRADLE_USER_HOME}"
+        withCredentials([file(credentialsId: 'firebase_adminsdk_json', variable: 'FIREBASE_JSON')]) {
+          dir('kdkd_BE') {
+            sh """
+              set -e
+              mkdir -p src/main/resources
 
-            chmod +x gradlew || true
-            ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx2g" clean bootJar -x test
-          """
-          archiveArtifacts artifacts: 'build/libs/*.jar', fingerprint: true
+              FIREBASE_JSON_NAME="kdkd-2399a-firebase-adminsdk-fbsvc-7efa3b66b2.json"
+
+              cp "\$FIREBASE_JSON" "src/main/resources/\$FIREBASE_JSON_NAME"
+              echo "[BE] Firebase credential copied to src/main/resources/\$FIREBASE_JSON_NAME"
+
+              mkdir -p "${GRADLE_USER_HOME}"
+              export GRADLE_USER_HOME="${GRADLE_USER_HOME}"
+
+              chmod +x gradlew || true
+              ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx2g" clean bootJar -x test
+
+              test -f "build/resources/main/\$FIREBASE_JSON_NAME" || { echo "[BE][ERROR] resource not packaged"; exit 1; }
+            """
+          }
         }
+        archiveArtifacts artifacts: 'kdkd_BE/build/libs/*.jar', fingerprint: true
       }
     }
+
 
     stage('백엔드 - docker-compose 배포') {
       when {
@@ -247,50 +259,94 @@ FORCE_ALL : ${env.FORCE_ALL}
     }
 
     stage('프론트엔드 모바일 - 빌드') {
-      when { anyOf {
-        expression { return env.CHANGED_FE_MOBILE?.trim() }
-        expression { return env.FORCE_ALL == 'true' }
-      } }
+      when {
+        anyOf {
+          expression { return env.CHANGED_FE_MOBILE?.trim() }
+          expression { return env.FORCE_ALL == 'true' }
+        }
+      }
       steps {
-        dir('kdkd_FE/kdkd_mobile') {
-          script { setupFlutterAndroid(env.CACHE_ROOT) }
-          sh '''
-            set -e
-            . /tmp/find_pubspec_dir.sh
-            export PUB_CACHE="${PUB_CACHE}"
-            mkdir -p "${PUB_CACHE}"
-
-            echo "[mobile] PWD=$(pwd)"
-            MODDIR="$(find_pubspec_dir)"
-            if [ -z "$MODDIR" ]; then
-              echo "[mobile][WARN] pubspec.yaml not found → skip mobile build."
-              exit 0
-            fi
-
-            echo "[mobile] module dir: $MODDIR"
-            cd "$MODDIR"
-
-            flutter --version
-            yes | sdkmanager --licenses >/dev/null || true
-            flutter pub get
-            flutter build apk --release
-          '''
-          script {
-            def apkGlob = sh(script: '''
+        withCredentials([
+          file(credentialsId: 'env_secretfile_credential_front',   variable: 'ENVFILE'),
+          file(credentialsId: 'google-service',   variable: 'GSVC'),
+          file(credentialsId: 'my-release-key', variable: 'RELEASE_KS')
+        ]) {
+          dir('kdkd_FE/kdkd_mobile') {
+            script { setupFlutterAndroid(env.CACHE_ROOT) }
+            sh '''
               set -e
               . /tmp/find_pubspec_dir.sh
+              export PUB_CACHE="${PUB_CACHE}"
+              mkdir -p "${PUB_CACHE}"
+
               MODDIR="$(find_pubspec_dir)"
-              if [ -n "$MODDIR" ] && ls "$MODDIR/build/app/outputs/flutter-apk/"*.apk >/dev/null 2>&1; then
-                G="$MODDIR/build/app/outputs/flutter-apk/*.apk"
-                echo "${G#./}"
-              else
-                echo ""
+              [ -n "$MODDIR" ] || { echo "[mobile][WARN] pubspec.yaml not found → skip mobile build."; exit 0; }
+              cd "$MODDIR"
+
+              echo "[mobile] module dir: $MODDIR"
+
+              # env 주입 (CRLF 제거) + 환경변수 로드
+              tr -d '\\r' < "$ENVFILE" > .env.ci
+              set -a; . ./.env.ci; set +a
+
+              # google-services.json 주입 (필수 경로)
+              mkdir -p android/app
+              cp "$GSVC" android/app/google-services.json
+
+              # release keystore 주입
+              #    - KEYSTORE_BASENAME 미설정 시, 업로드된 파일명으로 자동 설정
+              mkdir -p android/keystore
+              ksbase="$(basename "$RELEASE_KS")"
+              : "${KEYSTORE_BASENAME:=$ksbase}"
+              cp "$RELEASE_KS" "android/keystore/${KEYSTORE_BASENAME}"
+
+          # key.properties 생성 (rootProject: android/key.properties 를 읽음)
+          #    - KEY_PASSWORD가 비어있으면 store 비번을 기본값으로 사용
+          mkdir -p android
+          : "${KEY_PASSWORD:=${KEYSTORE_PASSWORD:-}}"
+          cat > android/key.properties <<EOF
+storeFile=../keystore/${KEYSTORE_BASENAME}
+storePassword=${KEYSTORE_PASSWORD}
+keyAlias=${KEY_ALIAS}
+keyPassword=${KEY_PASSWORD}
+EOF
+
+              # keystore/alias/비번
+              if [ -n "${KEY_ALIAS:-}" ] && [ -n "${KEYSTORE_PASSWORD:-}" ]; then
+                keytool -list -v -keystore "android/keystore/${KEYSTORE_BASENAME}" \
+                  -alias "${KEY_ALIAS}" \
+                  -storepass "${KEYSTORE_PASSWORD}" \
+                  -keypass "${KEY_PASSWORD}" >/dev/null 2>&1 || {
+                  echo "[mobile][ERROR] keystore/alias/password mismatch"; exit 1;
+                }
               fi
-            ''', returnStdout: true).trim()
-            if (apkGlob) {
-              archiveArtifacts artifacts: apkGlob, fingerprint: true
-            } else {
-              echo "[mobile] no apk to archive (skipped)."
+
+              # 빌드
+              flutter --version
+              yes | sdkmanager --licenses >/dev/null || true
+              flutter pub get
+
+              # Dart 환경변수 주입
+              flutter build apk --release --dart-define-from-file=.env.ci
+            '''
+
+            script {
+              def apkGlob = sh(script: '''
+                set -e
+                . /tmp/find_pubspec_dir.sh
+                MODDIR="$(find_pubspec_dir)"
+                if [ -n "$MODDIR" ] && ls "$MODDIR/build/app/outputs/flutter-apk/"*.apk >/dev/null 2>&1; then
+                      G="$MODDIR/build/app/outputs/flutter-apk/*.apk"
+                      echo "${G#./}"
+                else
+                  echo ""
+                fi
+              ''', returnStdout: true).trim()
+              if (apkGlob) {
+                archiveArtifacts artifacts: apkGlob, fingerprint: true
+              } else {
+                echo "[mobile] no apk to archive (skipped)."
+              }
             }
           }
         }

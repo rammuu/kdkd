@@ -20,4 +20,8 @@ class DateFormatter {
       return 'D + ${diff.abs()}';
     }
   }
+
+  static String ymd(DateTime date) {
+    return DateFormat('yyyy년 MM월 dd일').format(date);
+  }
 }

@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../config/app_config.dart';
-import '../storage/local_storage_service.dart';
+import 'package:kdkd_mobile/core/config/app_config.dart';
+import 'package:kdkd_mobile/core/storage/local_storage_service.dart';
 import 'auth_interceptor.dart';
 
 final dioProvider = Provider<Dio>((ref) {
