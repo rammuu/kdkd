@@ -4,7 +4,9 @@ import com.e106.kdkd.ssafy.dto.SsafyMemberEnrollRequest;
 import com.e106.kdkd.ssafy.service.SsafyApiService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -42,6 +44,9 @@ public class SsafyApiController {
     @GetMapping("/member/search")
     @Operation(summary = "SSAFY 회원 조회")
     public ResponseEntity<?> search(@RequestParam("userEmail") String userEmail) {
-        return ResponseEntity.ok(ssafyApiService.searchMember(userEmail));
+        return ssafyApiService.searchMember(userEmail)
+            .<ResponseEntity<?>>map(ResponseEntity::ok)
+            .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Map.of("error", "member_not_found")));
     }
 }

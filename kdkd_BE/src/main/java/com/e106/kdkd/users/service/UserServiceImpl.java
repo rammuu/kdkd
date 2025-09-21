@@ -1,9 +1,15 @@
 package com.e106.kdkd.users.service;
 
+import com.e106.kdkd.children.repository.CharacterListRepository;
+import com.e106.kdkd.children.repository.UserCharacterRepository;
+import com.e106.kdkd.global.common.entity.CharacterList;
 import com.e106.kdkd.global.common.entity.User;
+import com.e106.kdkd.global.common.entity.UserCharacter;
 import com.e106.kdkd.global.common.enums.Provider;
 import com.e106.kdkd.global.common.enums.Role;
 import com.e106.kdkd.global.util.RefreshTokenService;
+import com.e106.kdkd.ssafy.dto.SsafyMemberResponse;
+import com.e106.kdkd.ssafy.service.SsafyApiService;
 import com.e106.kdkd.users.repository.UserRepository;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -19,7 +25,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
+    private UserCharacterRepository userCharacterRepository;
+    private CharacterListRepository characterListRepository;
+
     private final RefreshTokenService refreshTokenService;
+    private final SsafyApiService ssafyApiService;
 
     @Override
     @Transactional
@@ -106,6 +116,10 @@ public class UserServiceImpl implements UserService {
         Optional<User> byEmailAny = userRepository.findByEmail(email);
         byEmailAny.filter(u -> u.getDeletedAt() != null).ifPresent(this::anonymizeUserForRecreate);
 
+        String ssafyUserKey = ssafyApiService.searchMember(email)
+            .map(SsafyMemberResponse::getUserKey)
+            .orElse(null); // 실패해도 가입 진행 (정책에 따라 orElseThrow)
+
         // 5) 실제 생성 (role/birthdate 포함)
         User u = User.builder()
             .userUuid(UUID.randomUUID().toString())
@@ -115,10 +129,24 @@ public class UserServiceImpl implements UserService {
             .name(name)
             .birthdate(birthdate)
             .role(role)
+            .ssafyUserKey(ssafyUserKey)
             .build();
 
         try {
-            return userRepository.save(u);
+            User saved = userRepository.save(u);
+
+            CharacterList character = characterListRepository.findById(1L)
+                .orElseThrow(() -> new IllegalStateException("기본 캐릭터를 찾을 수 없습니다."));
+
+            UserCharacter uc = UserCharacter.builder()
+                .user(saved)
+                .character(character)
+                .experience(0)
+                .level(1)
+                .build();
+            userCharacterRepository.save(uc);
+
+            return saved;
         } catch (DataIntegrityViolationException ex) {
             return userRepository.findByProviderAndProviderId(Provider.GOOGLE, googleSub)
                 .or(() -> userRepository.findByEmail(email))

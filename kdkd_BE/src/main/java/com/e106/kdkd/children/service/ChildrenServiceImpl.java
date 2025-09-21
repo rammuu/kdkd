@@ -118,10 +118,7 @@ public class ChildrenServiceImpl implements ChildrenService {
         UserCharacter userCharacter = userCharacterRepository.findById(childUuid)
             .orElseThrow(() -> new IllegalArgumentException("사용자 캐릭터 정보를 찾을 수 없습니다."));
 
-        CharacterList characterList = characterListRepository.findById(
-                userCharacter.getUserCharacterSeq())
-            .orElseThrow(() -> new IllegalArgumentException("캐릭터 정보를 찾을 수 없습니다."));
-
+        CharacterList characterList = userCharacter.getCharacter();
         String characterImageUrl = s3Service.getPresignUrl(
             FileCategory.IMAGES,
             RelatedType.CHARACTER,
