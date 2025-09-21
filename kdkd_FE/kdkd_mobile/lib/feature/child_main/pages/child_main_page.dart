@@ -227,7 +227,7 @@ class _ChildMainPageState extends ConsumerState<ChildMainPage> {
                         CustomButtonLarge(
                           text: "부모님과 연결해보세요!",
                           onPressed: () {
-                            // TODO: 부모 등록 페이지로 이동
+                            context.push(AppRoutes.childRegisterParent);
                           },
                         ),
                         const SizedBox(height: 20),
