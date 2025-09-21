@@ -1,5 +1,6 @@
 package com.e106.kdkd.global.common.entity;
 
+import com.e106.kdkd.loans.dto.response.RequestLoanInfo;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -10,6 +11,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.UUID;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -60,4 +62,15 @@ public class Loan {
 
     @Column(name = "is_loaned", nullable = false)
     private boolean loaned; // TINYINT(1) ↔ boolean
+
+    public Loan(ParentRelation relation, RequestLoanInfo info) {
+        this.loanUuid = UUID.randomUUID().toString();
+        this.relation = relation;
+        this.loanAmount = info.getLoanAmount();
+        this.loanDue = info.getLonaDue();
+        this.loanInterest = info.getLoanInterest();
+        this.loanContent = info.getLoanContent();
+        this.createdAt = LocalDateTime.now();
+        this.loaned = false;
+    }
 }
