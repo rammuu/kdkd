@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kdkd_mobile/core/theme/colors.dart';
 
 class CharacterDisplay extends ConsumerWidget {
   const CharacterDisplay({super.key});
@@ -41,16 +41,39 @@ class CharacterDisplay extends ConsumerWidget {
     return Container(
       decoration: const BoxDecoration(
         image: DecorationImage(
-          image: AssetImage("assets/images/background.png"),
+          image: AssetImage("assets/images/background.jpg"),
           fit: BoxFit.cover,
         ),
       ),
       child: Center(
         child: Transform.translate(
           offset: Offset(0, screenHeight * 0.06),
-          child: Image.asset(
-            "assets/images/character.png",
-            height: screenHeight * 0.25,
+          child: Stack(
+            alignment: Alignment.center,
+            clipBehavior: Clip.none,
+            children: [
+              // 캐릭터
+              Image.asset(
+                "assets/images/character.png",
+                height: screenHeight * 0.3,
+                filterQuality: FilterQuality.none,
+              )
+                  .animate(onPlay: (controller) => controller.repeat(reverse: true))
+                  .moveY(begin: -8, end: 8, duration: 1500.ms, curve: Curves.easeInOut),
+
+              // 하트 애니메이션 (캐릭터 위에)
+              Positioned(
+                top: -screenHeight * 0.05,
+                child: Image.asset(
+                  "assets/images/heart.png",
+                  height: screenHeight * 0.09,
+                  filterQuality: FilterQuality.none,
+                )
+                    .animate(onPlay: (controller) => controller.repeat(reverse: true))
+                    .moveY(begin: -5, end: 5, duration: 1000.ms, curve: Curves.easeInOut)
+                    .scale(begin: Offset(0.8, 0.8), end: Offset(1.2, 1.2), duration: 1500.ms),
+              ),
+            ],
           ),
         ),
       ),
@@ -60,7 +83,12 @@ class CharacterDisplay extends ConsumerWidget {
   // This new widget will structure the bottom half of the screen.
   Widget _buildBottomSection(BuildContext context) {
     return Container(
-      color: AppColors.navy, // A light grey background for the bottom section.
+      decoration: const BoxDecoration(
+        image: DecorationImage(
+          image: AssetImage("assets/images/background2.jpg"),
+          fit: BoxFit.cover,
+        ),
+      ),
       child: Column(
         children: [
           const Spacer(),
@@ -110,19 +138,9 @@ class CharacterDisplay extends ConsumerWidget {
         horizontal: screenWidth * 0.05,
       ),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Colors.white.withOpacity(0.95), Colors.grey[50]!.withOpacity(0.9)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(screenWidth * 0.06),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.08),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: const Color(0xFFF5F5DC),
+        border: Border.all(color: const Color(0xFF8B4513), width: 3),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         children: [
@@ -158,19 +176,17 @@ class CharacterDisplay extends ConsumerWidget {
               const Text(
                 "경험치",
                 style: TextStyle(
-                  fontFamily: 'Pretendard',
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13,
-                  color: Colors.black54,
+                  fontFamily: 'Chab',
+                  fontSize: 16,
+                  color: Color(0xFF8B4513),
                 ),
               ),
               Text(
                 "700 / 1000 XP",
                 style: TextStyle(
-                  fontFamily: 'Pretendard',
-                  fontWeight: FontWeight.w500,
+                  fontFamily: 'Chab',
                   fontSize: 12,
-                  color: Colors.grey[600],
+                  color: Color(0xFF8B4513),
                 ),
               ),
             ],
@@ -178,26 +194,42 @@ class CharacterDisplay extends ConsumerWidget {
         ),
         const SizedBox(height: 8),
         Container(
-          height: screenHeight * 0.015,
+          height: screenHeight * 0.022,
           decoration: BoxDecoration(
-            color: Colors.grey[300],
-            borderRadius: BorderRadius.circular(6),
+            color: const Color(0xFFD4D4D4),
+            border: Border.all(color: const Color(0xFF8B4513), width: 2),
+            borderRadius: BorderRadius.circular(16),
           ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: FractionallySizedBox(
-              alignment: Alignment.centerLeft,
-              widthFactor: progress,
-              child: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [Colors.lightBlue.shade300, Colors.blue.shade600],
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
+          child: Stack(
+            children: [
+              FractionallySizedBox(
+                alignment: Alignment.centerLeft,
+                widthFactor: progress,
+                child: Container(
+                  decoration: const BoxDecoration(
+                    color: Color.fromARGB(255, 151, 255, 155),
+                    borderRadius: BorderRadius.all(Radius.circular(16)),
                   ),
                 ),
               ),
-            ),
+              // 픽셀 스타일 하이라이트 효과
+              Positioned(
+                top: 2,
+                left: 2,
+                right: 2,
+                child: FractionallySizedBox(
+                  alignment: Alignment.centerLeft,
+                  widthFactor: progress,
+                  child: Container(
+                    height: 2,
+                    decoration: BoxDecoration(
+                      color: const Color.fromARGB(255, 150, 251, 155),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ],
@@ -215,29 +247,28 @@ class CharacterDisplay extends ConsumerWidget {
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: color.withOpacity(0.15),
-            shape: BoxShape.circle,
+            color: const Color(0xFFFFD700),
+            border: Border.all(color: const Color(0xFF8B4513), width: 2),
+            borderRadius: BorderRadius.circular(16),
           ),
-          child: Icon(icon, color: color, size: 28),
+          child: Icon(icon, color: const Color(0xFF8B4513), size: 28),
         ),
         const SizedBox(width: 8),
         Text(
           label,
           style: const TextStyle(
-            fontFamily: 'Pretendard',
-            fontWeight: FontWeight.w500,
-            fontSize: 12,
-            color: Colors.grey,
+            fontFamily: 'Chab',
+            fontSize: 24,
+            color: Color(0xFF8B4513),
           ),
         ),
         const SizedBox(width: 8),
         Text(
           value,
           style: const TextStyle(
-            fontFamily: 'Pretendard',
-            fontWeight: FontWeight.bold,
-            fontSize: 18,
-            color: Colors.black87,
+            fontFamily: 'Chab',
+            fontSize: 32,
+            color: Color(0xFF8B4513),
           ),
         ),
       ],
@@ -252,42 +283,96 @@ class CharacterDisplay extends ConsumerWidget {
       margin: EdgeInsets.symmetric(horizontal: screenWidth * 0.04),
       padding: EdgeInsets.all(screenWidth * 0.03),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.95),
-        borderRadius: BorderRadius.circular(screenWidth * 0.05),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.15),
-            blurRadius: 15,
-            offset: const Offset(0, -2),
-          ),
-        ],
+        color: const Color(0xFFF5F5DC),
+        border: Border.all(color: const Color(0xFF8B4513), width: 3),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _buildGameButton(
+          _buildGameButtonWithImage(
             context: context,
-            icon: Icons.assignment,
+            imagePath: "assets/images/misstion_pixel.png",
             title: "미션하러가기",
             subtitle: "일일 퀘스트",
-            color: Colors.blue,
+            color: const Color.fromARGB(255, 142, 204, 255),
             onTap: () {
               // 미션 페이지로 이동
             },
           ),
           SizedBox(height: screenHeight * 0.015),
-          _buildGameButton(
+          _buildGameButtonWithImage(
             context: context,
-            icon: Icons.inventory_2,
+            imagePath: "assets/images/collection_pixel.png",
             title: "모으기 상자",
             subtitle: "저축 챌린지",
-            color: Colors.green,
+            color: const Color.fromARGB(255, 188, 255, 140),
             onTap: () {
               // 모으기 상자 페이지로 이동
             },
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildGameButtonWithImage({
+    required BuildContext context,
+    required String imagePath,
+    required String title,
+    required String subtitle,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final screenHeight = MediaQuery.of(context).size.height;
+
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: EdgeInsets.all(screenWidth * 0.04),
+        decoration: BoxDecoration(
+          color: color,
+          border: Border.all(color: Colors.black, width: 3),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Row(
+          children: [
+            // 픽셀 이미지
+            Image.asset(
+              imagePath,
+              height: screenWidth * 0.18,
+              width: screenWidth * 0.18,
+              filterQuality: FilterQuality.none,
+            ),
+            SizedBox(width: screenWidth * 0.04),
+            // 텍스트 영역
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontFamily: 'Chab',
+                      color: const Color.fromARGB(255, 108, 65, 30),
+                      fontSize: screenWidth * 0.035,
+                    ),
+                  ),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      fontFamily: 'Chab',
+                      color: const Color.fromARGB(255, 68, 45, 26),
+                      fontSize: screenWidth * 0.08,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -308,22 +393,9 @@ class CharacterDisplay extends ConsumerWidget {
       child: Container(
         padding: EdgeInsets.all(screenWidth * 0.04),
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              color.withOpacity(0.8),
-              color.withOpacity(0.6),
-            ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: BorderRadius.circular(screenWidth * 0.04),
-          boxShadow: [
-            BoxShadow(
-              color: color.withOpacity(0.3),
-              blurRadius: 8,
-              offset: const Offset(0, 4),
-            ),
-          ],
+          color: color,
+          border: Border.all(color: Colors.black, width: 3),
+          borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
           children: [
@@ -336,8 +408,8 @@ class CharacterDisplay extends ConsumerWidget {
             Text(
               title,
               style: TextStyle(
+                fontFamily: 'Chab',
                 color: Colors.white,
-                fontWeight: FontWeight.bold,
                 fontSize: screenWidth * 0.035,
               ),
               textAlign: TextAlign.center,
@@ -345,6 +417,7 @@ class CharacterDisplay extends ConsumerWidget {
             Text(
               subtitle,
               style: TextStyle(
+                fontFamily: 'Chab',
                 color: Colors.white.withOpacity(0.8),
                 fontSize: screenWidth * 0.025,
               ),

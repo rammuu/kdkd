@@ -101,7 +101,7 @@ CustomTransitionPage<T> _bottomUpPage<T>({
 }
 
 final GoRouter appRouter = GoRouter(
-  initialLocation: AppRoutes.login,
+  initialLocation: AppRoutes.characterDisplay,
   routes: [
     GoRoute(
       path: AppRoutes.login,
