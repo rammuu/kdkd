@@ -74,6 +74,56 @@ class ChildAccountsApi {
     }
   }
 
+  /// 용돈 지급 내역 조회 (페이지네이션)
+  Future<PaymentResponse?> getAllowancePayments({
+    required String month,
+    required int pageNum,
+    required int display,
+  }) async {
+    try {
+      final response = await dio.get(
+        '/parents/allowances',
+        queryParameters: {
+          'month': month,
+          'pageNum': pageNum,
+          'display': display,
+        },
+      );
+      final data = Map<String, dynamic>.from(response.data);
+
+      return PaymentResponse.fromJson(data);
+    } catch (e) {
+      // API 실패시 mock 데이터 반환 (용돈만 필터링)
+      await Future.delayed(Duration(milliseconds: 500));
+
+      final allowancePayments = mockParentPayments.where((payment) =>
+        payment.paymentBalance > 0 &&
+        (payment.merchantName.contains('용돈') ||
+         payment.merchantName.contains('엄마') ||
+         payment.merchantName.contains('아빠'))
+      ).toList();
+
+      final startIndex = pageNum * display;
+      final endIndex = (startIndex + display).clamp(0, allowancePayments.length);
+
+      if (startIndex >= allowancePayments.length) {
+        return PaymentResponse(
+          totalPages: (allowancePayments.length / display).ceil(),
+          childUuid: "all-children",
+          payments: [],
+        );
+      }
+
+      final pagePayments = allowancePayments.sublist(startIndex, endIndex);
+
+      return PaymentResponse(
+        totalPages: (allowancePayments.length / display).ceil(),
+        childUuid: "all-children",
+        payments: pagePayments,
+      );
+    }
+  }
+
   Future<PaymentDetailModel?> getPaymentDetail(String childUuid, int accountItemSeq) async {
     try {
       final response = await dio.post(

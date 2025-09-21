@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kdkd_mobile/common/history_list/history_list_widget.dart';
-import 'package:kdkd_mobile/feature/parent_common/providers/parent_payments_provider.dart';
+import 'package:kdkd_mobile/feature/parent_common/providers/allowance_payments_provider.dart';
 
 class ParentMainAllowancePage extends ConsumerStatefulWidget {
-  final String? childUuid;
-
-  const ParentMainAllowancePage({super.key, this.childUuid});
+  const ParentMainAllowancePage({super.key});
 
   @override
   ConsumerState<ParentMainAllowancePage> createState() => _ParentMainAllowancePageState();
@@ -18,8 +16,7 @@ class _ParentMainAllowancePageState extends ConsumerState<ParentMainAllowancePag
     super.initState();
     // 초기 데이터 로드
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(parentPaymentsProvider.notifier).loadPayments(
-            childUuid: widget.childUuid ?? 'test-child-uuid',
+      ref.read(allowancePaymentsProvider.notifier).loadAllowancePayments(
             refresh: true,
           );
     });
@@ -27,25 +24,24 @@ class _ParentMainAllowancePageState extends ConsumerState<ParentMainAllowancePag
 
   @override
   Widget build(BuildContext context) {
-    final paymentsState = ref.watch(parentPaymentsProvider);
+    final allowanceState = ref.watch(allowancePaymentsProvider);
 
-    if (paymentsState.isLoading && paymentsState.payments.isEmpty) {
+    if (allowanceState.isLoading && allowanceState.payments.isEmpty) {
       return const Scaffold(
         body: Center(child: CircularProgressIndicator()),
       );
     }
 
-    if (paymentsState.error != null) {
+    if (allowanceState.error != null) {
       return Scaffold(
         body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text('오류: ${paymentsState.error}'),
+              Text('오류: ${allowanceState.error}'),
               ElevatedButton(
                 onPressed: () {
-                  ref.read(parentPaymentsProvider.notifier).loadPayments(
-                        childUuid: widget.childUuid ?? 'test-child-uuid',
+                  ref.read(allowancePaymentsProvider.notifier).loadAllowancePayments(
                         refresh: true,
                       );
                 },
@@ -58,8 +54,8 @@ class _ParentMainAllowancePageState extends ConsumerState<ParentMainAllowancePag
     }
 
     return HistoryListWidget(
-      appbarTitle: "소비 내역",
-      data: paymentsState.payments,
+      appbarTitle: "용돈 지급 내역",
+      data: allowanceState.payments,
     );
   }
 }

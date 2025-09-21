@@ -8,6 +8,7 @@ final List<MissionModel> mockMissions = [
     reward: 5000,
     missionStatus: IN_PROGRESS.PROGRESS,
     createdAt: DateTime(2025, 7, 20),
+    endAt: DateTime(2025, 7, 27),
   ),
   MissionModel(
     missionUuid: "mission-002",
@@ -16,6 +17,7 @@ final List<MissionModel> mockMissions = [
     reward: 3000,
     missionStatus: IN_PROGRESS.PROGRESS,
     createdAt: DateTime(2025, 7, 21),
+    endAt: DateTime(2025, 7, 28),
   ),
   MissionModel(
     missionUuid: "mission-003",
@@ -24,6 +26,7 @@ final List<MissionModel> mockMissions = [
     reward: 1000,
     missionStatus: IN_PROGRESS.SUCCESS,
     createdAt: DateTime(2025, 7, 22),
+    endAt: DateTime(2025, 7, 29),
   ),
   MissionModel(
     missionUuid: "mission-004",
@@ -32,5 +35,6 @@ final List<MissionModel> mockMissions = [
     reward: 2000,
     missionStatus: IN_PROGRESS.PROGRESS,
     createdAt: DateTime(2025, 7, 23),
+    endAt: DateTime(2025, 7, 30),
   ),
 ];

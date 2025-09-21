@@ -7,9 +7,6 @@ import 'package:kdkd_mobile/feature/parent_main/widgets/parent_account_card_widg
 class ParentMainPage extends ConsumerWidget {
   const ParentMainPage({super.key});
 
-  //! TODO 계좌 정보 불러오기
-  //! 자녀 및 내 계좌
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return SafeArea(

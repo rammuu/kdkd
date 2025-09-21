@@ -4,9 +4,9 @@ import 'package:kdkd_mobile/common/history_list/history_list_widget.dart';
 import 'package:kdkd_mobile/feature/parent_common/providers/parent_payments_provider.dart';
 
 class ParentMainHistoryPage extends ConsumerStatefulWidget {
-  final String? childUuid;
+  final String childUuid;
 
-  const ParentMainHistoryPage({super.key, this.childUuid});
+  const ParentMainHistoryPage({super.key, required this.childUuid});
 
   @override
   ConsumerState<ParentMainHistoryPage> createState() => _ParentMainHistoryPageState();
@@ -16,12 +16,11 @@ class _ParentMainHistoryPageState extends ConsumerState<ParentMainHistoryPage> {
   @override
   void initState() {
     super.initState();
-    // 초기 데이터 로드
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(parentPaymentsProvider.notifier).loadPayments(
-        childUuid: widget.childUuid ?? 'test-child-uuid',
-        refresh: true,
-      );
+            childUuid: widget.childUuid,
+            refresh: true,
+          );
     });
   }
 
@@ -45,9 +44,9 @@ class _ParentMainHistoryPageState extends ConsumerState<ParentMainHistoryPage> {
               ElevatedButton(
                 onPressed: () {
                   ref.read(parentPaymentsProvider.notifier).loadPayments(
-                    childUuid: widget.childUuid ?? 'test-child-uuid',
-                    refresh: true,
-                  );
+                        childUuid: widget.childUuid,
+                        refresh: true,
+                      );
                 },
                 child: const Text('다시 시도'),
               ),
