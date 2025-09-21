@@ -1,12 +1,23 @@
 package com.e106.kdkd.users.service;
 
+import com.e106.kdkd.children.repository.CharacterListRepository;
+import com.e106.kdkd.children.repository.UserCharacterRepository;
+import com.e106.kdkd.global.common.entity.CharacterList;
 import com.e106.kdkd.global.common.entity.User;
+import com.e106.kdkd.global.common.entity.UserCharacter;
 import com.e106.kdkd.global.common.enums.Provider;
+import com.e106.kdkd.global.common.enums.RelatedType;
 import com.e106.kdkd.global.common.enums.Role;
 import com.e106.kdkd.global.util.RefreshTokenService;
+import com.e106.kdkd.s3.repository.FileMetadataRepository;
+import com.e106.kdkd.s3.service.S3Service;
+import com.e106.kdkd.ssafy.dto.SsafyMemberResponse;
+import com.e106.kdkd.ssafy.service.SsafyApiService;
+import com.e106.kdkd.users.dto.response.UserResponse;
 import com.e106.kdkd.users.repository.UserRepository;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.Period;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -19,7 +30,14 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
+    private UserCharacterRepository userCharacterRepository;
+    private CharacterListRepository characterListRepository;
+
+    private final FileMetadataRepository fileMetadataRepository;
+    private final S3Service s3Service;
+
     private final RefreshTokenService refreshTokenService;
+    private final SsafyApiService ssafyApiService;
 
     @Override
     @Transactional
@@ -106,6 +124,10 @@ public class UserServiceImpl implements UserService {
         Optional<User> byEmailAny = userRepository.findByEmail(email);
         byEmailAny.filter(u -> u.getDeletedAt() != null).ifPresent(this::anonymizeUserForRecreate);
 
+        String ssafyUserKey = ssafyApiService.searchMember(email)
+            .map(SsafyMemberResponse::getUserKey)
+            .orElse(null); // 실패해도 가입 진행 (정책에 따라 orElseThrow)
+
         // 5) 실제 생성 (role/birthdate 포함)
         User u = User.builder()
             .userUuid(UUID.randomUUID().toString())
@@ -115,10 +137,23 @@ public class UserServiceImpl implements UserService {
             .name(name)
             .birthdate(birthdate)
             .role(role)
+            .ssafyUserKey(ssafyUserKey)
             .build();
 
         try {
-            return userRepository.save(u);
+            User saved = userRepository.save(u);
+
+            CharacterList character = characterListRepository.findById(1L)
+                .orElseThrow(() -> new IllegalStateException("기본 캐릭터를 찾을 수 없습니다."));
+
+            userCharacterRepository.save(UserCharacter.builder()
+                .user(saved)
+                .character(character)
+                .experience(0)
+                .level(1)
+                .build());
+
+            return saved;
         } catch (DataIntegrityViolationException ex) {
             return userRepository.findByProviderAndProviderId(Provider.GOOGLE, googleSub)
                 .or(() -> userRepository.findByEmail(email))
@@ -201,5 +236,34 @@ public class UserServiceImpl implements UserService {
     @Transactional(readOnly = true)
     public Optional<User> findActiveByProviderSub(Provider provider, String providerId) {
         return userRepository.findByProviderAndProviderIdAndDeletedAtIsNull(provider, providerId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public UserResponse getMyProfile(String userUuid) {
+        User user = userRepository.findById(userUuid)
+            .orElseThrow(() -> new IllegalStateException("User not found"));
+
+        // 나이 계산
+        Integer age = null;
+        LocalDate birthdate = user.getBirthdate();
+        if (birthdate != null) {
+            age = Period.between(birthdate, LocalDate.now()).getYears();
+        }
+
+        // 프로필 presigned URL (한 사람당 1건 가정)
+        String profileUrl = fileMetadataRepository
+            .findByRelatedTypeAndRelatedUuid(RelatedType.USER_PROFILE, user.getUserUuid())
+            .map(s3Service::getPresignUrl)
+            .orElse(null);
+
+        return new UserResponse(
+            user.getRole(),
+            user.getUserUuid(),
+            user.getName(),
+            profileUrl,
+            age == null ? 0 : age,
+            birthdate
+        );
     }
 }
