@@ -29,3 +29,33 @@ class PaymentModel {
         'transactedAt': transactedAt.toIso8601String(),
       };
 }
+
+class PaymentResponse {
+  final int totalPages;
+  final String childUuid;
+  final List<PaymentModel> payments;
+
+  const PaymentResponse({
+    required this.totalPages,
+    required this.childUuid,
+    required this.payments,
+  });
+
+  factory PaymentResponse.fromJson(Map<String, dynamic> json) {
+    return PaymentResponse(
+      totalPages: json['totalPages'] as int,
+      childUuid: json['childUuid'] as String,
+      payments: (json['payments'] as List<dynamic>)
+          .map((item) => PaymentModel.fromJson(item as Map<String, dynamic>))
+          .toList(),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'totalPages': totalPages,
+      'childUuid': childUuid,
+      'payments': payments.map((payment) => payment.toJson()).toList(),
+    };
+  }
+}

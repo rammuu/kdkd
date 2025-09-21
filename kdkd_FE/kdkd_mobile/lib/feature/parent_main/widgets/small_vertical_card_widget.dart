@@ -41,7 +41,7 @@ class SmallVerticalCardWidget extends StatelessWidget {
                 ),
               ],
             ),
-            child: accountName == null || accountNumber == null
+            child: accountNumber == null
                 ? Center(
                     child: SvgPicture.asset(
                       'assets/svgs/account_add.svg',
@@ -61,7 +61,7 @@ class SmallVerticalCardWidget extends StatelessWidget {
                               style: AppFonts.labelLarge,
                             ),
                             Text(
-                                                          accountNumber!,
+                              accountNumber!,
                               style: AppFonts.labelSmall,
                             ),
                           ],

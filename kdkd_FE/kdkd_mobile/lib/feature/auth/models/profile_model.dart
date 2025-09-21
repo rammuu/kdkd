@@ -5,7 +5,7 @@ enum role {
 
 class Profile {
   final role r;
-  final String email;
+  final String? email;
   final String uuid;
   final String? name;
   final String? profileImageUrl;
@@ -14,7 +14,7 @@ class Profile {
 
   const Profile({
     required this.r,
-    required this.email,
+    this.email,
     required this.uuid,
     this.name,
     this.profileImageUrl,

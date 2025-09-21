@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kdkd_mobile/common/state/ui_state.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
+import 'package:kdkd_mobile/feature/auth/providers/profile_provider.dart';
 
-class ProfilePage extends StatelessWidget {
+class ProfilePage extends ConsumerWidget {
   const ProfilePage({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final UiState profile = ref.watch(profileProvider);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 24),
       child: Column(
@@ -53,7 +57,7 @@ class ProfilePage extends StatelessWidget {
                     Expanded(
                       flex: 3,
                       child: Text(
-                        '강오리',
+                        profile.dataOrNull?.name ?? '이름 없음',
                         style: AppFonts.bodyMedium,
                       ),
                     ),
@@ -74,7 +78,7 @@ class ProfilePage extends StatelessWidget {
                     Expanded(
                       flex: 3,
                       child: Text(
-                        'sunshinemoongit@gmail.com',
+                        profile.dataOrNull?.email ?? '이메일 없음',
                         style: AppFonts.bodyMedium,
                       ),
                     ),
@@ -95,7 +99,7 @@ class ProfilePage extends StatelessWidget {
                     Expanded(
                       flex: 3,
                       child: Text(
-                        '만 28세',
+                        profile.dataOrNull?.age != null ? '만 ${profile.dataOrNull!.age}세' : '나이 없음',
                         style: AppFonts.bodyMedium,
                       ),
                     ),
@@ -116,7 +120,7 @@ class ProfilePage extends StatelessWidget {
                     Expanded(
                       flex: 3,
                       child: Text(
-                        '11월 1일',
+                        _formatBirthdate(profile.dataOrNull?.birthdate),
                         style: AppFonts.bodyMedium,
                       ),
                     ),
@@ -128,5 +132,27 @@ class ProfilePage extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  String _formatBirthdate(DateTime? birthdate) {
+    if (birthdate == null) return '생일 없음';
+
+    const months = [
+      '',
+      '1월',
+      '2월',
+      '3월',
+      '4월',
+      '5월',
+      '6월',
+      '7월',
+      '8월',
+      '9월',
+      '10월',
+      '11월',
+      '12월',
+    ];
+
+    return '${months[birthdate.month]} ${birthdate.day}일';
   }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:kdkd_mobile/common/button/custom_button_add.dart';
 import 'package:kdkd_mobile/common/container/custom_container.dart';
 import 'package:kdkd_mobile/common/modal/custom_bottom_modal.dart';
@@ -24,29 +25,83 @@ class ParentMissionPage extends ConsumerWidget {
     final nameController = TextEditingController();
     final contentController = TextEditingController();
     final rewardController = TextEditingController();
+    final ValueNotifier<DateTime?> selectedEndDate = ValueNotifier<DateTime?>(null);
+
+    Future<void> selectDate() async {
+      final DateTime? picked = await showDatePicker(
+        context: context,
+        initialDate: DateTime.now().add(const Duration(days: 1)),
+        firstDate: DateTime.now(),
+        lastDate: DateTime.now().add(const Duration(days: 365)),
+        locale: const Locale('ko', 'KR'),
+      );
+      if (picked != null) {
+        selectedEndDate.value = picked;
+      }
+    }
 
     CustomBottomModal.show(
       context: context,
       confirmText: '등록',
       onConfirm: () {
         final selectedChild = ref.read(selectedChildProvider);
-        if (selectedChild != null &&
-            nameController.text.isNotEmpty &&
-            contentController.text.isNotEmpty &&
-            rewardController.text.isNotEmpty) {
-          final reward = int.tryParse(rewardController.text) ?? 0;
-          ref.read(missionProvider.notifier).createMission(
-                missionName: nameController.text,
-                missionContent: contentController.text,
-                reward: reward,
-              );
+
+        // 필수 필드 검증
+        if (selectedChild == null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('자녀를 선택해주세요')),
+          );
+          return;
         }
-        Navigator.pop(context);
+
+        if (nameController.text.isEmpty) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('미션 이름을 입력해주세요')),
+          );
+          return;
+        }
+
+        if (contentController.text.isEmpty) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('미션 설명을 입력해주세요')),
+          );
+          return;
+        }
+
+        if (rewardController.text.isEmpty) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('성공 보상을 입력해주세요')),
+          );
+          return;
+        }
+
+        if (selectedEndDate.value == null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('종료 날짜를 선택해주세요')),
+          );
+          return;
+        }
+
+        final reward = int.tryParse(rewardController.text) ?? 0;
+        ref.read(missionProvider.notifier).createMission(
+              missionName: nameController.text,
+              missionContent: contentController.text,
+              reward: reward,
+              endAt: selectedEndDate.value!,
+            );
+        context.pop();
       },
-      child: MissionAddForm(
-        nameController: nameController,
-        contentController: contentController,
-        rewardController: rewardController,
+      child: ValueListenableBuilder<DateTime?>(
+        valueListenable: selectedEndDate,
+        builder: (context, endDate, child) {
+          return MissionAddForm(
+            nameController: nameController,
+            contentController: contentController,
+            rewardController: rewardController,
+            selectedEndDate: endDate,
+            onDateTap: selectDate,
+          );
+        },
       ),
     );
   }

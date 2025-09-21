@@ -1,11 +1,9 @@
 package com.e106.kdkd.children.controller;
 
 import com.e106.kdkd.children.dto.request.AutoDistributionRequest;
-import com.e106.kdkd.children.dto.request.BorrowRequest;
 import com.e106.kdkd.children.dto.request.ChildrenRegisterRequest;
 import com.e106.kdkd.children.service.ChildrenService;
 import com.e106.kdkd.global.security.CustomPrincipal;
-import io.swagger.v3.oas.annotations.Hidden;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.time.YearMonth;
@@ -58,16 +56,16 @@ public class ChildrenController {
         return ResponseEntity.ok(childrenService.getCharacters(currentUserUuid));
     }
 
-    @PostMapping("/borrow")
-    @Operation(summary = "빌리기 신청")
-    @Hidden
-    public ResponseEntity<String> createBorrow(@RequestBody BorrowRequest request,
-        @AuthenticationPrincipal CustomPrincipal principal) {
-
-        String currentUserUuid = principal.userUuid();
-        childrenService.createBorrow(currentUserUuid, request);
-        return ResponseEntity.ok("빌리기 신청 작성 완료");
-    }
+//    @PostMapping("/borrow")
+//    @Operation(summary = "빌리기 신청")
+//    @Hidden
+//    public ResponseEntity<String> createBorrow(@RequestBody BorrowRequest request,
+//        @AuthenticationPrincipal CustomPrincipal principal) {
+//
+//        String currentUserUuid = principal.userUuid();
+//        childrenService.createBorrow(currentUserUuid, request);
+//        return ResponseEntity.ok("빌리기 신청 작성 완료");
+//    }
 
     @GetMapping("/payments")
     @Operation(summary = "결제 내역 조회")
@@ -75,7 +73,7 @@ public class ChildrenController {
         @RequestParam @DateTimeFormat(pattern = "yyyyMM") YearMonth month,
         @RequestParam int pageNum,
         @RequestParam int display) {
-        
+
         String currentUserUuid = principal.userUuid();
         return ResponseEntity.ok(
             childrenService.getPayments(currentUserUuid, month.atDay(1), pageNum, display));

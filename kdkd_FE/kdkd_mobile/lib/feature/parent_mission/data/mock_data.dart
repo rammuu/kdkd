@@ -9,6 +9,7 @@ final Map<String, List<MissionModel>> mockMissions = {
       missionContent: '책 읽기 습관을 기르기 위한 미션',
       reward: 1000,
       createdAt: DateTime(2025, 7, 20),
+      endAt: DateTime(2025, 7, 27),
     ),
     MissionModel(
       missionUuid: 'mission-112',
@@ -17,6 +18,7 @@ final Map<String, List<MissionModel>> mockMissions = {
       missionContent: '오늘 소비 기록 작성하기',
       reward: 2000,
       createdAt: DateTime(2025, 7, 21),
+      endAt: DateTime(2025, 7, 28),
     ),
     MissionModel(
       missionUuid: 'mission-113',
@@ -25,6 +27,7 @@ final Map<String, List<MissionModel>> mockMissions = {
       missionContent: '오늘 받은 학교 숙제 완료하기',
       reward: 1500,
       createdAt: DateTime(2025, 7, 22),
+      endAt: DateTime(2025, 7, 29),
     ),
     MissionModel(
       missionUuid: 'mission-114',
@@ -33,6 +36,7 @@ final Map<String, List<MissionModel>> mockMissions = {
       missionContent: '아침에 20분 조깅하기',
       reward: 1800,
       createdAt: DateTime(2025, 7, 23),
+      endAt: DateTime(2025, 7, 30),
     ),
     MissionModel(
       missionUuid: 'mission-115',
@@ -41,6 +45,7 @@ final Map<String, List<MissionModel>> mockMissions = {
       missionContent: '화분에 물을 주고 사진 찍기',
       reward: 800,
       createdAt: DateTime(2025, 7, 24),
+      endAt: DateTime(2025, 7, 31),
     ),
   ],
   'child-uuid-2': [
@@ -51,6 +56,7 @@ final Map<String, List<MissionModel>> mockMissions = {
       missionContent: '자기 방을 정리정돈',
       reward: 1500,
       createdAt: DateTime(2025, 7, 21),
+      endAt: DateTime(2025, 7, 28),
     ),
     MissionModel(
       missionUuid: 'mission-222',
@@ -59,6 +65,7 @@ final Map<String, List<MissionModel>> mockMissions = {
       missionContent: '필요한 식재료 구입 미션',
       reward: 3000,
       createdAt: DateTime(2025, 7, 22),
+      endAt: DateTime(2025, 7, 29),
     ),
     MissionModel(
       missionUuid: 'mission-223',
@@ -67,6 +74,7 @@ final Map<String, List<MissionModel>> mockMissions = {
       missionContent: '동생과 30분 이상 놀아주기',
       reward: 2000,
       createdAt: DateTime(2025, 7, 23),
+      endAt: DateTime(2025, 7, 30),
     ),
     MissionModel(
       missionUuid: 'mission-224',
@@ -75,6 +83,7 @@ final Map<String, List<MissionModel>> mockMissions = {
       missionContent: '집안 재활용품 분리배출하기',
       reward: 1000,
       createdAt: DateTime(2025, 7, 24),
+      endAt: DateTime(2025, 7, 31),
     ),
     MissionModel(
       missionUuid: 'mission-225',
@@ -83,6 +92,7 @@ final Map<String, List<MissionModel>> mockMissions = {
       missionContent: '내일 학교 준비물 확인하고 가방에 넣기',
       reward: 1200,
       createdAt: DateTime(2025, 7, 25),
+      endAt: DateTime(2025, 8, 1),
     ),
   ],
   'child-uuid-3': [
@@ -93,6 +103,7 @@ final Map<String, List<MissionModel>> mockMissions = {
       missionContent: '매일 10개 단어 암기',
       reward: 2500,
       createdAt: DateTime(2025, 7, 22),
+      endAt: DateTime(2025, 7, 29),
     ),
     MissionModel(
       missionUuid: 'mission-332',
@@ -101,6 +112,7 @@ final Map<String, List<MissionModel>> mockMissions = {
       missionContent: '저녁 설거지를 부모님과 함께 하기',
       reward: 1200,
       createdAt: DateTime(2025, 7, 23),
+      endAt: DateTime(2025, 7, 30),
     ),
     MissionModel(
       missionUuid: 'mission-333',
@@ -109,6 +121,7 @@ final Map<String, List<MissionModel>> mockMissions = {
       missionContent: '저녁에 강아지와 함께 산책하기',
       reward: 2000,
       createdAt: DateTime(2025, 7, 24),
+      endAt: DateTime(2025, 7, 31),
     ),
     MissionModel(
       missionUuid: 'mission-334',
@@ -117,6 +130,7 @@ final Map<String, List<MissionModel>> mockMissions = {
       missionContent: '30분 동안 피아노 연습하기',
       reward: 1800,
       createdAt: DateTime(2025, 7, 25),
+      endAt: DateTime(2025, 8, 1),
     ),
     MissionModel(
       missionUuid: 'mission-335',
@@ -125,6 +139,7 @@ final Map<String, List<MissionModel>> mockMissions = {
       missionContent: '책상 위를 정리정돈하고 사진 찍기',
       reward: 1000,
       createdAt: DateTime(2025, 7, 26),
+      endAt: DateTime(2025, 8, 2),
     ),
   ],
 };

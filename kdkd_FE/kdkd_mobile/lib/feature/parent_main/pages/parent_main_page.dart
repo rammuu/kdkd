@@ -1,18 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kdkd_mobile/feature/parent_main/widgets/child_card_section_widget.dart';
 import 'package:kdkd_mobile/feature/parent_main/widgets/monthly_and_expense_card_widget.dart';
-import 'package:kdkd_mobile/feature/parent_main/widgets/parent_card_widget.dart';
-import 'package:kdkd_mobile/routes/app_routes.dart';
+import 'package:kdkd_mobile/feature/parent_main/widgets/parent_account_card_widget.dart';
 
-class ParentMainPage extends StatelessWidget {
+class ParentMainPage extends ConsumerWidget {
   const ParentMainPage({super.key});
 
-  //! TODO 계좌 정보 불러오기
-  //! 자녀 및 내 계좌
-
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return SafeArea(
       child: CustomScrollView(
         slivers: [
@@ -22,25 +18,12 @@ class ParentMainPage extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: SmallVerticalCardWidget(
-                      onTap: () {
-                        // 카드 정보가 있을 때 ->
-                        context.push(AppRoutes.parentMainHistory);
-                        // 카드 정보가 없을 때 ->
-                        // context.push(AppRoutes.parentMainRegisterAccount);
-                      },
-                      accountName: "부모 이름",
-                      accountNumber: "1234567-01-12345",
-                    ),
-                  ),
+                  ParentAccountCardWidget(),
                   SizedBox(width: 16),
                   Expanded(
                     child: AspectRatio(
                       aspectRatio: 148 / 216,
-                      child: MonthlyAndExpenseCardWidget(
-                        isParent: true,
-                      ),
+                      child: MonthlyAndExpenseCardWidget(),
                     ),
                   ),
                 ],
