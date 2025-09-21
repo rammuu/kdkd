@@ -9,15 +9,9 @@ class ProfileApi {
   ProfileApi(this.dio);
 
   Future<Profile?> getMyProfile() async {
-    print("getMyProfile");
     try {
       final response = await dio.get('/users/me');
       final data = Map<String, dynamic>.from(response.data);
-
-      print(data);
-
-      final roleString = data['role'] as String;
-      final userRole = role.values.firstWhere((e) => e.name == roleString);
 
       return Profile.fromJson(data);
     } catch (e) {

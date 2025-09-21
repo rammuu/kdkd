@@ -12,10 +12,10 @@ import 'package:kdkd_mobile/feature/auth/providers/profile_provider.dart';
 import 'package:kdkd_mobile/feature/child_main/models/account_info.dart';
 import 'package:kdkd_mobile/feature/child_main/models/loan_info.dart';
 import 'package:kdkd_mobile/feature/child_main/providers/transaction_provider.dart';
+import 'package:kdkd_mobile/feature/child_main/widgets/child_account_card_widget.dart';
+import 'package:kdkd_mobile/feature/child_main/widgets/monthly_and_expense_card_widget.dart';
 import 'package:kdkd_mobile/feature/child_mission/provider/mission_provider.dart';
 import 'package:kdkd_mobile/feature/child_mission/widgets/mission_list_item.dart';
-import 'package:kdkd_mobile/feature/parent_main/widgets/monthly_and_expense_card_widget.dart';
-import 'package:kdkd_mobile/feature/parent_main/widgets/parent_card_widget.dart';
 import 'package:kdkd_mobile/feature/parent_mission/models/mission_model.dart';
 import 'package:kdkd_mobile/routes/app_routes.dart';
 
@@ -133,15 +133,7 @@ class _ChildMainPageState extends ConsumerState<ChildMainPage> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: SmallVerticalCardWidget(
-                      onTap: () {
-                        context.push(AppRoutes.registerAccount);
-                      },
-                      accountName: accountInfo?.accountName,
-                      accountNumber: accountInfo?.accountNumber,
-                    ),
-                  ),
+                  ChildAccountCardWidget(),
                   SizedBox(width: 16),
                   Expanded(
                     child: GestureDetector(
@@ -151,21 +143,12 @@ class _ChildMainPageState extends ConsumerState<ChildMainPage> {
                       child: AspectRatio(
                         aspectRatio: 148 / 216,
                         child: transactionState.when(
-                          success: (data, isFallback, fromCache) =>
-                              MonthlyAndExpenseCardWidget(
-                            isParent: false,
+                          success: (data, isFallback, fromCache) => MonthlyAndExpenseCardWidget(
                             recentTransactions: data.list.take(5).toList(),
                           ),
-                          loading: () => const MonthlyAndExpenseCardWidget(
-                            isParent: false,
-                          ),
-                          failure: (error, message) =>
-                              const MonthlyAndExpenseCardWidget(
-                            isParent: false,
-                          ),
-                          idle: () => const MonthlyAndExpenseCardWidget(
-                            isParent: false,
-                          ),
+                          loading: () => const MonthlyAndExpenseCardWidget(),
+                          failure: (error, message) => const MonthlyAndExpenseCardWidget(),
+                          idle: () => const MonthlyAndExpenseCardWidget(),
                         ),
                       ),
                     ),

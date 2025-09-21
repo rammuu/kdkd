@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kdkd_mobile/core/network/dio_client.dart';
 import 'package:kdkd_mobile/feature/parent_common/data/child_mock_data.dart';
+import 'package:kdkd_mobile/feature/parent_common/data/parent_payment_mock_data.dart';
 import 'package:kdkd_mobile/feature/parent_common/models/child_account_model.dart';
 import 'package:kdkd_mobile/feature/parent_common/models/payment_detail_model.dart';
 import 'package:kdkd_mobile/feature/parent_common/models/payment_model.dart';
@@ -19,7 +20,6 @@ class ChildAccountsApi {
 
       final accounts = data.map((item) => ChildAccountModel.fromMap(item as Map<String, dynamic>)).toList();
 
-      // 실제 API에서 빈 리스트가 반환되면 Mock 데이터 사용
       if (accounts.isEmpty) {
         return mockChildAccounts;
       }
@@ -30,17 +30,47 @@ class ChildAccountsApi {
     }
   }
 
-  Future<List<PaymentModel>?> getChildPayments(String childUuid, String date) async {
+  /// 부모 계좌 결제 내역 조회 (페이지네이션)
+  Future<PaymentResponse?> getParentPayments({
+    required String childUuid,
+    required String month,
+    required int pageNum,
+    required int display,
+  }) async {
     try {
-      final response = await dio.post(
+      final response = await dio.get(
         '/parents/parents/$childUuid/payments',
-        data: {'date': date},
+        queryParameters: {
+          'month': month,
+          'pageNum': pageNum,
+          'display': display,
+        },
       );
-      final data = response.data as List<dynamic>;
+      final data = Map<String, dynamic>.from(response.data);
 
-      return data.map((item) => PaymentModel.fromJson(item as Map<String, dynamic>)).toList();
+      return PaymentResponse.fromJson(data);
     } catch (e) {
-      return null;
+      // API 실패시 mock 데이터 반환
+      await Future.delayed(Duration(milliseconds: 500)); // 실제 API 호출처럼 딜레이
+
+      final startIndex = pageNum * display;
+      final endIndex = (startIndex + display).clamp(0, mockParentPayments.length);
+
+      if (startIndex >= mockParentPayments.length) {
+        return PaymentResponse(
+          totalPages: (mockParentPayments.length / display).ceil(),
+          childUuid: childUuid,
+          payments: [],
+        );
+      }
+
+      final pagePayments = mockParentPayments.sublist(startIndex, endIndex);
+
+      return PaymentResponse(
+        totalPages: (mockParentPayments.length / display).ceil(),
+        childUuid: childUuid,
+        payments: pagePayments,
+      );
     }
   }
 

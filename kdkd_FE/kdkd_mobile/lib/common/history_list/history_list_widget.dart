@@ -1,21 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:kdkd_mobile/common/appbar/custom_app_bar.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
-
-// Data Models
-class Transaction {
-  final DateTime date;
-  final List<TransactionItem> items;
-
-  Transaction({required this.date, required this.items});
-}
-
-class TransactionItem {
-  final String title;
-  final String amount;
-
-  TransactionItem({required this.title, required this.amount});
-}
+import 'package:kdkd_mobile/feature/parent_common/models/payment_model.dart';
 
 class HistoryListWidget extends StatelessWidget {
   const HistoryListWidget({
@@ -25,7 +11,7 @@ class HistoryListWidget extends StatelessWidget {
   });
 
   final String appbarTitle;
-  final List<Transaction> data;
+  final List<PaymentModel> data;
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +34,7 @@ class HistoryListWidget extends StatelessWidget {
 class _HistoryAppBar extends StatelessWidget {
   const _HistoryAppBar({required this.transactions});
 
-  final List<Transaction> transactions;
+  final List<PaymentModel> transactions;
 
   @override
   Widget build(BuildContext context) {
@@ -67,8 +53,8 @@ class _HistoryAppBar extends StatelessWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              const Color(0xFFAEFFDC).withOpacity(0.1),
-              const Color(0xFF9B6BFF).withOpacity(0.1),
+              const Color(0xFFAEFFDC).withValues(alpha: 0.1),
+              const Color(0xFF9B6BFF).withValues(alpha: 0.1),
             ],
           ),
         ),
@@ -87,7 +73,7 @@ class _HistoryAppBar extends StatelessWidget {
           decoration: BoxDecoration(
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF6C4CAF).withOpacity(0.3),
+                color: const Color(0xFF6C4CAF).withValues(alpha: 0.3),
                 blurRadius: 11.8,
                 offset: const Offset(0, 6),
               ),
@@ -125,10 +111,27 @@ class _EmptyTransactionMessage extends StatelessWidget {
 class _TransactionList extends StatelessWidget {
   const _TransactionList({required this.transactions});
 
-  final List<Transaction> transactions;
+  final List<PaymentModel> transactions;
+
+  // 날짜별로 그룹핑
+  Map<String, List<PaymentModel>> _groupByDate() {
+    final Map<String, List<PaymentModel>> grouped = {};
+
+    for (final transaction in transactions) {
+      final dateKey = '${transaction.transactedAt.month}월 ${transaction.transactedAt.day}일';
+      if (!grouped.containsKey(dateKey)) {
+        grouped[dateKey] = [];
+      }
+      grouped[dateKey]!.add(transaction);
+    }
+
+    return grouped;
+  }
 
   @override
   Widget build(BuildContext context) {
+    final groupedTransactions = _groupByDate();
+
     return SliverFillRemaining(
       hasScrollBody: true,
       child: Container(
@@ -139,11 +142,15 @@ class _TransactionList extends StatelessWidget {
         color: AppColors.white,
         child: ListView.separated(
           physics: const NeverScrollableScrollPhysics(),
-          itemCount: transactions.length,
+          itemCount: groupedTransactions.length,
           separatorBuilder: (context, index) => const SizedBox(height: 36),
           itemBuilder: (context, index) {
-            final tx = transactions[index];
-            return _TransactionDayItem(transaction: tx);
+            final dateKey = groupedTransactions.keys.elementAt(index);
+            final dayTransactions = groupedTransactions[dateKey]!;
+            return _TransactionDayItem(
+              date: dayTransactions.first.transactedAt,
+              transactions: dayTransactions,
+            );
           },
         ),
       ),
@@ -152,15 +159,18 @@ class _TransactionList extends StatelessWidget {
 }
 
 class _TransactionDayItem extends StatelessWidget {
-  const _TransactionDayItem({required this.transaction});
+  const _TransactionDayItem({
+    required this.date,
+    required this.transactions,
+  });
 
-  final Transaction transaction;
+  final DateTime date;
+  final List<PaymentModel> transactions;
 
   @override
   Widget build(BuildContext context) {
     const weekdays = ["월", "화", "수", "목", "금", "토", "일"];
-    final weekday = weekdays[transaction.date.weekday - 1];
-    final date = transaction.date;
+    final weekday = weekdays[date.weekday - 1];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -174,8 +184,8 @@ class _TransactionDayItem extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        ...transaction.items.map((item) {
-          return _TransactionDetailRow(item: item);
+        ...transactions.map((transaction) {
+          return _TransactionDetailRow(transaction: transaction);
         }),
       ],
     );
@@ -183,9 +193,17 @@ class _TransactionDayItem extends StatelessWidget {
 }
 
 class _TransactionDetailRow extends StatelessWidget {
-  const _TransactionDetailRow({required this.item});
+  const _TransactionDetailRow({required this.transaction});
 
-  final TransactionItem item;
+  final PaymentModel transaction;
+
+  String _formatAmount(int amount) {
+    final sign = amount >= 0 ? '+' : '';
+    return '$sign${amount.toString().replaceAllMapped(
+          RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+          (Match m) => '${m[1]},',
+        )}원';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -203,7 +221,7 @@ class _TransactionDetailRow extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
-            item.title,
+            transaction.merchantName,
             style: const TextStyle(
               fontWeight: FontWeight.w600,
               fontSize: 14,
@@ -211,9 +229,9 @@ class _TransactionDetailRow extends StatelessWidget {
             ),
           ),
           Text(
-            item.amount,
+            _formatAmount(transaction.paymentBalance),
             style: TextStyle(
-              color: item.amount.startsWith('-') ? AppColors.grayMedium : AppColors.primary,
+              color: transaction.paymentBalance >= 0 ? AppColors.primary : AppColors.grayMedium,
               fontWeight: FontWeight.w600,
               fontSize: 14,
               letterSpacing: -.5,
