@@ -23,7 +23,7 @@ public class AutoTransferController {
 
     private final AutoTransferService autoTransferService;
 
-    @DeleteMapping
+    @DeleteMapping("/delete")
     @Operation(summary = "자동이체 규칙 삭제")
     public ResponseEntity<?> delete(@RequestBody @Valid AutoTransferDeleteRequest request,
                                     @AuthenticationPrincipal CustomPrincipal principal) {
