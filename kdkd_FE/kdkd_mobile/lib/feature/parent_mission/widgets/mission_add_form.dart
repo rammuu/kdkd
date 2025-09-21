@@ -9,12 +9,16 @@ class MissionAddForm extends ConsumerWidget {
   final TextEditingController nameController;
   final TextEditingController contentController;
   final TextEditingController rewardController;
+  final DateTime? selectedEndDate;
+  final VoidCallback onDateTap;
 
   const MissionAddForm({
     super.key,
     required this.nameController,
     required this.contentController,
     required this.rewardController,
+    required this.selectedEndDate,
+    required this.onDateTap,
   });
 
   @override
@@ -75,6 +79,41 @@ class MissionAddForm extends ConsumerWidget {
           controller: rewardController,
           keyboardType: TextInputType.number,
           suffix: "원",
+        ),
+        const DottedLineSeparator(),
+
+        // 종료 날짜 선택
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              "종료 날짜",
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: AppColors.darkGray,
+              ),
+            ),
+            GestureDetector(
+              onTap: onDateTap,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  border: Border.all(color: AppColors.grayBorder),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  selectedEndDate != null
+                      ? "${selectedEndDate!.year}-${selectedEndDate!.month.toString().padLeft(2, '0')}-${selectedEndDate!.day.toString().padLeft(2, '0')}"
+                      : "날짜를 선택하세요",
+                  style: TextStyle(
+                    color: selectedEndDate != null ? AppColors.darkGray : AppColors.grayBorder,
+                    fontSize: 16,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ],
     );

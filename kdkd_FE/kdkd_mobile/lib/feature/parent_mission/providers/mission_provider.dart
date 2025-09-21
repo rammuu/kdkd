@@ -41,6 +41,7 @@ class MissionController extends StateNotifier<UiState<List<MissionModel>>> {
     required String missionName,
     required String missionContent,
     required int reward,
+    required DateTime endAt,
   }) async {
     final selectedChild = _ref.read(selectedChildProvider);
     if (selectedChild == null) return;
@@ -51,12 +52,27 @@ class MissionController extends StateNotifier<UiState<List<MissionModel>>> {
         missionName: missionName,
         missionContent: missionContent,
         reward: reward,
+        endAt: endAt,
       );
 
       // 미션 생성 후 목록 새로고침
       await fetchMissions(selectedChild.childUuid);
     } catch (e) {
       state = Failure(e, message: 'Failed to create mission');
+    }
+  }
+
+  Future<void> deleteMission(String missionUuid) async {
+    final selectedChild = _ref.read(selectedChildProvider);
+    if (selectedChild == null) return;
+
+    try {
+      await _api.deleteMission(missionUuid: missionUuid);
+
+      // 미션 삭제 후 목록 새로고침
+      await fetchMissions(selectedChild.childUuid);
+    } catch (e) {
+      state = Failure(e, message: 'Failed to delete mission');
     }
   }
 
