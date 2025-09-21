@@ -18,6 +18,7 @@ import 'package:kdkd_mobile/feature/parent_collection/pages/parent_collection_an
 import 'package:kdkd_mobile/feature/parent_collection/pages/parent_collection_detail_page.dart';
 import 'package:kdkd_mobile/feature/parent_collection/pages/parent_collection_history_page.dart';
 import 'package:kdkd_mobile/feature/parent_collection/pages/parent_collection_spend_detail_page.dart';
+import 'package:kdkd_mobile/feature/parent_main/pages/parent_main_allowance_page.dart';
 import 'package:kdkd_mobile/feature/parent_main/pages/parent_main_create_code_page.dart';
 import 'package:kdkd_mobile/feature/parent_main/pages/parent_main_history_page.dart';
 import 'package:kdkd_mobile/feature/parent_main/pages/parent_root_page.dart';
@@ -37,6 +38,7 @@ class AppRoutes {
 
   static const parentMainCreateCode = '/parent/create-code';
   static const parentMainHistory = '/parent/history';
+  static const parentMainAllowance = '/parent/allowance';
 
   static const parentMission = '/parent/mission';
   static const parentCollectionDetail = '/parent/collection/detail';
@@ -102,7 +104,7 @@ CustomTransitionPage<T> _bottomUpPage<T>({
 }
 
 final GoRouter appRouter = GoRouter(
-  initialLocation: AppRoutes.characterDisplay,
+  initialLocation: AppRoutes.login,
   routes: [
     GoRoute(
       path: AppRoutes.login,
@@ -150,8 +152,19 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: AppRoutes.parentMainHistory,
-      pageBuilder: (context, state) =>
-          _slidePage(child: const ParentMainHistoryPage(), key: state.pageKey),
+      pageBuilder: (context, state) => _slidePage(
+        child: ParentMainHistoryPage(
+          childUuid: state.extra as String,
+        ),
+        key: state.pageKey,
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.parentMainAllowance,
+      pageBuilder: (context, state) => _slidePage(
+        child: ParentMainAllowancePage(),
+        key: state.pageKey,
+      ),
     ),
     GoRoute(
       path: AppRoutes.parentCollectionDetail,

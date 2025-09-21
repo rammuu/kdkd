@@ -22,7 +22,8 @@ class MissionModel {
   final IN_PROGRESS missionStatus;
   final String missionContent;
   final int reward;
-  final DateTime createdAt; // ✅ createAt → createdAt 으로 수정
+  final DateTime createdAt;
+  final DateTime endAt;
 
   MissionModel({
     required this.missionUuid,
@@ -31,6 +32,7 @@ class MissionModel {
     required this.missionContent,
     required this.reward,
     required this.createdAt,
+    required this.endAt,
   });
 
   MissionModel copyWith({
@@ -40,6 +42,7 @@ class MissionModel {
     String? missionContent,
     int? reward,
     DateTime? createdAt,
+    DateTime? endAt,
   }) {
     return MissionModel(
       missionUuid: missionUuid ?? this.missionUuid,
@@ -48,6 +51,7 @@ class MissionModel {
       missionContent: missionContent ?? this.missionContent,
       reward: reward ?? this.reward,
       createdAt: createdAt ?? this.createdAt,
+      endAt: endAt ?? this.endAt,
     );
   }
 
@@ -59,6 +63,7 @@ class MissionModel {
       'missionContent': missionContent,
       'reward': reward,
       'createdAt': createdAt.toIso8601String(), // ✅ string 형태로 저장
+      'endAt': endAt.toIso8601String(), // 추가: 종료 날짜
     };
   }
 
@@ -70,6 +75,7 @@ class MissionModel {
       missionContent: map['missionContent'] as String,
       reward: map['reward'] as int,
       createdAt: DateTime.parse(map['createdAt'] as String),
+      endAt: DateTime.parse(map['endAt'] as String), // 추가: 종료 날짜
     );
   }
 
@@ -79,7 +85,7 @@ class MissionModel {
 
   @override
   String toString() {
-    return 'MissionModel(missionUuid: $missionUuid, missionName: $missionName, missionStatus: $missionStatus, missionContent: $missionContent, reward: $reward, createdAt: $createdAt)';
+    return 'MissionModel(missionUuid: $missionUuid, missionName: $missionName, missionStatus: $missionStatus, missionContent: $missionContent, reward: $reward, createdAt: $createdAt, endAt: $endAt)';
   }
 
   @override
@@ -91,7 +97,8 @@ class MissionModel {
         other.missionStatus == missionStatus &&
         other.missionContent == missionContent &&
         other.reward == reward &&
-        other.createdAt == createdAt;
+        other.createdAt == createdAt &&
+        other.endAt == endAt;
   }
 
   @override
@@ -101,6 +108,7 @@ class MissionModel {
         missionStatus.hashCode ^
         missionContent.hashCode ^
         reward.hashCode ^
-        createdAt.hashCode;
+        createdAt.hashCode ^
+        endAt.hashCode;
   }
 }

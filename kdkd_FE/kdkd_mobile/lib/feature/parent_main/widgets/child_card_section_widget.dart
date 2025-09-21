@@ -71,7 +71,10 @@ Widget _Success(List<ChildAccountModel> data, BuildContext context, {bool isRefr
               accountNumber: account.accountNumber,
               balance: account.childRemain,
               onTap: () {
-                context.push(AppRoutes.parentMainHistory);
+                context.push(
+                  AppRoutes.parentMainHistory,
+                  extra: account.childUuid,
+                );
               },
             ),
           ),

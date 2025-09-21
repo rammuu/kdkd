@@ -126,7 +126,7 @@ public class AuthController {
     }
 
 
-    @Operation(summary = "온보딩 완료", description = "signupToken과 사용자가 입력한 정보(role, name, birthdate)를 받아 실제 계정을 생성하고 토큰을 발급합니다.")
+    @Operation(summary = "온보딩 완료", description = "signupToken과 사용자가 입력한 정보(role, name, birthdate) + 프로필 이미지를 받아 계정을 생성하고 토큰을 발급")
     @PostMapping(value = "/onboard", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<?> onboard(
         @RequestPart("payload") @Valid OnboardRequest req,
@@ -149,9 +149,7 @@ public class AuthController {
             req.getRole()       // 타입 맞춰 전달
         );
 
-        // 3) (선택) 프로필 업로드 + 메타데이터 저장
-        //    - S3 키 예: user/{userUuid}/profile.{ext}
-        //    - 내부에서 @Transactional 보장되는 서비스에서 처리
+        // 3) (선택) 프로필 업로드
         if (profile != null && !profile.isEmpty()) {
             try {
                 fileService.uploadFile(
@@ -162,9 +160,6 @@ public class AuthController {
                     1
                 );
             } catch (Exception e) {
-                // 정책 선택: 가입은 그대로 성공, 기본 이미지로 대체 (권장)
-                //           혹은 500으로 실패 처리
-                // 여기선 가입 성공 유지 + 로그만 남김
                 log.warn("Profile upload failed for userUuid={}, reason={}", user.getUserUuid(),
                     e.getMessage());
             }

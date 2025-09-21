@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,11 +17,38 @@ class ParentMainCreateCodePage extends ConsumerStatefulWidget {
 }
 
 class _ParentMainCreateCodePageState extends ConsumerState<ParentMainCreateCodePage> {
+  Timer? _timer;
+  int _remainingSeconds = 0;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(connectionCodeProvider.notifier).generateCode();
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  void _startTimer(int initialSeconds) {
+    _timer?.cancel();
+    _remainingSeconds = initialSeconds;
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (mounted) {
+        setState(() {
+          if (_remainingSeconds > 0) {
+            _remainingSeconds--;
+          } else {
+            _timer?.cancel();
+            // 시간이 만료되면 새로운 코드 생성
+            ref.read(connectionCodeProvider.notifier).generateCode();
+          }
+        });
+      }
     });
   }
 
@@ -41,6 +70,13 @@ class _ParentMainCreateCodePageState extends ConsumerState<ParentMainCreateCodeP
   }
 
   Widget _buildSuccessContent(codeModel) {
+    // 새로운 코드가 생성되면 타이머 시작
+    if (_remainingSeconds == 0 || _remainingSeconds > codeModel.ttlSeconds) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _startTimer(codeModel.ttlSeconds);
+      });
+    }
+
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -48,8 +84,12 @@ class _ParentMainCreateCodePageState extends ConsumerState<ParentMainCreateCodeP
           const Text("부모 코드", style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600)),
           const SizedBox(height: 16),
           Text(
-            "만료시간: ${_formatRemainingTime(codeModel.ttlSeconds)}",
-            style: const TextStyle(fontSize: 14, color: Colors.grey),
+            "만료시간: ${_formatRemainingTime(_remainingSeconds > 0 ? _remainingSeconds : codeModel.ttlSeconds)}",
+            style: TextStyle(
+              fontSize: 14,
+              color: _remainingSeconds <= 30 ? Colors.red : Colors.grey,
+              fontWeight: _remainingSeconds <= 30 ? FontWeight.w600 : FontWeight.normal,
+            ),
           ),
           const SizedBox(height: 20),
           GestureDetector(

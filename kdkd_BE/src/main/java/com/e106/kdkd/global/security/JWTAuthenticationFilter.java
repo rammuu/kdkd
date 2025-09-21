@@ -34,6 +34,13 @@ public class JWTAuthenticationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request,
         HttpServletResponse response,
         FilterChain filterChain) throws ServletException, IOException {
+
+        // 이미 인증이 세팅되어 있으면 건드리지 않고 통과
+        if (SecurityContextHolder.getContext().getAuthentication() != null) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         String header = request.getHeader("Authorization");
 
         if (!StringUtils.hasText(header) || !header.startsWith("Bearer ")) {
@@ -66,13 +73,15 @@ public class JWTAuthenticationFilter extends OncePerRequestFilter {
 
             User user = optUser.get();
 
-            Role roleName = (user.getRole() != null) ? user.getRole() : Role.CHILD;
+            Role roleName = user.getRole();
+            if (roleName == null) {
+                response.sendError(HttpServletResponse.SC_FORBIDDEN, "Role not assigned");
+                return;
+            }
+
             var authority = new SimpleGrantedAuthority("ROLE_" + roleName.name());
 
-            String email = claims.get("email", String.class);
-            if (email == null) {
-                email = user.getEmail();
-            }
+            String email = user.getEmail();
 
             CustomPrincipal principal = new CustomPrincipal(userUuid, email, roleName);
 
@@ -80,13 +89,13 @@ public class JWTAuthenticationFilter extends OncePerRequestFilter {
                 new UsernamePasswordAuthenticationToken(principal, null, List.of(authority));
             authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
 
+            // SecurityContext 세팅
             SecurityContextHolder.getContext().setAuthentication(authentication);
 
             filterChain.doFilter(request, response);
         } catch (JwtException ex) {
             response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Invalid or expired token");
         } catch (Exception ex) {
-            // 예기치 못한 에러: 401로 안전하게 응답
             response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Authentication error");
         }
     }

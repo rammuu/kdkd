@@ -8,5 +8,5 @@ public interface BankAccountService {
 
     AccountCreateResponse createAccount(AccountCreateRequest request);
 
-    CardIssueResponse issueCreditCardByAccountNumber(String accountNumber);
+    CardIssueResponse issueCreditCardByAccountNumber(String accountNumber, String userUuid);
 }

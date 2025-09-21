@@ -2,8 +2,10 @@ package com.e106.kdkd.users.repository;
 
 import com.e106.kdkd.global.common.entity.User;
 import com.e106.kdkd.global.common.enums.Provider;
+import io.lettuce.core.dynamic.annotation.Param;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -26,4 +28,7 @@ public interface UserRepository extends JpaRepository<User, String> {
     Optional<User> findByEmail(String email);
 
     Boolean existsByUserUuid(String userUuid);
+
+    @Query("select u.ssafyUserKey from User u where u.userUuid = :userUuid")
+    Optional<String> findUserKeyByUserUuid(@Param("userUuid") String userUuid);
 }
