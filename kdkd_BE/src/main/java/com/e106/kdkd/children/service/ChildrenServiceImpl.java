@@ -5,7 +5,6 @@ import com.e106.kdkd.account.repository.AccountRepository;
 import com.e106.kdkd.boxes.repository.SaveBoxRepository;
 import com.e106.kdkd.children.dto.request.AutoDistributionRequest;
 import com.e106.kdkd.children.dto.request.AutoDistributionRequestItem;
-import com.e106.kdkd.children.dto.request.BorrowRequest;
 import com.e106.kdkd.children.dto.request.ChildrenRegisterRequest;
 import com.e106.kdkd.children.dto.response.CharactersResponse;
 import com.e106.kdkd.children.dto.response.ChildrenRegisterResponse;
@@ -16,7 +15,6 @@ import com.e106.kdkd.children.repository.UserCharacterRepository;
 import com.e106.kdkd.fcm.service.FcmService;
 import com.e106.kdkd.global.common.entity.Account;
 import com.e106.kdkd.global.common.entity.CharacterList;
-import com.e106.kdkd.global.common.entity.Loan;
 import com.e106.kdkd.global.common.entity.ParentRelation;
 import com.e106.kdkd.global.common.entity.SaveBox;
 import com.e106.kdkd.global.common.entity.User;
@@ -30,7 +28,6 @@ import com.e106.kdkd.users.repository.UserRepository;
 import com.google.firebase.messaging.FirebaseMessagingException;
 import jakarta.persistence.EntityNotFoundException;
 import java.time.LocalDate;
-import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -140,25 +137,25 @@ public class ChildrenServiceImpl implements ChildrenService {
             .build();
     }
 
-    @Override
-    @Transactional
-    public void createBorrow(String childUuid, BorrowRequest request) {
-        ParentRelation relation = parentRelationRepository.findByChild_UserUuid(childUuid);
-
-        String loanUuid = UUID.randomUUID().toString();
-        Loan loan = Loan.builder()
-            .loanUuid(loanUuid)
-            .relation(relation)
-            .loanAmount(request.getLoanAmount())
-            .loanContent(request.getLoanContent())
-            .loanDate(request.getLoanDate().atStartOfDay())
-            .loanDue(request.getLoanDue().atStartOfDay())
-            .build();
-
-        loanRepository.save(loan);
-
-        // TODO: 자동이체
-    }
+//    @Override
+//    @Transactional
+//    public void createBorrow(String childUuid, BorrowRequest request) {
+//        ParentRelation relation = parentRelationRepository.findByChild_UserUuid(childUuid);
+//
+//        String loanUuid = UUID.randomUUID().toString();
+//        Loan loan = Loan.builder()
+//            .loanUuid(loanUuid)
+//            .relation(relation)
+//            .loanAmount(request.getLoanAmount())
+//            .loanContent(request.getLoanContent())
+//            .loanDate(request.getLoanDate().atStartOfDay())
+//            .loanDue(request.getLoanDue().atStartOfDay())
+//            .build();
+//
+//        loanRepository.save(loan);
+//
+//        // TODO: 자동이체
+//    }
 
     @Override
     public PaymentResponse getPayments(String childUuid, LocalDate month, int pageNum,
