@@ -1,66 +1,65 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kdkd_mobile/common/history_list/history_list_widget.dart';
+import 'package:kdkd_mobile/feature/parent_common/providers/parent_payments_provider.dart';
 
-// Mock Data
-final List<Transaction> transactions = [
-  Transaction(
-    date: DateTime(2025, 9, 4),
-    items: [
-      TransactionItem(title: "스타벅스", amount: "-5,000원"),
-      TransactionItem(title: "엄마", amount: "+200,000원"),
-    ],
-  ),
-  Transaction(
-    date: DateTime(2025, 9, 5),
-    items: [
-      TransactionItem(title: "올리브영", amount: "-14,000원"),
-      TransactionItem(title: "강아빠", amount: "+150,000원"),
-    ],
-  ),
-  Transaction(
-    date: DateTime(2025, 9, 6),
-    items: [
-      TransactionItem(title: "올리브영", amount: "-14,000원"),
-      TransactionItem(title: "강아빠", amount: "+150,000원"),
-    ],
-  ),
-  Transaction(
-    date: DateTime(2025, 9, 7),
-    items: [
-      TransactionItem(title: "올리브영", amount: "-14,000원"),
-      TransactionItem(title: "강아빠", amount: "+150,000원"),
-    ],
-  ),
-  Transaction(
-    date: DateTime(2025, 9, 8),
-    items: [
-      TransactionItem(title: "올리브영", amount: "-14,000원"),
-      TransactionItem(title: "강아빠", amount: "+150,000원"),
-    ],
-  ),
-  Transaction(
-    date: DateTime(2025, 9, 9),
-    items: [],
-  ),
-  Transaction(
-    date: DateTime(2025, 9, 10),
-    items: [
-      TransactionItem(title: "올리브영", amount: "-14,000원"),
-      TransactionItem(title: "강아빠", amount: "+150,000원"),
-      TransactionItem(title: "올리브영", amount: "-14,000원"),
-      TransactionItem(title: "강아빠", amount: "+150,000원"),
-    ],
-  ),
-];
+class ParentCollectionHistoryPage extends ConsumerStatefulWidget {
+  final String? childUuid;
 
-class ParentCollectionHistoryPage extends StatelessWidget {
-  const ParentCollectionHistoryPage({super.key});
+  const ParentCollectionHistoryPage({super.key, this.childUuid});
+
+  @override
+  ConsumerState<ParentCollectionHistoryPage> createState() => _ParentCollectionHistoryPageState();
+}
+
+class _ParentCollectionHistoryPageState extends ConsumerState<ParentCollectionHistoryPage> {
+  @override
+  void initState() {
+    super.initState();
+    // 초기 데이터 로드
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(parentPaymentsProvider.notifier).loadPayments(
+            childUuid: widget.childUuid ?? 'test-child-uuid',
+            refresh: true,
+          );
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
+    final paymentsState = ref.watch(parentPaymentsProvider);
+
+    if (paymentsState.isLoading && paymentsState.payments.isEmpty) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    if (paymentsState.error != null) {
+      return Scaffold(
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text('오류: ${paymentsState.error}'),
+              ElevatedButton(
+                onPressed: () {
+                  ref.read(parentPaymentsProvider.notifier).loadPayments(
+                        childUuid: widget.childUuid ?? 'test-child-uuid',
+                        refresh: true,
+                      );
+                },
+                child: const Text('다시 시도'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     return HistoryListWidget(
-      appbarTitle: "지출 내역",
-      data: transactions,
+      appbarTitle: "소비 내역",
+      data: paymentsState.payments,
     );
   }
 }
