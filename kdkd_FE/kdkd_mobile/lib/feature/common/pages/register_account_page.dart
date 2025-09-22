@@ -50,7 +50,7 @@ class _RegisterAccountPageState extends ConsumerState<RegisterAccountPage> {
                   child: const CustomCard(
                     accountName: '',
                     accountNumber: '',
-                    balance: '',
+                    balance: 0,
                   ),
                 ),
               ),

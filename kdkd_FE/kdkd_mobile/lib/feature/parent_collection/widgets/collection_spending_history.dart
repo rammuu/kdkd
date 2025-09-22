@@ -2,10 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:kdkd_mobile/common/state/ui_state.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
-import 'package:kdkd_mobile/feature/parent_collection/providers/spending_history_provider.dart';
-import 'package:kdkd_mobile/feature/parent_collection/providers/spending_history_detail_provider.dart';
+import 'package:kdkd_mobile/feature/parent_common/providers/payments_provider.dart';
 import 'package:kdkd_mobile/feature/parent_common/providers/selected_child_provider.dart';
 import 'package:kdkd_mobile/routes/app_routes.dart';
 
@@ -14,7 +12,8 @@ class CollectionSpendingHistory extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final spendingHistoryState = ref.watch(spendingHistoryProvider);
+    final spendingHistoryState = ref.watch(paymentsProvider);
+    final childUuid = ref.watch(selectedChildProvider)!.childUuid;
 
     return SliverPadding(
       padding: const EdgeInsets.symmetric(horizontal: 36.0),
@@ -23,7 +22,8 @@ class CollectionSpendingHistory extends ConsumerWidget {
           GestureDetector(
             onTap: () => context.push(
               AppRoutes.parentCollectionHistory,
-            ),
+              extra: childUuid
+            ,),
             child: const Text(
               '지출 내역 >',
               style: TextStyle(
@@ -33,46 +33,59 @@ class CollectionSpendingHistory extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 16),
-          ...spendingHistoryState.when(
-            idle: () => [const SizedBox()],
-            loading: () => [
-              const Center(
-                child: CircularProgressIndicator(),
-              ),
-            ],
-            success: (data, isFallback, fromCache) => data.map((item) {
-              return Consumer(
-                builder: (context, ref, child) {
-                  return _SpendingHistoryItem(
-                    accountItemSeq: item.accountItemSeq,
-                    store: item.merchantName,
-                    amount: item.paymentBalance,
-                    date: DateFormat('MM.dd').format(item.transactionDateTime),
-                    onTap: () {
-                      final selectedChild = ref.read(selectedChildProvider);
-                      if (selectedChild != null) {
-                        context.push('${AppRoutes.parentCollectionSpendDetail}?childUuid=${selectedChild.childUuid}&accountItemSeq=${item.accountItemSeq}');
-                      }
-                    },
-                  );
-                },
-              );
-            }).toList(),
-            failure: (error, message) => [
-              Text(
-                message ?? 'Failed to load spending history',
-                style: const TextStyle(color: Colors.red),
-              ),
-            ],
-          ),
+          ..._buildSpendingHistoryItems(context, ref, spendingHistoryState),
         ]),
       ),
     );
   }
+
+  List<Widget> _buildSpendingHistoryItems(BuildContext context, WidgetRef ref, spendingHistoryState) {
+    if (spendingHistoryState.isLoading && spendingHistoryState.data.isEmpty) {
+      return [
+        const Center(
+          child: CircularProgressIndicator(),
+        ),
+      ];
+    }
+
+    if (spendingHistoryState.error != null) {
+      return [
+        Text(
+          spendingHistoryState.error ?? 'Failed to load spending history',
+          style: const TextStyle(color: Colors.red),
+        ),
+      ];
+    }
+
+    if (spendingHistoryState.data.isEmpty) {
+      return [const SizedBox()];
+    }
+
+    return spendingHistoryState.data.map<Widget>((item) {
+      return Consumer(
+        builder: (context, ref, child) {
+          return _SpendingHistoryItem(
+            accountItemSeq: item.accountItemSeq,
+            store: item.merchantName,
+            amount: item.paymentBalance,
+            date: DateFormat('MM.dd').format(item.transactedAt),
+            onTap: () {
+              final selectedChild = ref.read(selectedChildProvider);
+              if (selectedChild != null) {
+                context.push(
+                  '${AppRoutes.parentCollectionSpendDetail}?childUuid=${selectedChild.childUuid}&accountItemSeq=${item.accountItemSeq}',
+                );
+              }
+            },
+          );
+        },
+      );
+    }).toList();
+  }
 }
 
 class _SpendingHistoryItem extends StatelessWidget {
-  final String accountItemSeq;
+  final int accountItemSeq;
   final String store;
   final int amount;
   final String date;

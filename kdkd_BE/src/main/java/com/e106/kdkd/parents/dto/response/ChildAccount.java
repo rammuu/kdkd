@@ -15,5 +15,5 @@ public class ChildAccount {
     Long accountSeq;
     String childName;
     String childAccountNumber;
-    String childRemain;
+    Integer childRemain;
 }

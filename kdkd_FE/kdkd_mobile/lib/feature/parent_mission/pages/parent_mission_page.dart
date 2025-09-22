@@ -147,15 +147,15 @@ class ParentMissionPage extends ConsumerWidget {
         // 필터링 로직
         var filteredMissions = missions;
 
-        if (filterStatus == IN_PROGRESS.SUCCESS) {
-          filteredMissions = missions.where((m) => m.missionStatus == IN_PROGRESS.SUCCESS).toList();
-        } else if (filterStatus == IN_PROGRESS.PROGRESS) {
-          filteredMissions = missions.where((m) => m.missionStatus == IN_PROGRESS.PROGRESS).toList();
+        if (filterStatus == MissionStatus.SUCCESS) {
+          filteredMissions = missions.where((m) => m.missionStatus == MissionStatus.SUCCESS).toList();
+        } else if (filterStatus == MissionStatus.IN_PROGRESS) {
+          filteredMissions = missions.where((m) => m.missionStatus == MissionStatus.IN_PROGRESS).toList();
         }
 
         filteredMissions.sort((a, b) {
           if (a.missionStatus == b.missionStatus) return 0;
-          if (a.missionStatus == IN_PROGRESS.PROGRESS) return -1;
+          if (a.missionStatus == MissionStatus.IN_PROGRESS) return -1;
           return 1;
         });
 
@@ -177,9 +177,9 @@ class ParentMissionPage extends ConsumerWidget {
 
                     // index 0: 진행중(PROGRESS), index 1: 완료(SUCCESS)
                     if (index == 0) {
-                      ref.read(missionFilterProvider.notifier).state = IN_PROGRESS.PROGRESS;
+                      ref.read(missionFilterProvider.notifier).state = MissionStatus.IN_PROGRESS;
                     } else if (index == 1) {
-                      ref.read(missionFilterProvider.notifier).state = IN_PROGRESS.SUCCESS;
+                      ref.read(missionFilterProvider.notifier).state = MissionStatus.SUCCESS;
                     }
                   },
                 ),
@@ -195,7 +195,7 @@ class ParentMissionPage extends ConsumerWidget {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(
-                              filterStatus == IN_PROGRESS.PROGRESS ? "진행중인 미션이 없습니다" : "완료한 미션이 없습니다",
+                              filterStatus == MissionStatus.IN_PROGRESS ? "진행중인 미션이 없습니다" : "완료한 미션이 없습니다",
                               style: AppFonts.titleMedium.copyWith(
                                 color: AppColors.darkGray,
                               ),
@@ -208,7 +208,7 @@ class ParentMissionPage extends ConsumerWidget {
                 else
                   MissionList(
                     missions: filteredMissions,
-                    onItemTap: (mission) => _handleMissionTap(context, mission),
+                    onItemTap: (mission) => _handleMissionTap(context, ref, mission),
                   ),
               ],
             ),
@@ -239,8 +239,8 @@ class ParentMissionPage extends ConsumerWidget {
     );
   }
 
-  void _handleMissionTap(BuildContext context, MissionModel mission) {
-    if (mission.missionStatus == IN_PROGRESS.SUCCESS) {
+  void _handleMissionTap(BuildContext context, WidgetRef ref, MissionModel mission) {
+    if (mission.missionStatus == MissionStatus.SUCCESS) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('이미 완료된 미션입니다.')),
       );
@@ -250,8 +250,14 @@ class ParentMissionPage extends ConsumerWidget {
     CustomPopupModal.show(
       context: context,
       child: MissionDetailPopup(mission: mission),
-      confirmText: '성공',
+      popupType: PopupType.completeAndDelete,
+      confirmText: '삭제',
       onConfirm: () {
+        ref.read(missionProvider.notifier).deleteMission(mission.missionUuid);
+        Navigator.pop(context);
+      },
+      confirmText2: '성공',
+      onConfirm2: () {
         Navigator.pop(context);
       },
     );

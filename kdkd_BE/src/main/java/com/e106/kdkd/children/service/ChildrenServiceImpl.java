@@ -119,12 +119,18 @@ public class ChildrenServiceImpl implements ChildrenService {
             .orElseThrow(() -> new IllegalArgumentException("사용자 캐릭터 정보를 찾을 수 없습니다."));
 
         CharacterList characterList = userCharacter.getCharacter();
-        String characterImageUrl = s3Service.getPresignUrl(
-            FileCategory.IMAGES,
-            RelatedType.CHARACTER,
-            childUuid,
-            1
-        );
+
+        log.debug("파일 조회 시작");
+        String characterImageUrl = null;
+        try {
+            characterImageUrl = s3Service.getPresignUrl(
+                FileCategory.IMAGES,
+                RelatedType.CHARACTER,
+                characterList.getCharacterSeq(),
+                1);
+        } catch (Exception e) {
+            log.debug("파일 조회 중 예외 발생 {}", e.getMessage());
+        }
 
         return CharactersResponse.builder()
             .characterName(characterList.getCharacterName())
@@ -134,32 +140,12 @@ public class ChildrenServiceImpl implements ChildrenService {
             .build();
     }
 
-//    @Override
-//    @Transactional
-//    public void createBorrow(String childUuid, BorrowRequest request) {
-//        ParentRelation relation = parentRelationRepository.findByChild_UserUuid(childUuid);
-//
-//        String loanUuid = UUID.randomUUID().toString();
-//        Loan loan = Loan.builder()
-//            .loanUuid(loanUuid)
-//            .relation(relation)
-//            .loanAmount(request.getLoanAmount())
-//            .loanContent(request.getLoanContent())
-//            .loanDate(request.getLoanDate().atStartOfDay())
-//            .loanDue(request.getLoanDue().atStartOfDay())
-//            .build();
-//
-//        loanRepository.save(loan);
-//
-//        // TODO: 자동이체
-//    }
-
     @Override
     public PaymentResponse getPayments(String childUuid, LocalDate month, int pageNum,
         int display) {
         Account account = accountRepository.findByUser_UserUuid(childUuid);
         if (account == null) {
-            throw new EntityNotFoundException("해당 자녀의 계좌는 존재하지 않습니다.");
+            throw new EntityNotFoundException("해당 계좌는 존재하지 않습니다.");
         }
 
         Pageable pageable = PageRequest.of(pageNum, display);

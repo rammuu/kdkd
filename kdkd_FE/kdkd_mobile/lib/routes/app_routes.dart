@@ -176,7 +176,9 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: AppRoutes.parentCollectionHistory,
       pageBuilder: (context, state) => _slidePage(
-        child: const ParentCollectionHistoryPage(),
+        child: ParentCollectionHistoryPage(
+          childUuid: state.extra as String,
+        ),
         key: state.pageKey,
       ),
     ),
@@ -184,8 +186,10 @@ final GoRouter appRouter = GoRouter(
       path: AppRoutes.parentCollectionSpendDetail,
       pageBuilder: (context, state) {
         final childUuid = state.uri.queryParameters['childUuid'] ?? '';
-        final accountItemSeq =
-            state.uri.queryParameters['accountItemSeq'] ?? '';
+
+        final accountItemSeqStr = state.uri.queryParameters['accountItemSeq'] ?? '0';
+        final accountItemSeq = int.tryParse(accountItemSeqStr) ?? 0;
+
         return _slidePage(
           child: ParentCollectionSpendDetailPage(
             childUuid: childUuid,
