@@ -25,6 +25,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,6 +33,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
@@ -372,4 +374,46 @@ public class UserServiceImpl implements UserService {
             .map(s3Service::getPresignUrl)
             .orElse(null);
     }
+
+    @Override
+    @Transactional
+    public void deleteMyAccount(String userUuid, String providerName, String providerAccessToken) {
+        User user = userRepository.findById(userUuid)
+            .orElseThrow(() -> new IllegalStateException("User not found"));
+
+        // 1) 소셜 연결 해제
+        try {
+            if (user.getProvider() != null) {
+//                switch (user.getProvider()) {
+//                    case GOOGLE -> unlinkGoogle(providerAccessToken);
+//                    case KAKAO -> unlinkKakao(providerAccessToken, user.getProviderId());
+//                    default -> {
+//                    }
+//                }
+            }
+        } catch (Exception e) {
+            log.warn("Social unlink failed (ignored): {}", e.toString());
+        }
+
+        // 2) 프로필 파일 삭제
+        try {
+            s3Service.deleteFile(
+                FileCategory.IMAGES,
+                RelatedType.USER_PROFILE,
+                userUuid,
+                1
+            );
+        } catch (Exception e) {
+            log.debug("profile delete best-effort (ignored): {}", e.getMessage());
+        }
+
+        // 3) refresh token 전부 삭제 (세션 폐기)
+        try {
+            refreshTokenService.deleteAllByUser(userUuid);
+        } catch (Exception ignore) {
+        }
+        // 5) 계정 비식별 + soft delete
+        anonymizeUserForRecreate(user);
+    }
+
 }

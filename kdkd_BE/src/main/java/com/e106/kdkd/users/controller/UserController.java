@@ -13,6 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -66,4 +67,20 @@ public class UserController {
         return ResponseEntity.ok(Map.of("profileUrl", url));
     }
 
+    @DeleteMapping("/users/me")
+    public ResponseEntity<?> deleteMyAccount(
+        @AuthenticationPrincipal CustomPrincipal principal,
+        @RequestBody(required = false) Map<String, Object> body
+    ) {
+        if (principal == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(Map.of("error", "unauthorized"));
+        }
+        String providerName = body != null ? (String) body.get("reauthProvider") : null;
+        String providerAccessToken = body != null ? (String) body.get("providerAccessToken") : null;
+
+        userService.deleteMyAccount(principal.userUuid(), providerName, providerAccessToken);
+
+        return ResponseEntity.ok(Map.of("msg", "account_deleted"));
+    }
 }
