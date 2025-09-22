@@ -62,7 +62,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
               height: 24,
             ),
             onPressed: () {
-              // !TODO: 알림 페이지로 이동
+              context.push(AppRoutes.notification);
             },
           ),
         );

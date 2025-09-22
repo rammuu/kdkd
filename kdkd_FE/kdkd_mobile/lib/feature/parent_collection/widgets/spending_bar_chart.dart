@@ -1,26 +1,43 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:kdkd_mobile/feature/parent_collection/models/spending_item.dart';
 
 class SpendingBarChart extends StatelessWidget {
   final Color thisMonthColor;
   final Color lastMonthColor;
-  final Map<String, List<double>> spendingData;
-  final List<String> categories;
+  final List<SpendingItem> thisData;
+  final List<SpendingItem> lastData;
 
   const SpendingBarChart({
     super.key,
     required this.thisMonthColor,
     required this.lastMonthColor,
-    required this.spendingData,
-    required this.categories,
+    required this.thisData,
+    required this.lastData,
   });
 
   @override
   Widget build(BuildContext context) {
-    // Creating bar groups from the sample data
+    // 카테고리별로 데이터 그룹화
+    final Map<String, double> thisMonthByCategory = {};
+    final Map<String, double> lastMonthByCategory = {};
+
+    for (final item in thisData) {
+      thisMonthByCategory[item.category] = (thisMonthByCategory[item.category] ?? 0) + item.amount;
+    }
+
+    for (final item in lastData) {
+      lastMonthByCategory[item.category] = (lastMonthByCategory[item.category] ?? 0) + item.amount;
+    }
+
+    // 모든 카테고리 수집
+    final categories = <String>{...thisMonthByCategory.keys, ...lastMonthByCategory.keys}.toList();
+    categories.sort();
+
     final List<BarChartGroupData> barGroups = List.generate(categories.length, (index) {
-      final thisMonthValue = spendingData['thisMonth']![index];
-      final lastMonthValue = spendingData['lastMonth']![index];
+      final category = categories[index];
+      final thisMonthValue = (thisMonthByCategory[category] ?? 0) / 1000; // 천원 단위로 변환
+      final lastMonthValue = (lastMonthByCategory[category] ?? 0) / 1000;
 
       return BarChartGroupData(
         x: index,
