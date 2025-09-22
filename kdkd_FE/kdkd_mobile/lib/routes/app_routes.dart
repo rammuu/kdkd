@@ -74,7 +74,8 @@ CustomTransitionPage<T> _slidePage<T>({
     key: key,
     child: child,
     transitionsBuilder: (context, animation, secondaryAnimation, child) {
-      final tween = Tween(begin: begin, end: Offset.zero).chain(CurveTween(curve: Curves.easeOutCubic));
+      final tween = Tween(begin: begin, end: Offset.zero)
+          .chain(CurveTween(curve: Curves.easeOutCubic));
       return SlideTransition(position: animation.drive(tween), child: child);
     },
   );
@@ -107,27 +108,33 @@ final GoRouter appRouter = GoRouter(
   routes: [
     GoRoute(
       path: AppRoutes.login,
-      pageBuilder: (context, state) => _slidePage(child: const LoginPage(), key: state.pageKey), // 로그인은 페이드
+      pageBuilder: (context, state) =>
+          _slidePage(child: const LoginPage(), key: state.pageKey), // 로그인은 페이드
     ),
     GoRoute(
       path: AppRoutes.signUpStep1,
-      pageBuilder: (context, state) => _slidePage(child: const SignUpStep1Page(), key: state.pageKey),
+      pageBuilder: (context, state) =>
+          _slidePage(child: const SignUpStep1Page(), key: state.pageKey),
     ),
     GoRoute(
       path: AppRoutes.signUpStep2,
-      pageBuilder: (context, state) => _slidePage(child: const SignUpStep2Page(), key: state.pageKey),
+      pageBuilder: (context, state) =>
+          _slidePage(child: const SignUpStep2Page(), key: state.pageKey),
     ),
     GoRoute(
       path: AppRoutes.signUpStep3,
-      pageBuilder: (context, state) => _slidePage(child: const SignUpStep3Page(), key: state.pageKey),
+      pageBuilder: (context, state) =>
+          _slidePage(child: const SignUpStep3Page(), key: state.pageKey),
     ),
     GoRoute(
       path: AppRoutes.splash,
-      pageBuilder: (context, state) => _slidePage(child: const SplashPage(), key: state.pageKey),
+      pageBuilder: (context, state) =>
+          _slidePage(child: const SplashPage(), key: state.pageKey),
     ),
     GoRoute(
       path: AppRoutes.parentRoot,
-      pageBuilder: (context, state) => _slidePage(child: const ParentRootPage(), key: state.pageKey),
+      pageBuilder: (context, state) =>
+          _slidePage(child: const ParentRootPage(), key: state.pageKey),
     ),
     GoRoute(
       path: AppRoutes.registerAccount,
@@ -179,8 +186,10 @@ final GoRouter appRouter = GoRouter(
       path: AppRoutes.parentCollectionSpendDetail,
       pageBuilder: (context, state) {
         final childUuid = state.uri.queryParameters['childUuid'] ?? '';
+
         final accountItemSeqStr = state.uri.queryParameters['accountItemSeq'] ?? '0';
         final accountItemSeq = int.tryParse(accountItemSeqStr) ?? 0;
+
         return _slidePage(
           child: ParentCollectionSpendDetailPage(
             childUuid: childUuid,
@@ -255,11 +264,13 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: AppRoutes.pay,
-      pageBuilder: (context, state) => _bottomUpPage(child: const PayPage(), key: state.pageKey),
+      pageBuilder: (context, state) =>
+          _bottomUpPage(child: const PayPage(), key: state.pageKey),
     ),
     GoRoute(
       path: AppRoutes.test,
-      pageBuilder: (context, state) => _slidePage(child: const TestPage(), key: state.pageKey),
+      pageBuilder: (context, state) =>
+          _slidePage(child: const TestPage(), key: state.pageKey),
     ),
   ],
 );

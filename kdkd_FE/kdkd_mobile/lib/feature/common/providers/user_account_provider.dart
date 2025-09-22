@@ -55,5 +55,5 @@ final userAccountProvider = StateNotifierProvider<UserAccountNotifier, UiState<U
 // Repository Provider (다른 provider들에서도 사용)
 final accountRepositoryProvider = Provider<AccountRepository>((ref) {
   final dio = ref.watch(dioProvider);
-  return AccountRepository(dio);
+  return AccountRepository(dio, ref);
 });

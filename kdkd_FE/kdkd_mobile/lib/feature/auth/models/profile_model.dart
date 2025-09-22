@@ -11,6 +11,7 @@ class Profile {
   final String? profileImageUrl;
   final int? age;
   final DateTime? birthdate;
+  final bool? isConnected;
 
   const Profile({
     required this.r,
@@ -20,6 +21,7 @@ class Profile {
     this.profileImageUrl,
     this.age,
     this.birthdate,
+    this.isConnected,
   });
 
   factory Profile.fromJson(Map<String, dynamic> json) {
@@ -32,6 +34,7 @@ class Profile {
       age: json['age'],
       birthdate:
           json['birthdate'] != null ? DateTime.parse(json['birthdate']) : null,
+      isConnected: json['isConnected'],
     );
   }
 
