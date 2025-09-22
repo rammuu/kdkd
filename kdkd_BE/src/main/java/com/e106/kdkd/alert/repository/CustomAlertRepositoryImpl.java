@@ -39,13 +39,12 @@ public class CustomAlertRepositoryImpl implements CustomAlertRepository {
         }
 
         List<GetAlertResponseItem> content = queryFactory
-            .select(Projections.fields(
+            .select(Projections.constructor(
                 GetAlertResponseItem.class,
-                qAlert.alertUuid.as("alertUuid"),
-                qAlert.content.as("content"),
-                qAlert.createdAt.as("createdAt"),
-                qAlert.sender.userUuid.as("senderUuid"),
-                qAlert.sender.name.as("senderName")
+                qAlert.alertUuid,
+                qAlert.content,
+                qAlert.createdAt,
+                qAlert.sender.name
             ))
             .from(qAlert)
             .join(qAlert.receiver, qReceiver)
