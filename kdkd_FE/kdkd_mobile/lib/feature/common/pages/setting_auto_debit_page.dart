@@ -88,12 +88,6 @@ class _SettingAutoDebitPageState extends ConsumerState<SettingAutoDebitPage> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            Icons.account_balance_wallet_outlined,
-            size: 64,
-            color: Colors.grey,
-          ),
-          SizedBox(height: 16),
           Text(
             '설정된 자동이체가 없습니다',
             style: TextStyle(
@@ -117,7 +111,7 @@ class _SettingAutoDebitPageState extends ConsumerState<SettingAutoDebitPage> {
 
   Widget _buildAutoDebitListView(List<AutoDebitInfo> autoDebits) {
     return ListView.builder(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 36),
       itemCount: autoDebits.length,
       itemBuilder: (context, index) {
         final autoDebit = autoDebits[index];

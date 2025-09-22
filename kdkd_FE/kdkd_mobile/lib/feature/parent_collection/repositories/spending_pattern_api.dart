@@ -20,7 +20,13 @@ class SpendingPattern {
       return SpendingPatternModel.fromMap(data);
     } catch (e) {
       print('자녀 소비 패턴 조회 에러: $e');
-      return mockPatternData2;
+      // mockData를 올바른 형식으로 변환
+      final convertedMockData = {
+        'summary': mockPatternData2['summary'],
+        'lastData': [mockPatternData2['lastData']],
+        'thisData': [mockPatternData2['thisData']],
+      };
+      return SpendingPatternModel.fromMap(convertedMockData);
     }
   }
 
