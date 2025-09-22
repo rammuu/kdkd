@@ -114,6 +114,58 @@ class CollectionApi {
       rethrow;
     }
   }
+
+  /// 모으기 상자 수정
+  ///
+  /// [boxUuid] 수정할 상자의 UUID
+  /// [request] 수정할 데이터
+  /// [imageFilePath] 새로운 이미지 파일 경로 (선택사항)
+  ///
+  /// Returns [String] 수정 결과 메시지
+  Future<String> updateCollection({
+    required String boxUuid,
+    required CreateCollectionRequest request,
+    String? imageFilePath,
+  }) async {
+    try {
+      print('🔍 모으기 상자 수정 API 호출');
+      print('🔍 엔드포인트: /children/boxes/$boxUuid');
+
+      final jsonBytes = utf8.encode(
+        jsonEncode({
+          'boxName': request.boxName,
+          'saving': request.saving,
+          'target': request.target,
+        }),
+      );
+
+      final formData = FormData.fromMap({
+        'requestSaveBoxInfo': MultipartFile.fromBytes(
+          jsonBytes,
+          filename: 'request.json',
+          contentType: MediaType('application', 'json'),
+        ),
+        if (imageFilePath != null && imageFilePath.isNotEmpty)
+          'file': await MultipartFile.fromFile(
+            imageFilePath,
+            filename: p.basename(imageFilePath),
+            contentType: MediaType('image', 'jpeg'),
+          ),
+      });
+
+      final response = await dio.put(
+        '/children/boxes/$boxUuid',
+        data: formData,
+      );
+
+      print('🔍 상태: ${response.statusCode}');
+      print('🔍 응답: ${response.data}');
+      return response.data as String;
+    } catch (e) {
+      print('🔍 모으기 상자 수정 API 에러: $e');
+      rethrow;
+    }
+  }
 }
 
 // Provider 등록
