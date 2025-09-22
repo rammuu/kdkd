@@ -3,12 +3,15 @@ package com.e106.kdkd.account.repository.custom;
 import com.e106.kdkd.children.dto.response.PaymentResponseItem;
 import com.e106.kdkd.global.common.entity.AccountItem;
 import com.e106.kdkd.global.common.entity.QAccountItem;
+import com.e106.kdkd.global.common.entity.QLifestyleMerchant;
+import com.e106.kdkd.parents.dto.AccountItemWithSubcategory;
 import com.querydsl.core.types.Projections;
 import com.querydsl.core.types.dsl.Wildcard;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.YearMonth;
 import java.time.temporal.TemporalAdjusters;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +27,7 @@ public class CustomAccountItemRepositoryImpl implements CustomAccountItemReposit
     private final JPAQueryFactory queryFactory;
 
     private final QAccountItem accountItem = QAccountItem.accountItem;
+    private final QLifestyleMerchant lifestyleMerchant = QLifestyleMerchant.lifestyleMerchant;
 
     @Override
     public List<AccountItem> findAllByAccountSeqAndDate(Long accountSeq, LocalDate date) {
@@ -82,5 +86,29 @@ public class CustomAccountItemRepositoryImpl implements CustomAccountItemReposit
             .fetch();
 
         return new PageImpl<>(content, pageable, total == null ? 0L : total);
+    }
+
+    @Override
+    public List<AccountItemWithSubcategory> findAccountItemsWithSubcategory(Long accountSeq,
+        YearMonth yearMonth) {
+        LocalDateTime start = yearMonth.atDay(1).atStartOfDay();
+        LocalDateTime endExclusive = yearMonth.plusMonths(1).atDay(1).atStartOfDay();
+
+        return queryFactory
+            .select(Projections.constructor(
+                AccountItemWithSubcategory.class,
+                accountItem.categoryName,          // String
+                accountItem.paymentBalance,        // Long
+                lifestyleMerchant.subcategory.id         // Long (LEFT JOIN이므로 없으면 null)
+            ))
+            .from(accountItem)
+            .leftJoin(lifestyleMerchant)
+            .on(lifestyleMerchant.id.eq(accountItem.merchantId)) // AccountItem 기준 LEFT JOIN
+            .where(
+                accountItem.account.accountSeq.eq(accountSeq),
+                accountItem.transactedAt.goe(start),
+                accountItem.transactedAt.lt(endExclusive)
+            )
+            .fetch();
     }
 }
