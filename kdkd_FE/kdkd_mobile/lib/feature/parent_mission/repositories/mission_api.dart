@@ -32,6 +32,7 @@ class MissionApi {
     required String missionName,
     required String missionContent,
     required int reward,
+    required DateTime endAt,
   }) async {
     try {
       final response = await _dio.post(
@@ -41,6 +42,7 @@ class MissionApi {
           'missionName': missionName,
           'missionContent': missionContent,
           'reward': reward,
+          'endAt': endAt,
         },
       );
 
@@ -56,9 +58,18 @@ class MissionApi {
 
   // 미션 성공 처리
 
-  // 미션 수정
-
   // 미션 삭제
+  Future<void> deleteMission({
+    required String missionUuid,
+  }) async {
+    try {
+      await _dio.delete(
+        '/parents/missions/$missionUuid',
+      );
+    } catch (e) {
+      throw Exception('Error creating mission: $e');
+    }
+  }
 }
 
 final missionApiProvider = Provider<MissionApi>((ref) {

@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:kdkd_mobile/feature/common/models/account_register_request.dart';
 import 'package:kdkd_mobile/feature/common/models/account_register_response.dart';
+import 'package:kdkd_mobile/feature/common/models/user_account_model.dart';
 
 class AccountRepository {
   final Dio _dio;
@@ -10,6 +11,7 @@ class AccountRepository {
   // 🔹 API endpoints
   static const String _accountFirstPath = "/accounts/account-first";
   static const String _accountSecondPath = "/accounts/account-second";
+  static const String _userAccountPath = "/users/me/account";
 
   /// 아이 계좌 등록 (POST /accounts/account-first)
   Future<bool> registerChildAccount({
@@ -64,6 +66,34 @@ class AccountRepository {
       throw _handleDioException(e, "계좌 검증");
     } catch (e) {
       throw Exception("알 수 없는 에러 발생 (계좌 검증): $e");
+    }
+  }
+
+  /// 사용자 계좌 정보 조회 (GET /users/me/account)
+  Future<UserAccountModel?> getUserAccount() async {
+    try {
+      final response = await _dio.get(_userAccountPath);
+      final data = Map<String, dynamic>.from(response.data);
+
+      return UserAccountModel.fromJson(data);
+    } on DioException catch (e) {
+      throw _handleDioException(e, "사용자 계좌 조회");
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /// 사용자 계좌 잔액 조회 (GET /users/me/account/balance)
+  Future<int?> getUserAccountBalance() async {
+    try {
+      final response = await _dio.get('$_userAccountPath/balance');
+      final data = Map<String, dynamic>.from(response.data);
+
+      return data['balance'] as int?;
+    } on DioException catch (e) {
+      throw _handleDioException(e, "사용자 계좌 잔액 조회");
+    } catch (e) {
+      return null;
     }
   }
 

@@ -1,11 +1,10 @@
 package com.e106.kdkd.ssafy.service;
 
-import com.e106.kdkd.global.common.entity.User;
+import com.e106.kdkd.ssafy.dto.SsafyMemberResponse;
 import com.e106.kdkd.users.repository.UserRepository;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
@@ -115,7 +114,7 @@ public class SsafyApiServiceImpl implements SsafyApiService {
     }
 
     @Override
-    public Map<String, Object> searchMember(String userEmail) {
+    public Optional<SsafyMemberResponse> searchMember(String userEmail) {
         String url = base + memberSearchPath;
 
         Map<String, Object> request = new HashMap<>();
@@ -140,29 +139,16 @@ public class SsafyApiServiceImpl implements SsafyApiService {
             throw new IllegalStateException("회원 조회 실패: response body null");
         }
 
-        String ssafyUserKey = (String) body.get("userKey");
+        String userKey = (String) body.get("userKey");
         String userName = (String) body.get("userName");
         String userId = (String) body.get("userId");
 
-        // ✅ 이메일 기준으로 기존 사용자 찾기
-        Optional<User> existingUserOpt = userRepository.findByEmailAndDeletedAtIsNull(userId);
-
-        User user;
-        if (existingUserOpt.isPresent()) {
-            user = existingUserOpt.get();
-            user.setName(userName);
-            user.setSsafyUserKey(ssafyUserKey);
-        } else {
-            user = User.builder()
-                .userUuid(UUID.randomUUID().toString())
-                .name(userName)
-                .email(userId)
-                .ssafyUserKey(ssafyUserKey)
-                .build();
-        }
-
-        userRepository.save(user);
-
-        return body;
+        return Optional.of(
+            SsafyMemberResponse.builder()
+                .userId(userId)
+                .userName(userName)
+                .userKey(userKey)
+                .build()
+        );
     }
 }

@@ -21,8 +21,7 @@ class ChildCollectionPage extends ConsumerStatefulWidget {
   const ChildCollectionPage({super.key});
 
   @override
-  ConsumerState<ChildCollectionPage> createState() =>
-      _ChildCollectionPageState();
+  ConsumerState<ChildCollectionPage> createState() => _ChildCollectionPageState();
 }
 
 class _ChildCollectionPageState extends ConsumerState<ChildCollectionPage> {
@@ -131,11 +130,10 @@ class _ChildCollectionPageState extends ConsumerState<ChildCollectionPage> {
           );
 
           // API 호출
-          final result =
-              await ref.read(collectionProvider.notifier).createCollection(
-                    request: request,
-                    imageFilePath: _imageFilePath,
-                  );
+          final result = await ref.read(collectionProvider.notifier).createCollection(
+                request: request,
+                imageFilePath: _imageFilePath,
+              );
 
           if (result != null) {
             // 성공 시 메시지 표시 및 데이터 초기화
@@ -231,16 +229,14 @@ class _ChildCollectionPageState extends ConsumerState<ChildCollectionPage> {
                           name: collection.boxName,
                           price: collection.target,
                           saved: collection.savedAmount,
-                          image: collection.imageUrl ??
-                              'assets/images/collection.png',
+                          image: collection.imageUrl ?? 'assets/images/collection.png',
                           isHorizontal: false,
                           showProgress: true,
                         );
                       }
                       return const SizedBox(height: 16); // Separator
                     },
-                    childCount:
-                        collections.isEmpty ? 0 : collections.length * 2 - 1,
+                    childCount: collections.isEmpty ? 0 : collections.length * 2 - 1,
                   ),
                 );
               },
@@ -341,8 +337,7 @@ class _AccountAddForm1State extends State<AccountAddForm1> {
   void initState() {
     super.initState();
     _boxNameController = TextEditingController(text: widget.initialBoxName);
-    _targetAmountController =
-        TextEditingController(text: widget.initialTargetAmount);
+    _targetAmountController = TextEditingController(text: widget.initialTargetAmount);
 
     // 초기값 콜백 호출
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -411,8 +406,7 @@ class _AccountAddForm2State extends State<AccountAddForm2> {
   @override
   void initState() {
     super.initState();
-    _savingAmountController =
-        TextEditingController(text: widget.initialSavingAmount);
+    _savingAmountController = TextEditingController(text: widget.initialSavingAmount);
 
     // 초기값 콜백 호출
     WidgetsBinding.instance.addPostFrameCallback((_) {

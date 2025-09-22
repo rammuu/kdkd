@@ -8,13 +8,11 @@ import 'package:kdkd_mobile/feature/child_main/models/transaction_history.dart';
 class MonthlyAndExpenseCardWidget extends StatelessWidget {
   const MonthlyAndExpenseCardWidget({
     super.key,
-    required this.isParent,
     this.accountBalance,
     this.transactionHistory,
     this.recentTransactions,
   });
 
-  final bool isParent;
   final AccountBalance? accountBalance;
   final TransactionHistory? transactionHistory;
   final List<Transaction>? recentTransactions;
@@ -48,15 +46,13 @@ class MonthlyAndExpenseCardWidget extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  isParent ? '매월' : '용돈😍',
+                  '매월 용돈',
                   style: AppFonts.bodyLarge.copyWith(
                     color: AppColors.white,
                   ),
                 ),
                 Text(
-                  accountBalance?.balance != null
-                    ? '${accountBalance!.balance}원'
-                    : '잔액 조회중...',
+                  accountBalance?.balance != null ? '${accountBalance!.balance}원' : '조회중...',
                   style: const TextStyle(
                     fontFamily: 'Pretendard',
                     fontWeight: FontWeight.w700,

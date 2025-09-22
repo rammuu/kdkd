@@ -1,0 +1,184 @@
+package com.e106.kdkd.loans.service;
+
+import com.e106.kdkd.global.common.entity.Loan;
+import com.e106.kdkd.global.common.entity.ParentRelation;
+import com.e106.kdkd.global.common.enums.FileCategory;
+import com.e106.kdkd.global.common.enums.LoanStatus;
+import com.e106.kdkd.global.common.enums.RelatedType;
+import com.e106.kdkd.global.exception.PermissionDeniedException;
+import com.e106.kdkd.global.exception.ResourceNotFoundException;
+import com.e106.kdkd.global.repository.LoanRepository;
+import com.e106.kdkd.loans.dto.response.RequestLoanInfo;
+import com.e106.kdkd.loans.dto.resquest.LoanInfo;
+import com.e106.kdkd.parents.repository.ParentRelationRepository;
+import com.e106.kdkd.s3.exception.FileUploadFailureException;
+import com.e106.kdkd.s3.service.S3Service;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+
+@RequiredArgsConstructor
+@Service
+@Slf4j
+public class LoanServiceImpl implements LoanService {
+
+    private final LoanRepository loanRepository;
+    private final ParentRelationRepository parentRelationRepository;
+    private final S3Service s3Service;
+
+    @Transactional
+    @Override
+    public void createLoan(String childUuid, MultipartFile file, RequestLoanInfo requestLoanInfo) {
+        log.debug("부모 자녀 연결 관계 확인");
+        ParentRelation parentRelation = parentRelationRepository.findByChild_UserUuid(childUuid);
+        if (parentRelation == null) {
+            throw new ResourceNotFoundException("부모와의 연결 관계가 없는 자녀입니다.");
+        }
+
+        log.debug("이미 존재하는 빌리기 유무 확인");
+        if (loanRepository.existsByRelation(parentRelation)) {
+            throw new IllegalArgumentException("이미 빌리기 승인 대기 중이거나 빌리기 중입니다.");
+        }
+
+        log.debug("빌리기 db 저장");
+        Loan loan = new Loan(parentRelation, requestLoanInfo);
+        loanRepository.save(loan);
+
+        log.debug("파일 업로드 시작");
+        if (file != null && !file.isEmpty()) {
+            try {
+                s3Service.uploadFile(file, FileCategory.IMAGES, RelatedType.SIGN,
+                    loan.getLoanUuid(), 1);
+            } catch (Exception e) {
+                throw new FileUploadFailureException("스토리지에 파일 업로드 중 에러 발생");
+            }
+        }
+        /*
+        알림 기능 추가 필요
+         */
+
+    }
+
+    @Override
+    public void payBackLoan(String childUuid, String loanUuid) {
+
+    }
+
+    @Override
+    public LoanInfo queryLoan(String childUuid) {
+        log.debug("부모 자녀 연결 관계 확인");
+        ParentRelation parentRelation = parentRelationRepository.findByChild_UserUuid(childUuid);
+        if (parentRelation == null) {
+            throw new ResourceNotFoundException("부모와의 연결 관계가 없는 자녀입니다.");
+        }
+
+        LoanInfo loanInfo = new LoanInfo();
+        Loan loan = loanRepository.findByRelation(parentRelation);
+
+        log.debug("NOT_APPLIED의 경우 데이터 적용");
+        if (loan == null) {
+            loanInfo.setLoanStatus(LoanStatus.NOT_APPLIED);
+            return loanInfo;
+        }
+
+        log.debug("파일 조회 시작");
+        String signImageUrl = null;
+        try {
+            signImageUrl = s3Service.getPresignUrl(FileCategory.IMAGES, RelatedType.SIGN,
+                loan.getLoanUuid(), 1);
+        } catch (Exception e) {
+            log.debug("파일 조회 중 예외 발생 {}", e.getMessage());
+        }
+
+        log.debug("WAITING_APPROVAL, ACTIVE 중복 loanInfo 데이터 설정");
+        loanInfo.applyLoanInfo(loan);
+        loanInfo.setSignImageUrl(signImageUrl);
+
+        log.debug("WAITING_APPROVAL, ACTIVE 구별 데이터 적용");
+        if (loan.isLoaned()) {
+            loanInfo.setLoanStatus(LoanStatus.ACTIVE);
+            loanInfo.setCurrentInterestAmout(calculateInterestAmoount(loan));
+        } else {
+            loanInfo.setLoanStatus(LoanStatus.WAITING_APPROVAL);
+        }
+
+        return loanInfo;
+    }
+
+    @Transactional
+    @Override
+    public void acceptLoan(String parentUuid, String loanUuid) {
+        log.debug("빌리기 조회");
+        Loan loan = loanRepository.findById(loanUuid).orElseThrow(
+            () -> new ResourceNotFoundException("해당 loanUuid에 해당하는 빌리기는 존재하지 않습니다."));
+
+        log.debug("해당 부모의 해당 빌리기 권한 검증");
+        if (!loan.getRelation().getParent().getUserUuid().equals(parentUuid)) {
+            throw new PermissionDeniedException("해당 부모 유저가 해당 빌리기를 수락할 권한이 없습니다.");
+        }
+
+        log.debug("더티체크 업데이트");
+        loan.setLoaned(true);
+        loan.setLoanDate(LocalDate.now());
+    }
+
+    @Transactional
+    @Override
+    public void rejectLoan(String parentUuid, String loanUuid) {
+        log.debug("빌리기 조회");
+        Loan loan = loanRepository.findById(loanUuid).orElseThrow(
+            () -> new ResourceNotFoundException("해당 loanUuid에 해당하는 빌리기는 존재하지 않습니다."));
+
+        log.debug("해당 부모의 해당 빌리기 권한 검증");
+        if (!loan.getRelation().getParent().getUserUuid().equals(parentUuid)) {
+            throw new PermissionDeniedException("해당 부모 유저가 해당 빌리기를 거절할 권한이 없습니다.");
+        }
+
+        log.debug("빌리기 삭제");
+        loanRepository.deleteById(loanUuid);
+
+        log.debug("빌리기 이미지 삭제");
+        try {
+            s3Service.deleteFile(FileCategory.IMAGES, RelatedType.SIGN, loanUuid, 1);
+        } catch (Exception e) {
+            log.debug("파일 삭제 중 예외 발생 {}", e.getMessage());
+        }
+
+    }
+
+    @Transactional
+    @Override
+    public void deleteLoan(String parentUuid, String loanUuid) {
+        log.debug("빌리기 조회");
+        Loan loan = loanRepository.findById(loanUuid).orElseThrow(
+            () -> new ResourceNotFoundException("해당 loanUuid에 해당하는 빌리기는 존재하지 않습니다."));
+
+        log.debug("해당 부모의 해당 빌리기 권한 검증");
+        if (!loan.getRelation().getParent().getUserUuid().equals(parentUuid)) {
+            throw new PermissionDeniedException("해당 부모 유저가 해당 빌리기를 삭제할 권한이 없습니다.");
+        }
+
+        log.debug("빌리기 삭제");
+        loanRepository.deleteById(loanUuid);
+
+        log.debug("빌리기 이미지 삭제");
+        try {
+            s3Service.deleteFile(FileCategory.IMAGES, RelatedType.SIGN, loanUuid, 1);
+        } catch (Exception e) {
+            log.debug("파일 삭제 중 예외 발생 {}", e.getMessage());
+        }
+    }
+
+    private Long calculateInterestAmoount(Loan loan) {
+        double rate = loan.getLoanInterest() / 100.0; // 2 -> 0.02
+        long days = ChronoUnit.DAYS.between(loan.getLoanDate(), LocalDate.now());
+
+        double interest = loan.getLoanAmount() * rate * (days / 365.0);
+        long currentInterestAmount = Math.round(interest); // 반올림 정책에 맞게 변경
+        return currentInterestAmount;
+    }
+}
