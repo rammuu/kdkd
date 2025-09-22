@@ -9,7 +9,9 @@ public record UserResponse(
     String name,
     String profileImageUrl,   // presigned URL (없으면 null)
     Integer age,              // birthdate 없으면 null
-    LocalDate birthdate
+    LocalDate birthdate,
+
+    Boolean isConnected
 ) {
 
 }

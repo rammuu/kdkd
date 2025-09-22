@@ -18,4 +18,6 @@ public interface ParentRelationRepository extends JpaRepository<ParentRelation, 
 
     List<ParentRelation> findAllByParent_UserUuid(String parentUuid);
 
+    boolean existsByChild_UserUuid(String childUuid);
+
 }
