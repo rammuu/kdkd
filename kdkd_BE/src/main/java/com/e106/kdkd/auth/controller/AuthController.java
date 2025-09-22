@@ -13,6 +13,7 @@ import com.e106.kdkd.global.common.entity.User;
 import com.e106.kdkd.global.common.enums.FileCategory;
 import com.e106.kdkd.global.common.enums.Provider;
 import com.e106.kdkd.global.common.enums.RelatedType;
+import com.e106.kdkd.global.security.CustomPrincipal;
 import com.e106.kdkd.global.util.JWTService;
 import com.e106.kdkd.global.util.RefreshTokenService;
 import com.e106.kdkd.s3.service.S3Service;
@@ -30,6 +31,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -199,7 +201,6 @@ public class AuthController {
         String userUuid = opt.get().getUserUuid();
         User user = userRepository.findById(userUuid).orElse(null);
         if (user == null) {
-            refreshTokenService.deleteByRawToken(rawRefresh);
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("error", "user_not_found"));
         }
@@ -224,19 +225,22 @@ public class AuthController {
             "refreshToken 이 없고 userUuid 가 주어지면 해당 사용자의 모든 refresh 토큰을 삭제합니다."
     )
     @PostMapping("/logout")
-    public ResponseEntity<?> logout(@RequestBody Map<String, String> body) {
-        String rawRefresh = body.get("refreshToken");
-        String userUuid = body.get("userUuid");
-        if (rawRefresh == null && userUuid == null) {
-            return ResponseEntity.badRequest()
-                .body(Map.of("error", "refreshToken or userUuid required"));
+    public ResponseEntity<?> logout(
+        @AuthenticationPrincipal CustomPrincipal principal,
+        @RequestBody(required = false) Map<String, Object> body
+    ) {
+        if (principal == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(Map.of("error", "unauthorized"));
         }
+        String rawRefresh = body != null ? (String) body.get("refreshToken") : null;
 
-        if (rawRefresh != null) {
-            refreshTokenService.deleteByRawToken(rawRefresh);
-        } else {
-            refreshTokenService.deleteAllByUser(userUuid);
+        if (rawRefresh == null || rawRefresh.isBlank()) {
+            return ResponseEntity.badRequest()
+                .body(Map.of("error", "refreshToken_required_or_all=true"));
         }
+        refreshTokenService.deleteByRawToken(rawRefresh, principal.userUuid());
+        
         return ResponseEntity.ok(Map.of("msg", "logged_out"));
     }
 
