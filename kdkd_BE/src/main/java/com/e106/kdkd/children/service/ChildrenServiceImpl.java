@@ -134,32 +134,12 @@ public class ChildrenServiceImpl implements ChildrenService {
             .build();
     }
 
-//    @Override
-//    @Transactional
-//    public void createBorrow(String childUuid, BorrowRequest request) {
-//        ParentRelation relation = parentRelationRepository.findByChild_UserUuid(childUuid);
-//
-//        String loanUuid = UUID.randomUUID().toString();
-//        Loan loan = Loan.builder()
-//            .loanUuid(loanUuid)
-//            .relation(relation)
-//            .loanAmount(request.getLoanAmount())
-//            .loanContent(request.getLoanContent())
-//            .loanDate(request.getLoanDate().atStartOfDay())
-//            .loanDue(request.getLoanDue().atStartOfDay())
-//            .build();
-//
-//        loanRepository.save(loan);
-//
-//        // TODO: 자동이체
-//    }
-
     @Override
     public PaymentResponse getPayments(String childUuid, LocalDate month, int pageNum,
         int display) {
         Account account = accountRepository.findByUser_UserUuid(childUuid);
         if (account == null) {
-            throw new EntityNotFoundException("해당 자녀의 계좌는 존재하지 않습니다.");
+            throw new EntityNotFoundException("해당 계좌는 존재하지 않습니다.");
         }
 
         Pageable pageable = PageRequest.of(pageNum, display);
