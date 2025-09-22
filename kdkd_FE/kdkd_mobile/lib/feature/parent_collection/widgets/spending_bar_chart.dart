@@ -18,21 +18,34 @@ class SpendingBarChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 카테고리별로 데이터 그룹화
+    // SpendingItem에서 카테고리별 데이터 추출
     final Map<String, double> thisMonthByCategory = {};
     final Map<String, double> lastMonthByCategory = {};
 
-    for (final item in thisData) {
-      thisMonthByCategory[item.category] = (thisMonthByCategory[item.category] ?? 0) + item.amount;
+    if (thisData.isNotEmpty) {
+      final thisItem = thisData.first;
+      thisMonthByCategory['편의점'] = thisItem.convenienceStoreAmount.toDouble();
+      thisMonthByCategory['카페'] = thisItem.cafeAmount.toDouble();
+      thisMonthByCategory['음식점'] = thisItem.restaurantAmount.toDouble();
+      thisMonthByCategory['문구/서점'] = thisItem.stationaryStoreAmount.toDouble();
+      thisMonthByCategory['문화'] = thisItem.cultureAmount.toDouble();
+      thisMonthByCategory['교통'] = thisItem.transportationAmount.toDouble();
+      thisMonthByCategory['기타'] = thisItem.etcAmount.toDouble();
     }
 
-    for (final item in lastData) {
-      lastMonthByCategory[item.category] = (lastMonthByCategory[item.category] ?? 0) + item.amount;
+    if (lastData.isNotEmpty) {
+      final lastItem = lastData.first;
+      lastMonthByCategory['편의점'] = lastItem.convenienceStoreAmount.toDouble();
+      lastMonthByCategory['카페'] = lastItem.cafeAmount.toDouble();
+      lastMonthByCategory['음식점'] = lastItem.restaurantAmount.toDouble();
+      lastMonthByCategory['문구/서점'] = lastItem.stationaryStoreAmount.toDouble();
+      lastMonthByCategory['문화'] = lastItem.cultureAmount.toDouble();
+      lastMonthByCategory['교통'] = lastItem.transportationAmount.toDouble();
+      lastMonthByCategory['기타'] = lastItem.etcAmount.toDouble();
     }
 
-    // 모든 카테고리 수집
-    final categories = <String>{...thisMonthByCategory.keys, ...lastMonthByCategory.keys}.toList();
-    categories.sort();
+    // 카테고리 순서 고정
+    final categories = ['편의점', '카페', '음식점', '문구/서점', '문화', '교통', '기타'];
 
     final List<BarChartGroupData> barGroups = List.generate(categories.length, (index) {
       final category = categories[index];

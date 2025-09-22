@@ -75,9 +75,21 @@ class CustomBottomNavBar extends StatelessWidget {
           activeIcon: _SvgIcon(asset: 'assets/svgs/mission_selected.svg'),
           title: '미션',
         ),
-        const TabItem(
-          icon: _SvgIcon(asset: 'assets/svgs/parent_avatar.svg'),
-          activeIcon: _SvgIcon(asset: 'assets/svgs/parent_avatar.svg'),
+        TabItem(
+          icon: Container(
+            decoration: BoxDecoration(
+              color: AppColors.grayBorder,
+              borderRadius: BorderRadius.circular(50),
+            ),
+            child: Image.asset('assets/images/kids_duck.png'),
+          ),
+          activeIcon: Container(
+            decoration: BoxDecoration(
+              color: AppColors.grayMedium,
+              borderRadius: BorderRadius.circular(50),
+            ),
+            child: Image.asset('assets/images/kids_duck.png'),
+          ),
           title: '프로필',
         ),
       ],

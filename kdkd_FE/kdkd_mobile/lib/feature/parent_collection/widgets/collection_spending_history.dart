@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
@@ -24,12 +25,21 @@ class CollectionSpendingHistory extends ConsumerWidget {
               AppRoutes.parentCollectionHistory,
               extra: childUuid,
             ),
-            child: const Text(
-              '지출 내역 >',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
+            child: Row(
+              children: [
+                Text(
+                  '지출 내역',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                SvgPicture.asset(
+                  'assets/svgs/arrow.svg',
+                  height: 20,
+                  width: 20,
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 16),

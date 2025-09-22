@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kdkd_mobile/common/appbar/custom_app_bar.dart';
 import 'package:kdkd_mobile/common/state/ui_state.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
+import 'package:kdkd_mobile/feature/parent_collection/models/spending_item.dart';
 import 'package:kdkd_mobile/feature/parent_collection/providers/spending_pattern_provider.dart';
 import 'package:kdkd_mobile/feature/parent_collection/widgets/analysis_summary.dart';
 import 'package:kdkd_mobile/feature/parent_collection/widgets/chart_legend.dart';
@@ -54,9 +55,9 @@ class _ParentCollectionAnalysisPageState extends ConsumerState<ParentCollectionA
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const SizedBox(height: 10),
-                    const Text(
-                      '생활 필수형',
-                      style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                    Text(
+                      data.summary ?? '생활 필수형',
+                      style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 8),
                     // Legend for the bars
@@ -82,56 +83,7 @@ class _ParentCollectionAnalysisPageState extends ConsumerState<ParentCollectionA
                     ),
                     const SizedBox(height: 16),
                     if (data.thisData != null && data.thisData!.isNotEmpty)
-                      ListView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: data.thisData!.length,
-                        itemBuilder: (context, index) {
-                          final item = data.thisData![index];
-                          return Container(
-                            padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 16.0),
-                            margin: const EdgeInsets.only(bottom: 8.0),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(12),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.grey.withOpacity(0.1),
-                                  spreadRadius: 1,
-                                  blurRadius: 3,
-                                  offset: const Offset(0, 1),
-                                ),
-                              ],
-                            ),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        item.category,
-                                        style: const TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 16,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                Text(
-                                  '${item.amount.toStringAsFixed(0)}원',
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 16,
-                                    color: AppColors.primary, // Or another appropriate color
-                                  ),
-                                ),
-                              ],
-                            ),
-                          );
-                        },
-                      )
+                      _buildSpendingDetails(data.thisData!.first)
                     else
                       const Center(
                         child: Text(
@@ -166,6 +118,60 @@ class _ParentCollectionAnalysisPageState extends ConsumerState<ParentCollectionA
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildSpendingDetails(SpendingItem spendingData) {
+    final categoryData = [
+      {'name': '편의점', 'amount': spendingData.convenienceStoreAmount},
+      {'name': '카페', 'amount': spendingData.cafeAmount},
+      {'name': '음식점', 'amount': spendingData.restaurantAmount},
+      {'name': '문구/서점', 'amount': spendingData.stationaryStoreAmount},
+      {'name': '문화', 'amount': spendingData.cultureAmount},
+      {'name': '교통', 'amount': spendingData.transportationAmount},
+      {'name': '기타', 'amount': spendingData.etcAmount},
+    ];
+
+    return Column(
+      children: categoryData.map((category) {
+        return Container(
+          padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 16.0),
+          margin: const EdgeInsets.only(bottom: 8.0),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.grey.withValues(alpha: 0.1),
+                spreadRadius: 1,
+                blurRadius: 3,
+                offset: const Offset(0, 1),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  category['name'] as String,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                ),
+              ),
+              Text(
+                '${(category['amount'] as int).toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}원',
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                  color: AppColors.primary,
+                ),
+              ),
+            ],
+          ),
+        );
+      }).toList(),
     );
   }
 }

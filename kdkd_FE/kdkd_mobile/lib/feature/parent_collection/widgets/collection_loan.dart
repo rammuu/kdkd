@@ -14,7 +14,21 @@ class CollectionLoan extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SliverToBoxAdapter(
-      child: selectedChild?.isLoan == true ? _buildLoanInfo() : SizedBox(),
+      child: selectedChild?.isLoan == true
+          ? _buildLoanInfo()
+          : Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 36),
+                  child: Text(
+                    "${selectedChild!.childName}님은 빌리기중이 아닙니다.",
+                    style: AppFonts.thinbasic,
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
+            ),
     );
   }
 
@@ -31,7 +45,7 @@ class CollectionLoan extends StatelessWidget {
             style: AppFonts.thinbasic,
           ),
         ),
-        const SizedBox(height: 7),
+        const SizedBox(height: 8),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 36),
           child: Row(
