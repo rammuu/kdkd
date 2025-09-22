@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 
-enum PopupType { zero, one, two }
+enum PopupType { zero, one, two, completeAndDelete }
 
 class CustomPopupModal extends StatelessWidget {
   final Widget child;
@@ -97,6 +97,46 @@ class CustomPopupModal extends StatelessWidget {
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.violet,
+              foregroundColor: AppColors.white,
+              textStyle: const TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 16,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(50),
+              ),
+              elevation: 4,
+              shadowColor: Colors.black,
+            ),
+            onPressed: onConfirm2 ?? () {},
+            child: Text(confirmText2 ?? ""),
+          ),
+        ],
+      );
+    } else if (popupType == PopupType.completeAndDelete) {
+      button = Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: [
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.redError,
+              foregroundColor: AppColors.white,
+              textStyle: const TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 16,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(50),
+              ),
+              elevation: 4,
+              shadowColor: Colors.black,
+            ),
+            onPressed: onConfirm,
+            child: Text(confirmText),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.mint,
               foregroundColor: AppColors.white,
               textStyle: const TextStyle(
                 fontWeight: FontWeight.bold,

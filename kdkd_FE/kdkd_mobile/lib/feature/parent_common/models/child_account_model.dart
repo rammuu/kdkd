@@ -3,30 +3,30 @@ import 'dart:convert';
 
 class ChildAccountModel {
   final String childUuid;
-  final int accountSeq;
+  final int? accountSeq;
   final String childName;
-  final String accountNumber;
-  final String childRemain;
+  final String? accountNumber;
+  final int? childRemain;
 
-  final bool isAutoDebit;
-  final int autoDebitMoney;
-  final int? autoDebitDay; // 0 < 30
+  final bool? isAutoDebit;
+  final int? autoDebitMoney;
+  final int? autoDebitDay;
 
-  final bool isLoan;
-  final int loanMoney;
+  final bool? isLoan;
+  final int? loanMoney;
   final DateTime? loanDay;
 
   ChildAccountModel({
     required this.childUuid,
-    required this.accountSeq,
+    this.accountSeq,
     required this.childName,
-    required this.accountNumber,
-    required this.childRemain,
-    this.isAutoDebit = false,
-    this.autoDebitMoney = 0,
+    this.accountNumber,
+    this.childRemain,
+    this.isAutoDebit,
+    this.autoDebitMoney,
     this.autoDebitDay,
-    this.isLoan = false,
-    this.loanMoney = 0,
+    this.isLoan,
+    this.loanMoney,
     this.loanDay,
   });
 
@@ -35,7 +35,7 @@ class ChildAccountModel {
     int? accountSeq,
     String? childName,
     String? accountNumber,
-    String? childRemain,
+    int? childRemain,
     bool? isAutoDebit,
     int? autoDebitMoney,
     int? autoDebitDay,
@@ -77,15 +77,15 @@ class ChildAccountModel {
   factory ChildAccountModel.fromMap(Map<String, dynamic> map) {
     return ChildAccountModel(
       childUuid: map['childUuid'] as String,
-      accountSeq: map['accountSeq'] as int,
+      accountSeq: map['accountSeq'] != null ? map['accountSeq'] as int : null,
       childName: map['childName'] as String,
-      accountNumber: map['accountNumber'] as String,
-      childRemain: map['childRemain'] as String,
-      isAutoDebit: map['isAutoDebit'] as bool,
-      autoDebitMoney: map['autoDebitMoney'] as int,
+      accountNumber: map['childAccountNumber'] != null ? map['childAccountNumber'].toString() : null,
+      childRemain: map['childRemain'] != null ? map['childRemain'] as int : null,
+      isAutoDebit: map['isAutoDebit'] != null ? map['isAutoDebit'] as bool : null,
+      autoDebitMoney: map['autoDebitMoney'] != null ? map['autoDebitMoney'] as int : null,
       autoDebitDay: map['autoDebitDay'] != null ? map['autoDebitDay'] as int : null,
-      isLoan: map['isLoan'] as bool,
-      loanMoney: map['loanMoney'] as int,
+      isLoan: map['isLoan'] != null ? map['isLoan'] as bool : null,
+      loanMoney: map['loanMoney'] != null ? map['loanMoney'] as int : null,
       loanDay: map['loanDay'] != null ? DateTime.fromMillisecondsSinceEpoch(map['loanDay'] as int) : null,
     );
   }

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kdkd_mobile/common/state/ui_state.dart';
 import 'package:kdkd_mobile/feature/parent_common/models/child_account_model.dart';
 import 'package:kdkd_mobile/feature/parent_common/providers/child_accounts_provider.dart';
+import 'package:kdkd_mobile/feature/parent_collection/repositories/loan_api.dart';
 
 final selectedChildProvider = StateNotifierProvider<SelectedChildController, ChildAccountModel?>((ref) {
   return SelectedChildController(ref);
@@ -46,6 +47,7 @@ class SelectedChildController extends StateNotifier<ChildAccountModel?> {
   void _setDefaultChildIfNeeded(List<ChildAccountModel> accounts) {
     if (state == null && accounts.isNotEmpty) {
       state = accounts.first;
+      _fetchLoanStatusForChild(accounts.first.childUuid);
     }
   }
 
@@ -55,6 +57,7 @@ class SelectedChildController extends StateNotifier<ChildAccountModel?> {
       try {
         final child = childAccounts.firstWhere((child) => child.childUuid == childUuid);
         state = child;
+        _fetchLoanStatusForChild(childUuid);
       } catch (e) {
         state = null;
       }
@@ -86,4 +89,31 @@ class SelectedChildController extends StateNotifier<ChildAccountModel?> {
 
   // 선택된 자녀의 이름을 가져오는 getter
   String? get selectedChildName => state?.childName;
+
+  // 빌리기 상태를 조회하고 자녀 정보를 업데이트
+  Future<void> _fetchLoanStatusForChild(String childUuid) async {
+    try {
+      final loanApi = ref.read(loanApiProvider);
+      final loanModel = await loanApi.getLoanStatus(childUuid: childUuid);
+
+      if (loanModel != null && state != null) {
+        // API에서 받은 빌리기 정보로 자녀 모델 업데이트
+        final isLoan = loanModel.loanStatus != 'NOT_APPLIED';
+        state = state!.copyWith(
+          isLoan: isLoan,
+          loanMoney: isLoan ? loanModel.loanAmount : null,
+          loanDay: isLoan ? loanModel.loanDate : null,
+        );
+      }
+    } catch (e) {
+      // 에러 발생시 빌리기 상태를 false로 설정
+      if (state != null) {
+        state = state!.copyWith(
+          isLoan: false,
+          loanMoney: null,
+          loanDay: null,
+        );
+      }
+    }
+  }
 }
