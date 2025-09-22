@@ -2,6 +2,7 @@ package com.e106.kdkd.children.service;
 
 import com.e106.kdkd.account.repository.AccountItemRepository;
 import com.e106.kdkd.account.repository.AccountRepository;
+import com.e106.kdkd.alert.service.AlertService;
 import com.e106.kdkd.boxes.repository.SaveBoxRepository;
 import com.e106.kdkd.children.dto.request.AutoDistributionRequest;
 import com.e106.kdkd.children.dto.request.AutoDistributionRequestItem;
@@ -44,6 +45,7 @@ public class ChildrenServiceImpl implements ChildrenService {
 
     private final S3Service s3Service;
     private final FcmService fcmService;
+    private final AlertService alertService;
 
     private final StringRedisTemplate redisTemplate;
     private final UserRepository userRepository;
@@ -82,12 +84,17 @@ public class ChildrenServiceImpl implements ChildrenService {
         parentRelationRepository.save(relation);
 
         // 알림 전송
+        String message = String.format("자녀 %s(이)가 등록되었습니다.", child.getName());
         try {
             fcmService.sendToUser(parentUuid, "자녀 등록",
-                String.format("자녀 %s(이)가 등록되었습니다.", child.getName()));
+                message);
+
         } catch (FirebaseMessagingException e) {
             log.warn("[FCM] 자녀 등록 알림 전송 실패: parentUuid={}, err={}", parentUuid, e.getMessage());
         }
+
+        // 알림 DB에 저장
+        alertService.createAlert(childrenUuid, parentUuid, message);
 
         redisTemplate.delete(code);
 
