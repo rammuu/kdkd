@@ -6,6 +6,8 @@ import com.e106.kdkd.boxes.dto.response.SaveBoxInfo;
 import com.e106.kdkd.boxes.dto.response.SaveBoxItemInfo;
 import com.e106.kdkd.boxes.repository.SaveBoxItemRepository;
 import com.e106.kdkd.boxes.repository.SaveBoxRepository;
+import com.e106.kdkd.children.dto.request.AutoDistributionRequest;
+import com.e106.kdkd.children.dto.request.AutoDistributionRequestItem;
 import com.e106.kdkd.global.common.entity.SaveBox;
 import com.e106.kdkd.global.common.entity.SaveBoxItem;
 import com.e106.kdkd.global.common.entity.User;
@@ -130,6 +132,22 @@ public class SaveBoxServiceImpl implements SaveBoxService {
         saveBoxDetail.setSaveBoxItemInfoList(saveBoxItemInfoList);
 
         return saveBoxDetail;
+    }
+
+    @Override
+    public void createAutoDistribution(String childrenUuid, AutoDistributionRequest request) {
+        for (AutoDistributionRequestItem item : request.getAutoDistributions()) {
+            log.info("버킷 {}에 {}원 자동 분배 설정", item.getBoxUuid(), item.getSaving());
+
+            SaveBox saveBox = saveBoxRepository.findById(item.getBoxUuid())
+                .orElseThrow(() -> new IllegalArgumentException("모으기 통장을 찾을 수 없습니다."));
+
+            saveBox.setSaving((long) item.getSaving());
+
+            saveBoxRepository.save(saveBox);
+        }
+
+        log.info("자동 분배 설정 완료");
     }
 
     @Transactional
