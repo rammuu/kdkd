@@ -1,7 +1,10 @@
 package com.e106.kdkd.missions.service;
 
+import com.e106.kdkd.account.repository.AccountRepository;
+import com.e106.kdkd.global.common.entity.Account;
 import com.e106.kdkd.global.common.entity.Mission;
 import com.e106.kdkd.global.common.entity.ParentRelation;
+import com.e106.kdkd.global.common.entity.User;
 import com.e106.kdkd.global.common.enums.MissionStatus;
 import com.e106.kdkd.global.exception.ResourceNotFoundException;
 import com.e106.kdkd.global.repository.AlertRepository;
@@ -9,6 +12,7 @@ import com.e106.kdkd.missions.dto.request.RequestMissionInfo;
 import com.e106.kdkd.missions.dto.response.MissionInfo;
 import com.e106.kdkd.missions.repository.MissionRepository;
 import com.e106.kdkd.parents.repository.ParentRelationRepository;
+import com.e106.kdkd.ssafy.service.backend.ApiAccountService;
 import com.e106.kdkd.users.repository.UserRepository;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -28,6 +32,8 @@ public class MissionServiceImpl implements MissionService {
     private final MissionRepository missionRepository;
     private final UserRepository userRepository;
     private final AlertRepository alertRepository;
+    private final ApiAccountService apiAccountService;
+    private final AccountRepository accountRepository;
 
 
     @Transactional
@@ -99,6 +105,17 @@ public class MissionServiceImpl implements MissionService {
         /*
         계좌이체 설정 (잔액이 해당금액보다 없을때는 오류반환)
          */
+        User parent = mission.getRelation().getParent();
+        User child = mission.getRelation().getChild();
+        log.debug("parentUuid : {}, childUuid : {}", parent.getUserUuid(), child.getUserUuid());
+
+        Account parentAccount = accountRepository.findByUser(parent);
+        Account childAccount = accountRepository.findByUser(child);
+
+        log.debug("미션 보상 금액 이체");
+        apiAccountService.CustomAccountTransfer(parentAccount, childAccount, mission.getReward(),
+            parent.getSsafyUserKey(), "(수시입출금) : 입금(미션 보상 금액 이체)"
+            , "(수시입출금) : 출금(미션 보상 금액 이체)");
 
     }
 

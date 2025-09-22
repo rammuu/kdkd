@@ -1,7 +1,10 @@
 package com.e106.kdkd.loans.service;
 
+import com.e106.kdkd.account.repository.AccountRepository;
+import com.e106.kdkd.global.common.entity.Account;
 import com.e106.kdkd.global.common.entity.Loan;
 import com.e106.kdkd.global.common.entity.ParentRelation;
+import com.e106.kdkd.global.common.entity.User;
 import com.e106.kdkd.global.common.enums.FileCategory;
 import com.e106.kdkd.global.common.enums.LoanStatus;
 import com.e106.kdkd.global.common.enums.RelatedType;
@@ -13,6 +16,8 @@ import com.e106.kdkd.loans.dto.resquest.LoanInfo;
 import com.e106.kdkd.parents.repository.ParentRelationRepository;
 import com.e106.kdkd.s3.exception.FileUploadFailureException;
 import com.e106.kdkd.s3.service.S3Service;
+import com.e106.kdkd.ssafy.service.backend.ApiAccountService;
+import com.e106.kdkd.users.repository.UserRepository;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +34,9 @@ public class LoanServiceImpl implements LoanService {
     private final LoanRepository loanRepository;
     private final ParentRelationRepository parentRelationRepository;
     private final S3Service s3Service;
+    private final ApiAccountService apiAccountService;
+    private final UserRepository userRepository;
+    private final AccountRepository accountRepository;
 
     @Transactional
     @Override
@@ -63,8 +71,31 @@ public class LoanServiceImpl implements LoanService {
 
     }
 
+    @Transactional
     @Override
     public void payBackLoan(String childUuid, String loanUuid) {
+        Loan loan = loanRepository.findById(loanUuid).orElseThrow(
+            () -> new ResourceNotFoundException("존재하지 않는 missionUuid 입니다."));
+
+        Long totalPayBackAmount = loan.getLoanAmount() + calculateInterestAmoount(loan);
+        log.debug("갚을 총 금액 : {}", totalPayBackAmount);
+
+        //loan 데이터 삭제
+        loanRepository.deleteById(loanUuid);
+
+        log.debug("부모와 자녀 User 엔티티 조회");
+        User parent = loan.getRelation().getParent();
+        User child = loan.getRelation().getChild();
+
+        log.debug("부모와 자녀 Account 엔티티 조회");
+        Account parentAccount = accountRepository.findByUser(parent);
+        Account childAccount = accountRepository.findByUser(child);
+
+        log.debug("대출금+이자 계좌 이체");
+        apiAccountService.CustomAccountTransfer(parentAccount, childAccount, loan.getLoanAmount(),
+            parent.getSsafyUserKey(), "(수시입출금) : 입금(원리금 이체)",
+            "(수시입출금) : 출금(원리금 이체)");
+
 
     }
 
@@ -124,6 +155,20 @@ public class LoanServiceImpl implements LoanService {
         log.debug("더티체크 업데이트");
         loan.setLoaned(true);
         loan.setLoanDate(LocalDate.now());
+
+        log.debug("부모와 자녀 User 엔티티 조회");
+        User parent = loan.getRelation().getParent();
+        User child = loan.getRelation().getChild();
+
+        log.debug("부모와 자녀 Account 엔티티 조회");
+        Account parentAccount = accountRepository.findByUser(parent);
+        Account childAccount = accountRepository.findByUser(child);
+
+        log.debug("대출금 계좌 이체");
+        apiAccountService.CustomAccountTransfer(parentAccount, childAccount, loan.getLoanAmount(),
+            parent.getSsafyUserKey(), "(수시입출금) : 입금(대출 금액 이체)",
+            "(수시입출금) : 출금(대출 금액 이체)");
+
     }
 
     @Transactional
