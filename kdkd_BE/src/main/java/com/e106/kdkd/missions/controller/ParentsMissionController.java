@@ -5,7 +5,6 @@ import com.e106.kdkd.missions.dto.request.RequestMissionInfo;
 import com.e106.kdkd.missions.dto.response.MissionInfo;
 import com.e106.kdkd.missions.service.MissionService;
 import com.e106.kdkd.parents.service.ParentService;
-import io.swagger.v3.oas.annotations.Hidden;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -65,7 +64,6 @@ public class ParentsMissionController {
     }
 
 
-    @Hidden
     @PostMapping("/{missionUuid}/success")
     @Operation(summary = "미션 성공 처리 API")
     public ResponseEntity<String> successMission(

@@ -1,6 +1,7 @@
 package com.e106.kdkd.account.repository;
 
 import com.e106.kdkd.global.common.entity.Account;
+import com.e106.kdkd.global.common.entity.User;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
@@ -13,4 +14,6 @@ public interface AccountRepository extends JpaRepository<Account, Long> {
     Optional<Account> findByVirtualCard(String virtualCard);
 
     Account findByUser_UserUuid(String userUuid);
+
+    Account findByUser(User userUuid);
 }

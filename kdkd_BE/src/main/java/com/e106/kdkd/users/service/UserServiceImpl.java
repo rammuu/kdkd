@@ -280,7 +280,8 @@ public class UserServiceImpl implements UserService {
             profileUrl,
             age == null ? 0 : age,
             birthdate,
-            isConnected
+            isConnected,
+            user.getEmail()
         );
     }
 
@@ -339,7 +340,8 @@ public class UserServiceImpl implements UserService {
             profileUrl,
             age == null ? 0 : age,
             birthdate,
-            isConnected
+            isConnected,
+            user.getEmail()
         );
     }
 

@@ -1,6 +1,7 @@
 package com.e106.kdkd.global.handler;
 
 import com.e106.kdkd.global.exception.EntityAlreadyExistsException;
+import com.e106.kdkd.global.exception.InsufficientFundsException;
 import com.e106.kdkd.global.exception.PermissionDeniedException;
 import com.e106.kdkd.global.exception.ResourceNotFoundException;
 import com.e106.kdkd.global.exception.UserNotFoundException;
@@ -82,6 +83,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<?> resourceNotFoundExceptionHandler(ResourceNotFoundException e) {
         return ResponseEntity.status(404).body(e.getMessage());
+    }
+
+    @ExceptionHandler(InsufficientFundsException.class)
+    public ResponseEntity<?> insufficientFundsExceptionHandler(InsufficientFundsException e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT) // 409 충돌(잔액 부족)
+            .body(e.getMessage());
     }
 
 }
