@@ -1,5 +1,7 @@
 package com.e106.kdkd.invite.service;
 
+import com.e106.kdkd.alert.service.AlertService;
+import com.e106.kdkd.fcm.service.FcmService;
 import com.e106.kdkd.global.common.entity.ParentRelation;
 import com.e106.kdkd.global.common.entity.User;
 import com.e106.kdkd.global.exception.UserNotFoundException;
@@ -9,10 +11,12 @@ import com.e106.kdkd.invite.util.InviteCodeGenerator;
 import com.e106.kdkd.parents.repository.ParentRelationRepository;
 import com.e106.kdkd.users.repository.UserRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.firebase.messaging.FirebaseMessagingException;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
@@ -20,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class InviteCodeService {
 
     private final StringRedisTemplate redis;
@@ -28,6 +33,9 @@ public class InviteCodeService {
 
     private final ParentRelationRepository parentRelationRepository; // JPA
     private final UserRepository userRepository;                     // 존재 검증
+
+    private final FcmService fcmService;
+    private final AlertService alertService;
 
     @Value("${app.invite.redis-key-prefix:invite}")
     private String prefix;
@@ -135,6 +143,20 @@ public class InviteCodeService {
 
         ParentRelation relation = new ParentRelation(parent, child);
         parentRelationRepository.save(relation);
+
+        log.debug("알림 기능 설정");
+        String message = String.format("자녀 %s(이)가 등록되었습니다.", child.getName());
+        try {
+            fcmService.sendToUser(parentUuid, "자녀 등록",
+                message);
+
+        } catch (FirebaseMessagingException e) {
+            log.warn("[FCM] 자녀 등록 알림 전송 실패: parentUuid={}, err={}", parentUuid, e.getMessage());
+        }
+
+        // 알림 DB에 저장
+        alertService.createAlert(childUuid, parentUuid, message);
+
         return new ActivateInviteResponse(true, relation.getRelationUuid());
     }
 

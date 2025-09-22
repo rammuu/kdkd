@@ -3,6 +3,7 @@ package com.e106.kdkd.children.controller;
 import com.e106.kdkd.children.dto.request.ChildrenRegisterRequest;
 import com.e106.kdkd.children.service.ChildrenService;
 import com.e106.kdkd.global.security.CustomPrincipal;
+import io.swagger.v3.oas.annotations.Hidden;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.time.YearMonth;
@@ -29,6 +30,7 @@ public class ChildrenController {
 
     @PostMapping("/register")
     @Operation(summary = "자녀 신청 API")
+    @Hidden
     public ResponseEntity<?> registerChildren(@RequestBody ChildrenRegisterRequest request,
         @AuthenticationPrincipal CustomPrincipal principal) {
 

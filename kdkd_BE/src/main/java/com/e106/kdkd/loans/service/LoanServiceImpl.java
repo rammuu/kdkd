@@ -1,6 +1,8 @@
 package com.e106.kdkd.loans.service;
 
 import com.e106.kdkd.account.repository.AccountRepository;
+import com.e106.kdkd.alert.service.AlertService;
+import com.e106.kdkd.fcm.service.FcmService;
 import com.e106.kdkd.global.common.entity.Account;
 import com.e106.kdkd.global.common.entity.Loan;
 import com.e106.kdkd.global.common.entity.ParentRelation;
@@ -10,6 +12,7 @@ import com.e106.kdkd.global.common.enums.LoanStatus;
 import com.e106.kdkd.global.common.enums.RelatedType;
 import com.e106.kdkd.global.exception.PermissionDeniedException;
 import com.e106.kdkd.global.exception.ResourceNotFoundException;
+import com.e106.kdkd.global.exception.UserNotFoundException;
 import com.e106.kdkd.global.repository.LoanRepository;
 import com.e106.kdkd.loans.dto.response.RequestLoanInfo;
 import com.e106.kdkd.loans.dto.resquest.LoanInfo;
@@ -18,6 +21,7 @@ import com.e106.kdkd.s3.exception.FileUploadFailureException;
 import com.e106.kdkd.s3.service.S3Service;
 import com.e106.kdkd.ssafy.service.backend.ApiAccountService;
 import com.e106.kdkd.users.repository.UserRepository;
+import com.google.firebase.messaging.FirebaseMessagingException;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import lombok.RequiredArgsConstructor;
@@ -37,6 +41,8 @@ public class LoanServiceImpl implements LoanService {
     private final ApiAccountService apiAccountService;
     private final UserRepository userRepository;
     private final AccountRepository accountRepository;
+    private final FcmService fcmService;
+    private final AlertService alertService;
 
     @Transactional
     @Override
@@ -65,9 +71,23 @@ public class LoanServiceImpl implements LoanService {
                 throw new FileUploadFailureException("스토리지에 파일 업로드 중 에러 발생");
             }
         }
-        /*
-        알림 기능 추가 필요
-         */
+
+        User child = userRepository.findById(childUuid).orElseThrow(
+            () -> new UserNotFoundException("존재하지 않는 user입니다."));
+        String parentUuid = parentRelation.getParent().getUserUuid();
+
+        log.debug("알림 전송");
+        String message = String.format("자녀 %s(이)가 등록되었습니다.", child.getName());
+        try {
+            fcmService.sendToUser(parentUuid, "빌리기 신청",
+                message);
+
+        } catch (FirebaseMessagingException e) {
+            log.warn("[FCM] 자녀 등록 알림 전송 실패: parentUuid={}, err={}", parentUuid, e.getMessage());
+        }
+
+        // 알림 DB에 저장
+        alertService.createAlert(childUuid, parentUuid, message);
 
     }
 
