@@ -3,7 +3,6 @@ package com.e106.kdkd.children.service;
 import com.e106.kdkd.account.repository.AccountItemRepository;
 import com.e106.kdkd.account.repository.AccountRepository;
 import com.e106.kdkd.alert.service.AlertService;
-import com.e106.kdkd.boxes.repository.SaveBoxRepository;
 import com.e106.kdkd.children.dto.request.ChildrenRegisterRequest;
 import com.e106.kdkd.children.dto.response.CharactersResponse;
 import com.e106.kdkd.children.dto.response.ChildrenRegisterResponse;
@@ -19,7 +18,6 @@ import com.e106.kdkd.global.common.entity.User;
 import com.e106.kdkd.global.common.entity.UserCharacter;
 import com.e106.kdkd.global.common.enums.FileCategory;
 import com.e106.kdkd.global.common.enums.RelatedType;
-import com.e106.kdkd.global.repository.LoanRepository;
 import com.e106.kdkd.parents.repository.ParentRelationRepository;
 import com.e106.kdkd.s3.service.S3Service;
 import com.e106.kdkd.users.repository.UserRepository;
@@ -48,10 +46,8 @@ public class ChildrenServiceImpl implements ChildrenService {
     private final UserCharacterRepository userCharacterRepository;
     private final CharacterListRepository characterListRepository;
     private final ParentRelationRepository parentRelationRepository;
-    private final SaveBoxRepository saveBoxRepository;
     private final AccountRepository accountRepository;
 
-    private final LoanRepository loanRepository;
     private final AccountItemRepository accountItemRepository;
 
     @Override
