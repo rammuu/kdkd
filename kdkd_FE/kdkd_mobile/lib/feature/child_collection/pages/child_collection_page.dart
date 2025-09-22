@@ -21,12 +21,12 @@ class ChildCollectionPage extends ConsumerStatefulWidget {
   const ChildCollectionPage({super.key});
 
   @override
-  ConsumerState<ChildCollectionPage> createState() => _ChildCollectionPageState();
+  ConsumerState<ChildCollectionPage> createState() =>
+      _ChildCollectionPageState();
 }
 
 class _ChildCollectionPageState extends ConsumerState<ChildCollectionPage> {
   int _selectedFilterIndex = 0;
-  String? _selectedBank;
 
   // 폼 데이터 저장용 변수들
   String _boxName = '';
@@ -95,7 +95,13 @@ class _ChildCollectionPageState extends ConsumerState<ChildCollectionPage> {
           tempTargetAmount = value;
         },
         onBankSelected: (value) {
-          _selectedBank = value;
+          // _selectedBank = value; // 사용하지 않으므로 주석 처리
+        },
+        onImageSelected: (String? imagePath) {
+          // 이미지 선택 시 경로 저장
+          setState(() {
+            _imageFilePath = imagePath;
+          });
         },
       ),
     );
@@ -130,23 +136,28 @@ class _ChildCollectionPageState extends ConsumerState<ChildCollectionPage> {
           );
 
           // API 호출
-          final result = await ref.read(collectionProvider.notifier).createCollection(
-                request: request,
-                imageFilePath: _imageFilePath,
-              );
+          final result =
+              await ref.read(collectionProvider.notifier).createCollection(
+                    request: request,
+                    imageFilePath: _imageFilePath,
+                  );
 
           if (result != null) {
             // 성공 시 메시지 표시 및 데이터 초기화
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('$_boxName 모으기 상자가 생성되었습니다!')),
-            );
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('$_boxName 모으기 상자가 생성되었습니다!')),
+              );
+            }
             _resetFormData();
           }
         } catch (e) {
           // 실패 시 에러 메시지
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('생성 실패: ${e.toString()}')),
-          );
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('생성 실패: ${e.toString()}')),
+            );
+          }
         }
       },
       child: AccountAddForm2(
@@ -176,7 +187,7 @@ class _ChildCollectionPageState extends ConsumerState<ChildCollectionPage> {
       _targetAmount = '';
       _savingAmount = '';
       _imageFilePath = null;
-      _selectedBank = null;
+      // _selectedBank = null; // 사용하지 않으므로 주석 처리
     });
   }
 
@@ -229,14 +240,16 @@ class _ChildCollectionPageState extends ConsumerState<ChildCollectionPage> {
                           name: collection.boxName,
                           price: collection.target,
                           saved: collection.savedAmount,
-                          image: collection.imageUrl ?? 'assets/images/collection.png',
+                          image: collection.imageUrl ??
+                              'assets/images/collection.png',
                           isHorizontal: false,
                           showProgress: true,
                         );
                       }
                       return const SizedBox(height: 16); // Separator
                     },
-                    childCount: collections.isEmpty ? 0 : collections.length * 2 - 1,
+                    childCount:
+                        collections.isEmpty ? 0 : collections.length * 2 - 1,
                   ),
                 );
               },
@@ -313,6 +326,7 @@ class AccountAddForm1 extends StatefulWidget {
   final ValueChanged<String> onNameChanged;
   final ValueChanged<String> onPriceChanged;
   final Function(String?) onBankSelected;
+  final Function(String?)? onImageSelected;
 
   const AccountAddForm1({
     super.key,
@@ -321,6 +335,7 @@ class AccountAddForm1 extends StatefulWidget {
     required this.onNameChanged,
     required this.onPriceChanged,
     required this.onBankSelected,
+    this.onImageSelected,
   });
 
   @override
@@ -328,8 +343,8 @@ class AccountAddForm1 extends StatefulWidget {
 }
 
 class _AccountAddForm1State extends State<AccountAddForm1> {
-  final List<String> _banks = ['KB국민은행', '신한은행', '우리은행', '하나은행'];
-  String? _selectedBank;
+  // final List<String> _banks = ['KB국민은행', '신한은행', '우리은행', '하나은행']; // 사용하지 않으므로 주석 처리
+  // String? _selectedBank; // 사용하지 않으므로 주석 처리
   late TextEditingController _boxNameController;
   late TextEditingController _targetAmountController;
 
@@ -337,7 +352,8 @@ class _AccountAddForm1State extends State<AccountAddForm1> {
   void initState() {
     super.initState();
     _boxNameController = TextEditingController(text: widget.initialBoxName);
-    _targetAmountController = TextEditingController(text: widget.initialTargetAmount);
+    _targetAmountController =
+        TextEditingController(text: widget.initialTargetAmount);
 
     // 초기값 콜백 호출
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -379,7 +395,9 @@ class _AccountAddForm1State extends State<AccountAddForm1> {
             autoFormat: true,
           ),
           DottedLineSeparator(),
-          SelectPictureWidget(),
+          SelectPictureWidget(
+            onImageSelected: widget.onImageSelected,
+          ),
         ],
       ),
     );
@@ -406,7 +424,8 @@ class _AccountAddForm2State extends State<AccountAddForm2> {
   @override
   void initState() {
     super.initState();
-    _savingAmountController = TextEditingController(text: widget.initialSavingAmount);
+    _savingAmountController =
+        TextEditingController(text: widget.initialSavingAmount);
 
     // 초기값 콜백 호출
     WidgetsBinding.instance.addPostFrameCallback((_) {
