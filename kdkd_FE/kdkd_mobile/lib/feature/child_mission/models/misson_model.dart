@@ -1,113 +1,100 @@
-// import 'dart:convert';
+enum BoxStatus {
+  IN_PROGRESS,
+  SUCCESS,
+}
 
-// //! 백엔드에 정보 받아서 수정
-// enum IN_PROGRESS {
-//   start,
-//   inProgress,
-//   completed;
+class MissionModel {
+  final String boxUuid;
+  final String boxName;
+  final int remain;
+  final int target;
+  final DateTime createdAt;
+  final BoxStatus status;
+  final String? imageUrl;
 
-//   /// 문자열 → Enum 매핑
-//   static IN_PROGRESS fromString(String value) {
-//     return IN_PROGRESS.values.firstWhere(
-//       (e) => e.name == value,
-//       orElse: () => IN_PROGRESS.start,
-//     );
-//   }
-// }
+  const MissionModel({
+    required this.boxUuid,
+    required this.boxName,
+    required this.remain,
+    required this.target,
+    required this.createdAt,
+    required this.status,
+    this.imageUrl,
+  });
 
-// class MissionModel {
-//   final String missionUuid;
-//   final String missionTitle;
-//   final String missionDesc;
-//   final DateTime startDay;
-//   final DateTime endDay;
-//   final int reward;
-//   final IN_PROGRESS missionStatus;
+  factory MissionModel.fromJson(Map<String, dynamic> json) {
+    return MissionModel(
+      boxUuid: json['boxUuid'] as String,
+      boxName: json['boxName'] as String,
+      remain: json['remain'] as int,
+      target: json['target'] as int,
+      createdAt: DateTime.parse(json['createdAt'] as String),
+      status: BoxStatus.values.firstWhere(
+        (e) => e.name == json['status'],
+        orElse: () => BoxStatus.IN_PROGRESS,
+      ),
+      imageUrl: json['imageUrl'] as String?,
+    );
+  }
 
-//   MissionModel({
-//     required this.missionUuid,
-//     required this.missionTitle,
-//     required this.missionDesc,
-//     required this.startDay,
-//     required this.endDay,
-//     required this.reward,
-//     required this.missionStatus,
-//   });
+  Map<String, dynamic> toJson() {
+    return {
+      'boxUuid': boxUuid,
+      'boxName': boxName,
+      'remain': remain,
+      'target': target,
+      'createdAt': createdAt.toIso8601String(),
+      'status': status.name,
+      'imageUrl': imageUrl,
+    };
+  }
 
-//   MissionModel copyWith({
-//     String? missionUuid,
-//     String? missionTitle,
-//     String? missionDesc,
-//     DateTime? startDay,
-//     DateTime? endDay,
-//     int? reward,
-//     IN_PROGRESS? missionStatus,
-//   }) {
-//     return MissionModel(
-//       missionUuid: missionUuid ?? this.missionUuid,
-//       missionTitle: missionTitle ?? this.missionTitle,
-//       missionDesc: missionDesc ?? this.missionDesc,
-//       startDay: startDay ?? this.startDay,
-//       endDay: endDay ?? this.endDay,
-//       reward: reward ?? this.reward,
-//       missionStatus: missionStatus ?? this.missionStatus,
-//     );
-//   }
+  MissionModel copyWith({
+    String? boxUuid,
+    String? boxName,
+    int? remain,
+    int? target,
+    DateTime? createdAt,
+    BoxStatus? status,
+    String? imageUrl,
+  }) {
+    return MissionModel(
+      boxUuid: boxUuid ?? this.boxUuid,
+      boxName: boxName ?? this.boxName,
+      remain: remain ?? this.remain,
+      target: target ?? this.target,
+      createdAt: createdAt ?? this.createdAt,
+      status: status ?? this.status,
+      imageUrl: imageUrl ?? this.imageUrl,
+    );
+  }
 
-//   Map<String, dynamic> toMap() {
-//     return <String, dynamic>{
-//       'missionUuid': missionUuid,
-//       'missionTitle': missionTitle,
-//       'missionDesc': missionDesc,
-//       'startDay': startDay.millisecondsSinceEpoch,
-//       'endDay': endDay.millisecondsSinceEpoch,
-//       'reward': reward,
-//       'missionStatus': missionStatus.name, // enum → String
-//     };
-//   }
+  @override
+  String toString() {
+    return 'MissionModel(boxUuid: $boxUuid, boxName: $boxName, remain: $remain, target: $target, createdAt: $createdAt, status: $status, imageUrl: $imageUrl)';
+  }
 
-//   factory MissionModel.fromMap(Map<String, dynamic> map) {
-//     return MissionModel(
-//       missionUuid: map['missionUuid'] as String,
-//       missionTitle: map['missionTitle'] as String,
-//       missionDesc: map['missionDesc'] as String,
-//       startDay: DateTime.fromMillisecondsSinceEpoch(map['startDay'] as int),
-//       endDay: DateTime.fromMillisecondsSinceEpoch(map['endDay'] as int),
-//       reward: map['reward'] as int,
-//       missionStatus: IN_PROGRESS.fromString(map['missionStatus'] as String),
-//     );
-//   }
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is MissionModel &&
+        other.boxUuid == boxUuid &&
+        other.boxName == boxName &&
+        other.remain == remain &&
+        other.target == target &&
+        other.createdAt == createdAt &&
+        other.status == status &&
+        other.imageUrl == imageUrl;
+  }
 
-//   String toJson() => json.encode(toMap());
-
-//   factory MissionModel.fromJson(String source) => MissionModel.fromMap(json.decode(source) as Map<String, dynamic>);
-
-//   @override
-//   String toString() {
-//     return 'MissionModel(missionUuid: $missionUuid, missionTitle: $missionTitle, missionDesc: $missionDesc, startDay: $startDay, endDay: $endDay, reward: $reward, missionStatus: $missionStatus)';
-//   }
-
-//   @override
-//   bool operator ==(covariant MissionModel other) {
-//     if (identical(this, other)) return true;
-
-//     return other.missionUuid == missionUuid &&
-//         other.missionTitle == missionTitle &&
-//         other.missionDesc == missionDesc &&
-//         other.startDay == startDay &&
-//         other.endDay == endDay &&
-//         other.reward == reward &&
-//         other.missionStatus == missionStatus;
-//   }
-
-//   @override
-//   int get hashCode {
-//     return missionUuid.hashCode ^
-//         missionTitle.hashCode ^
-//         missionDesc.hashCode ^
-//         startDay.hashCode ^
-//         endDay.hashCode ^
-//         reward.hashCode ^
-//         missionStatus.hashCode;
-//   }
-// }
+  @override
+  int get hashCode {
+    return boxUuid.hashCode ^
+        boxName.hashCode ^
+        remain.hashCode ^
+        target.hashCode ^
+        createdAt.hashCode ^
+        status.hashCode ^
+        imageUrl.hashCode;
+  }
+}

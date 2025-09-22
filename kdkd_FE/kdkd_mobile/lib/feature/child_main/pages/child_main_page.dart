@@ -16,6 +16,7 @@ import 'package:kdkd_mobile/feature/child_main/widgets/child_account_card_widget
 import 'package:kdkd_mobile/feature/child_main/widgets/monthly_and_expense_card_widget.dart';
 import 'package:kdkd_mobile/feature/child_mission/provider/mission_provider.dart';
 import 'package:kdkd_mobile/feature/child_mission/widgets/mission_list_item.dart';
+import 'package:kdkd_mobile/feature/common/providers/user_account_provider.dart';
 import 'package:kdkd_mobile/feature/parent_mission/models/mission_model.dart';
 import 'package:kdkd_mobile/routes/app_routes.dart';
 
@@ -45,6 +46,7 @@ class _ChildMainPageState extends ConsumerState<ChildMainPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(transactionHistoryProvider.notifier).fetchTransactionHistory();
       ref.read(profileProvider.notifier).loadProfile();
+      ref.read(userAccountProvider.notifier).loadUserAccount();
     });
   }
 
@@ -86,7 +88,7 @@ class _ChildMainPageState extends ConsumerState<ChildMainPage> {
                 fit: BoxFit.cover,
               ),
               Container(
-                color: Colors.black.withOpacity(0.4),
+                color: Colors.black.withValues(alpha: 0.4),
               ),
               Center(
                 child: Text(
@@ -203,7 +205,7 @@ class _ChildMainPageState extends ConsumerState<ChildMainPage> {
                 idle: () => _buildDefaultContent(),
                 loading: () => const Center(child: CircularProgressIndicator()),
                 success: (profile, isFallback, fromCache) {
-                  if (profile.r == role.CHILD) {
+                  if (profile.r == role.CHILD && profile.isConnected != true) {
                     // 부모가 등록되지 않은 경우
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.center,

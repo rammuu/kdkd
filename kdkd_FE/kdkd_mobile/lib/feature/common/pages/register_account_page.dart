@@ -7,6 +7,7 @@ import 'package:kdkd_mobile/common/card/custom_card.dart';
 import 'package:kdkd_mobile/common/modal/custom_bottom_modal.dart';
 import 'package:kdkd_mobile/common/text_field/custom_text_field_with_label.dart';
 import 'package:kdkd_mobile/feature/common/providers/account_registration_provider.dart';
+import 'package:kdkd_mobile/feature/common/providers/user_account_provider.dart';
 
 class RegisterAccountPage extends ConsumerStatefulWidget {
   const RegisterAccountPage({super.key});
@@ -131,6 +132,9 @@ class _RegisterAccountPageState extends ConsumerState<RegisterAccountPage> {
             final success =
                 await ref.read(accountFormProvider.notifier).registerAccount();
             if (success) {
+              // 계좌 등록 성공 시 사용자 계좌 정보 새로 불러오기
+              await ref.read(userAccountProvider.notifier).refreshUserAccount();
+
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text('계좌가 성공적으로 등록되었습니다.')),
               );

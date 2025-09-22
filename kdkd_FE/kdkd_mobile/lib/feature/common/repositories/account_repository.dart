@@ -16,6 +16,7 @@ class AccountRepository {
   static const String _accountFirstPath = "/accounts/account-first";
   static const String _accountSecondPath = "/accounts/account-second";
   static const String _userAccountPath = "/users/me/account";
+  static const String _accountHolderPath = "/api/banks/demand-deposit/account/holder";
 
   /// 아이 계좌 등록 (POST /accounts/account-first)
   Future<bool> registerChildAccount({
