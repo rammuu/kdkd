@@ -1,6 +1,7 @@
 package com.e106.kdkd.missions.service;
 
 import com.e106.kdkd.account.repository.AccountRepository;
+import com.e106.kdkd.alert.repository.AlertRepository;
 import com.e106.kdkd.global.common.entity.Account;
 import com.e106.kdkd.global.common.entity.Mission;
 import com.e106.kdkd.global.common.entity.ParentRelation;
