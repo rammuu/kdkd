@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
 import 'package:kdkd_mobile/feature/parent_mission/models/mission_model.dart';
@@ -93,37 +94,70 @@ class MissionDetailModal extends StatelessWidget {
   }
 }
 
-class SelectPictureWidget extends StatelessWidget {
+class SelectPictureWidget extends StatefulWidget {
+  final Function(String?)? onImageSelected;
+
   const SelectPictureWidget({
     super.key,
+    this.onImageSelected,
   });
 
   @override
+  State<SelectPictureWidget> createState() => _SelectPictureWidgetState();
+}
+
+class _SelectPictureWidgetState extends State<SelectPictureWidget> {
+  String? _imageFilePath;
+
+  Future<void> _pickImage() async {
+    try {
+      final pickedImageFile = await ImagePicker().pickImage(source: ImageSource.gallery);
+
+      if (pickedImageFile != null) {
+        setState(() {
+          _imageFilePath = pickedImageFile.path;
+        });
+
+        // 부모 위젯에 이미지 경로 전달
+        widget.onImageSelected?.call(_imageFilePath);
+      }
+    } catch (e) {
+      print('이미지 선택 에러: $e');
+      // 사용자에게 에러 알림 (선택사항)
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            border: Border.all(
-              color: AppColors.primary,
+    return GestureDetector(
+      onTap: _pickImage,
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              border: Border.all(
+                color: AppColors.primary,
+              ),
+              borderRadius: BorderRadius.circular(8),
             ),
-            borderRadius: BorderRadius.circular(8),
+            child: SvgPicture.asset(
+              'assets/svgs/camera.svg',
+              width: 32,
+              height: 32,
+            ),
           ),
-          child: SvgPicture.asset(
-            'assets/svgs/camera.svg',
-            width: 32,
-            height: 32,
+          const SizedBox(
+            width: 16,
           ),
-        ),
-        const SizedBox(
-          width: 16,
-        ),
-        Text(
-          '사진을 추가해보세요',
-          style: AppFonts.bodyMedium,
-        ),
-      ],
+          Text(
+            _imageFilePath != null ? '사진이 선택되었습니다' : '사진을 추가해보세요',
+            style: AppFonts.bodyMedium.copyWith(
+              color: _imageFilePath != null ? AppColors.primary : null,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

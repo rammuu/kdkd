@@ -1,8 +1,12 @@
+import 'dart:convert';
+import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http_parser/http_parser.dart';
 import 'package:kdkd_mobile/core/network/dio_client.dart';
 import 'package:kdkd_mobile/feature/child_collection/models/collection_model.dart';
 import 'package:kdkd_mobile/feature/child_collection/models/create_collection_request.dart';
+import 'package:path/path.dart' as p;
 
 class CollectionApi {
   final Dio dio;
@@ -11,35 +15,47 @@ class CollectionApi {
 
   /// 모으기 상자 목록 조회
   ///
-  /// [boxStatus] 필터링할 상태 (IN_PROGRESS, SUCCESS) - 필수
+  /// [boxStatus] 필터링할 상태 (IN_PROGRESS, SUCCESS) - 선택사항
   ///
   /// Returns [List<CollectionModel>] 모으기 상자 목록
   Future<List<CollectionModel>> getCollections({
-    required CollectionStatus boxStatus,
+    CollectionStatus? boxStatus,
   }) async {
     try {
+      final queryParams = <String, dynamic>{};
+      if (boxStatus != null) {
+        queryParams['boxStatus'] = boxStatus.value;
+      }
+
+      print('🔍 모으기 상자 조회 API 호출');
+      print('🔍 엔드포인트: /children/boxes/list');
+      print('🔍 쿼리 파라미터: $queryParams');
+      print('🔍 현재 시간: ${DateTime.now()}');
+
       final response = await dio.get(
-        '/boxes/list/children',
-        queryParameters: {'boxStatus': boxStatus.value},
+        '/children/boxes/list',
+        queryParameters: queryParams,
       );
 
-      final List<dynamic> data = response.data as List<dynamic>;
-      return data.map((json) => CollectionModel.fromJson(json as Map<String, dynamic>)).toList();
-    } catch (e) {
-      rethrow;
-    }
-  }
+      print('🔍 API 응답 상태코드: ${response.statusCode}');
+      print('🔍 API 응답 데이터: ${response.data}');
 
-  /// 특정 모으기 상자 상세 조회
-  ///
-  /// [boxUuid] 조회할 상자의 UUID
-  ///
-  /// Returns [CollectionModel] 상자 상세 정보
-  Future<CollectionModel> getCollection(String boxUuid) async {
-    try {
-      final response = await dio.get('/boxes/$boxUuid');
-      return CollectionModel.fromJson(response.data as Map<String, dynamic>);
+      final List<dynamic> data = response.data as List<dynamic>;
+      print('🔍 파싱된 리스트 길이: ${data.length}');
+
+      final collections = data
+          .map((json) => CollectionModel.fromJson(json as Map<String, dynamic>))
+          .toList();
+
+      print('🔍 최종 CollectionModel 리스트: ${collections.length}개');
+      for (int i = 0; i < collections.length; i++) {
+        print(
+            '🔍 [$i] ${collections[i].boxName} - ${collections[i].status.value}');
+      }
+
+      return collections;
     } catch (e) {
+      print('🔍 모으기 상자 조회 API 에러: $e');
       rethrow;
     }
   }
@@ -47,41 +63,51 @@ class CollectionApi {
   /// 모으기 상자 생성
   ///
   /// [request] 모으기 상자 생성 요청 데이터
-  /// [imageFile] 상자 이미지 파일 (선택사항)
+  /// [imageFilePath] 상자 이미지 파일 경로 (선택사항)
   ///
-  /// Returns [CollectionModel] 생성된 상자 정보
-  Future<CollectionModel> createCollection({
+  /// Returns [String] 생성 결과 메시지
+  Future<String> createCollection({
     required CreateCollectionRequest request,
     String? imageFilePath,
   }) async {
     try {
-      final formData = FormData();
+      print('🔍 모으기 상자 생성 API 호출');
+      print('🔍 엔드포인트: /children/boxes');
 
-      // requestSaveBoxInfo를 JSON 문자열로 추가
-      formData.fields.add(
-        MapEntry(
-          'requestSaveBoxInfo',
-          '{"boxName":"${request.boxName}","saving":${request.saving},"target":${request.target}}',
+      // 1) JSON 파트: 반드시 application/json 으로 보냅니다.
+      final jsonBytes = utf8.encode(jsonEncode({
+        'boxName': request.boxName,
+        'saving': request.saving,
+        'target': request.target,
+      }));
+
+      final formData = FormData.fromMap({
+        'requestSaveBoxInfo': MultipartFile.fromBytes(
+          jsonBytes,
+          filename: 'request.json', // 임의 이름
+          contentType: MediaType('application', 'json'),
         ),
-      );
-
-      // 이미지 파일이 있는 경우 추가
-      if (imageFilePath != null && imageFilePath.isNotEmpty) {
-        formData.files.add(
-          MapEntry(
-            'file',
-            await MultipartFile.fromFile(imageFilePath),
+        // 파일이 있으면 file 파트 추가
+        if (imageFilePath != null && imageFilePath.isNotEmpty)
+          'file': await MultipartFile.fromFile(
+            imageFilePath,
+            filename: p.basename(imageFilePath),
+            // 이미지가 아닐 수 있으면 MIME을 적절히 바꾸세요.
+            contentType: MediaType('image', 'jpeg'),
           ),
-        );
-      }
+      });
 
       final response = await dio.post(
-        '/boxes',
+        '/children/boxes',
         data: formData,
+        // Content-Type은 Dio가 멀티파트로 자동 설정
       );
 
-      return CollectionModel.fromJson(response.data as Map<String, dynamic>);
+      print('🔍 상태: ${response.statusCode}');
+      print('🔍 응답: ${response.data}');
+      return response.data as String;
     } catch (e) {
+      print('🔍 모으기 상자 생성 API 에러: $e');
       rethrow;
     }
   }

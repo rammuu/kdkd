@@ -61,50 +61,25 @@ class CollectionNotifier extends StateNotifier<UiState<List<CollectionModel>>> {
   }
 
   /// 새 모으기 상자 생성
-  Future<CollectionModel?> createCollection({
+  Future<String?> createCollection({
     required CreateCollectionRequest request,
     String? imageFilePath,
   }) async {
     try {
-      final newCollection = await api.createCollection(
+      final result = await api.createCollection(
         request: request,
         imageFilePath: imageFilePath,
       );
 
-      // 생성 후 목록 새로고침 (현재 필터 상태 유지하며)
-      final currentData = state.dataOrNull ?? [];
-      if (currentData.isNotEmpty) {
-        // 현재 데이터가 있으면 해당 필터 상태로 새로고침
-        final hasInProgress = currentData
-            .any((item) => item.status == CollectionStatus.inProgress);
-        final hasCompleted =
-            currentData.any((item) => item.status == CollectionStatus.success);
+      // 생성 성공 후 목록 새로고침
+      await fetchCollections();
 
-        if (hasInProgress && hasCompleted) {
-          // 전체 필터
-          await refreshCollections(status: null);
-        } else if (hasInProgress) {
-          // 진행중 필터
-          await refreshCollections(status: CollectionStatus.inProgress);
-        } else {
-          // 완료 필터
-          await refreshCollections(status: CollectionStatus.success);
-        }
-      } else {
-        // 데이터가 없었으면 전체 조회
-        await fetchCollections(status: null);
-      }
-
-      return newCollection;
+      return result;
     } catch (e) {
-      // 생성 실패해도 기존 상태는 유지
-      rethrow;
+      // 에러 발생 시에도 상태 업데이트
+      state = Failure(e, message: e.toString());
+      return null;
     }
-  }
-
-  /// 상태 초기화
-  void reset() {
-    state = const Idle();
   }
 }
 
