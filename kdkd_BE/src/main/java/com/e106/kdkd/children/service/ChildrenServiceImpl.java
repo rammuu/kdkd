@@ -119,12 +119,18 @@ public class ChildrenServiceImpl implements ChildrenService {
             .orElseThrow(() -> new IllegalArgumentException("사용자 캐릭터 정보를 찾을 수 없습니다."));
 
         CharacterList characterList = userCharacter.getCharacter();
-        String characterImageUrl = s3Service.getPresignUrl(
-            FileCategory.IMAGES,
-            RelatedType.CHARACTER,
-            childUuid,
-            1
-        );
+
+        log.debug("파일 조회 시작");
+        String characterImageUrl = null;
+        try {
+            characterImageUrl = s3Service.getPresignUrl(
+                FileCategory.IMAGES,
+                RelatedType.CHARACTER,
+                characterList.getCharacterSeq(),
+                1);
+        } catch (Exception e) {
+            log.debug("파일 조회 중 예외 발생 {}", e.getMessage());
+        }
 
         return CharactersResponse.builder()
             .characterName(characterList.getCharacterName())

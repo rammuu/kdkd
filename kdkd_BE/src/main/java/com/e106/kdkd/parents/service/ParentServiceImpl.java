@@ -91,13 +91,18 @@ public class ParentServiceImpl implements ParentService {
             if (account != null) {
                 childAccount.setChildAccountNumber(account.getAccountNumber());
                 childAccount.setAccountSeq(account.getAccountSeq());
-                childAccount.setChildRemain(apiAccountService
+
+                //ssafy 계좌 잔액 조회
+                String ssafyRemain = apiAccountService
                     .inquireDemandDepositAccountBalance(relation.getChild().getSsafyUserKey(),
                         account.getAccountNumber())
-                    .getAccountBalance());
+                    .getAccountBalance();
 
-                childAccounts.add(childAccount);
+                //카드 사용료 제외한 잔액 설정
+                childAccount.setChildRemain(
+                    calculateRemainAmount(ssafyRemain, account.getTotalUsePayment()));
             }
+            childAccounts.add(childAccount);
         }
         return childAccounts;
     }
@@ -152,5 +157,21 @@ public class ParentServiceImpl implements ParentService {
             throw new NonUniqueResultException("연관 관계 결과가 유니크해야 하지만 여러 건이 반환되었습니다");
         }
 
+    }
+
+    public Integer calculateRemainAmount(String strNumber, Integer value) {
+        if (strNumber == null || value == null) {
+            return null; // 안전 처리
+        }
+
+        try {
+            // String → int 변환
+            int num = Integer.parseInt(strNumber);
+            // 연산 후 결과를 Integer로 반환 (자동 박싱)
+            return num - value;
+        } catch (NumberFormatException e) {
+            // strNumber가 정수 형태가 아닐 경우
+            throw new IllegalArgumentException("입력 문자열이 정수가 아닙니다: " + strNumber, e);
+        }
     }
 }

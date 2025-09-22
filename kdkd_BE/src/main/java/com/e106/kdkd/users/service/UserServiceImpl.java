@@ -9,6 +9,7 @@ import com.e106.kdkd.global.common.enums.Provider;
 import com.e106.kdkd.global.common.enums.RelatedType;
 import com.e106.kdkd.global.common.enums.Role;
 import com.e106.kdkd.global.util.RefreshTokenService;
+import com.e106.kdkd.parents.repository.ParentRelationRepository;
 import com.e106.kdkd.s3.repository.FileMetadataRepository;
 import com.e106.kdkd.s3.service.S3Service;
 import com.e106.kdkd.ssafy.dto.SsafyMemberResponse;
@@ -38,6 +39,7 @@ public class UserServiceImpl implements UserService {
 
     private final RefreshTokenService refreshTokenService;
     private final SsafyApiService ssafyApiService;
+    private final ParentRelationRepository parentRelationRepository;
 
     @Override
     @Transactional
@@ -244,6 +246,16 @@ public class UserServiceImpl implements UserService {
         User user = userRepository.findById(userUuid)
             .orElseThrow(() -> new IllegalStateException("User not found"));
 
+        //isConnected 설정
+        Boolean isConnected = null;
+        if (user.getRole() == Role.CHILD) {
+            if (parentRelationRepository.existsByChild_UserUuid(userUuid)) {
+                isConnected = true;
+            } else {
+                isConnected = false;
+            }
+        }
+
         // 나이 계산
         Integer age = null;
         LocalDate birthdate = user.getBirthdate();
@@ -263,7 +275,8 @@ public class UserServiceImpl implements UserService {
             user.getName(),
             profileUrl,
             age == null ? 0 : age,
-            birthdate
+            birthdate,
+            isConnected
         );
     }
 }
