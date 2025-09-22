@@ -290,6 +290,15 @@ public class UserServiceImpl implements UserService {
         User user = userRepository.findById(userUuid)
             .orElseThrow(() -> new IllegalStateException("User not found"));
 
+        Boolean isConnected = null;
+        if (user.getRole() == Role.CHILD) {
+            if (parentRelationRepository.existsByChild_UserUuid(userUuid)) {
+                isConnected = true;
+            } else {
+                isConnected = false;
+            }
+        }
+
         boolean changed = false;
 
         // 1) 이름
@@ -329,7 +338,8 @@ public class UserServiceImpl implements UserService {
             user.getName(),
             profileUrl,
             age == null ? 0 : age,
-            birthdate
+            birthdate,
+            isConnected
         );
     }
 
