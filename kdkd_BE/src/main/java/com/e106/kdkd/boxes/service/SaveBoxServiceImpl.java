@@ -134,6 +134,7 @@ public class SaveBoxServiceImpl implements SaveBoxService {
         return saveBoxDetail;
     }
 
+    @Transactional
     @Override
     public void createAutoDistribution(String childrenUuid, AutoDistributionRequest request) {
         for (AutoDistributionRequestItem item : request.getAutoDistributions()) {
