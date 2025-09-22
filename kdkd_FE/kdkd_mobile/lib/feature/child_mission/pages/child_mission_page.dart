@@ -27,9 +27,6 @@ class _ChildMissionPageState extends ConsumerState<ChildMissionPage> {
       buttonType: mission.missionStatus == MissionStatus.SUCCESS ? AppColors.mint : AppColors.redError,
       confirmText: mission.missionStatus == MissionStatus.IN_PROGRESS ? '완료' : "닫기",
       onConfirm: () {
-        if (mission.missionStatus == MissionStatus.IN_PROGRESS) {
-          ref.read(missionProvider.notifier).completeMission(mission.missionUuid);
-        }
         Navigator.pop(context);
       },
     );
@@ -41,7 +38,6 @@ class _ChildMissionPageState extends ConsumerState<ChildMissionPage> {
       child: MissionDetailModal(mission: mission),
       confirmText: '완료',
       onConfirm: () {
-        ref.read(missionProvider.notifier).completeMission(mission.missionUuid);
         Navigator.pop(context);
       },
     );
@@ -60,13 +56,23 @@ class _ChildMissionPageState extends ConsumerState<ChildMissionPage> {
           return _selectedFilterIndex == 0 ? !isCompleted : isCompleted;
         }).toList();
 
-        final MissionModel featureMission = data.reduce(
-          (curr, next) => curr.reward >= next.reward ? curr : next,
-        );
+        final List<MissionModel> inProgressMissions = data
+            .where(
+              (m) => m.missionStatus == MissionStatus.IN_PROGRESS,
+            )
+            .toList();
+
+        final MissionModel? featureMission = inProgressMissions.isNotEmpty
+            ? inProgressMissions.reduce(
+                (curr, next) => curr.reward >= next.reward ? curr : next,
+              )
+            : null;
 
         return Column(
           children: [
-            FeaturedMissionCard(featureMission: featureMission, onTap: _handleFeatureMissionTap),
+            if (featureMission != null) ...[
+              FeaturedMissionCard(featureMission: featureMission, onTap: _handleFeatureMissionTap),
+            ],
             SizedBox(
               height: 16,
             ),
