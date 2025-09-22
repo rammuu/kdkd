@@ -5,6 +5,7 @@ import com.e106.kdkd.children.repository.UserCharacterRepository;
 import com.e106.kdkd.global.common.entity.CharacterList;
 import com.e106.kdkd.global.common.entity.User;
 import com.e106.kdkd.global.common.entity.UserCharacter;
+import com.e106.kdkd.global.common.enums.FileCategory;
 import com.e106.kdkd.global.common.enums.Provider;
 import com.e106.kdkd.global.common.enums.RelatedType;
 import com.e106.kdkd.global.common.enums.Role;
@@ -14,25 +15,28 @@ import com.e106.kdkd.s3.repository.FileMetadataRepository;
 import com.e106.kdkd.s3.service.S3Service;
 import com.e106.kdkd.ssafy.dto.SsafyMemberResponse;
 import com.e106.kdkd.ssafy.service.SsafyApiService;
+import com.e106.kdkd.users.dto.request.UserUpdateRequest;
 import com.e106.kdkd.users.dto.response.UserResponse;
 import com.e106.kdkd.users.repository.UserRepository;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Period;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
-    private UserCharacterRepository userCharacterRepository;
-    private CharacterListRepository characterListRepository;
+    private final UserCharacterRepository userCharacterRepository;
+    private final CharacterListRepository characterListRepository;
 
     private final FileMetadataRepository fileMetadataRepository;
     private final S3Service s3Service;
@@ -278,5 +282,84 @@ public class UserServiceImpl implements UserService {
             birthdate,
             isConnected
         );
+    }
+
+    @Transactional
+    @Override
+    public UserResponse updateMyProfile(String userUuid, UserUpdateRequest req) {
+        User user = userRepository.findById(userUuid)
+            .orElseThrow(() -> new IllegalStateException("User not found"));
+
+        boolean changed = false;
+
+        // 1) 이름
+        if (req.getName() != null && !Objects.equals(user.getName(), req.getName())) {
+            user.setName(req.getName());
+            changed = true;
+        }
+
+        // 2) 생일
+        if (req.getBirthdate() != null) {
+            LocalDate newBirth = LocalDate.parse(req.getBirthdate());
+            if (!Objects.equals(user.getBirthdate(), newBirth)) {
+                user.setBirthdate(newBirth);
+                changed = true;
+            }
+        }
+
+        if (changed) {
+            userRepository.save(user);
+        }
+
+        Integer age = null;
+        LocalDate birthdate = user.getBirthdate();
+        if (birthdate != null) {
+            age = Period.between(birthdate, LocalDate.now()).getYears();
+        }
+
+        String profileUrl = fileMetadataRepository
+            .findByRelatedTypeAndRelatedUuid(
+                com.e106.kdkd.global.common.enums.RelatedType.USER_PROFILE, user.getUserUuid())
+            .map(s3Service::getPresignUrl)
+            .orElse(null);
+
+        return new UserResponse(
+            user.getRole(),
+            user.getUserUuid(),
+            user.getName(),
+            profileUrl,
+            age == null ? 0 : age,
+            birthdate
+        );
+    }
+
+    @Override
+    @Transactional
+    public String updateMyProfileImage(String userUuid, MultipartFile file) {
+        if (file == null || file.isEmpty()) {
+            throw new IllegalArgumentException("empty file");
+        }
+        String ct = file.getContentType();
+        if (ct == null || !ct.startsWith("image/")) {
+            throw new IllegalArgumentException("invalid content type");
+        }
+        // 필요 시 용량 제한
+        if (file.getSize() > 5 * 1024 * 1024) {
+            throw new IllegalArgumentException("file too large (<=5MB)");
+        }
+
+        s3Service.updateFile(
+            file,
+            FileCategory.IMAGES,
+            RelatedType.USER_PROFILE,
+            userUuid,
+            1
+        );
+
+        // 최신 메타로 presigned URL 반환
+        return fileMetadataRepository
+            .findByRelatedTypeAndRelatedUuid(RelatedType.USER_PROFILE, userUuid)
+            .map(s3Service::getPresignUrl)
+            .orElse(null);
     }
 }
