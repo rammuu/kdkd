@@ -1,6 +1,5 @@
 package com.e106.kdkd.children.controller;
 
-import com.e106.kdkd.children.dto.request.AutoDistributionRequest;
 import com.e106.kdkd.children.dto.request.ChildrenRegisterRequest;
 import com.e106.kdkd.children.service.ChildrenService;
 import com.e106.kdkd.global.security.CustomPrincipal;
@@ -35,17 +34,6 @@ public class ChildrenController {
 
         String currentUserUuid = principal.userUuid();
         return ResponseEntity.ok(childrenService.registerChild(currentUserUuid, request));
-    }
-
-    @PostMapping("/auto-distributions")
-    @Operation(summary = "용돈 자동분배 설정")
-    public ResponseEntity<String> createAutoDistribution(
-        @RequestBody AutoDistributionRequest request,
-        @AuthenticationPrincipal CustomPrincipal principal) {
-
-        String currentUserUuid = principal.userUuid();
-        childrenService.createAutoDistribution(currentUserUuid, request);
-        return ResponseEntity.ok("자동 분배 설정 완료");
     }
 
     @GetMapping("/characters")
