@@ -13,6 +13,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -29,8 +30,10 @@ public class CreditCardController {
 
     @Operation(summary = "가입된 신용카드 목록 조회")
     @GetMapping("/credit-card/sign-up-list")
-    public ResponseEntity<ResponseEnvelope<List<SignUpCreditCardRec>>> inquireSignUpCreditCardList() {
-        var res = creditCardService.inquireSignUpCreditCardList();
+    public ResponseEntity<ResponseEnvelope<List<SignUpCreditCardRec>>> inquireSignUpCreditCardList(
+        @AuthenticationPrincipal(expression = "userUuid") String userUuid
+    ) {
+        var res = creditCardService.inquireSignUpCreditCardList(userUuid);
         return ResponseEntity.ok(res);
     }
 
