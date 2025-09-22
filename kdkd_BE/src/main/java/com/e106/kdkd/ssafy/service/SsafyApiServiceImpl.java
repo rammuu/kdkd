@@ -143,9 +143,9 @@ public class SsafyApiServiceImpl implements SsafyApiService {
             throw new IllegalStateException("회원 조회 실패: response body null");
         }
 
-        String userKey  = (String) body.get("userKey");
+        String userKey = (String) body.get("userKey");
         String userName = (String) body.get("userName");
-        String userId   = (String) body.get("userId");
+        String userId = (String) body.get("userId");
 
         // === DB 반영 ===
         userRepository.findByEmailAndDeletedAtIsNull(userId)
@@ -174,4 +174,44 @@ public class SsafyApiServiceImpl implements SsafyApiService {
                 .build()
         );
     }
+
+    @Transactional
+    @Override
+    public Optional<SsafyMemberResponse> searchMemberOnboard(String userEmail) {
+        String url = base + memberSearchPath;
+
+        Map<String, Object> request = new HashMap<>();
+        request.put("apiKey", apiKey);
+        request.put("userId", userEmail);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.setAccept(java.util.List.of(MediaType.APPLICATION_JSON));
+
+        HttpEntity<Map<String, Object>> entity = new HttpEntity<>(request, headers);
+
+        ResponseEntity<Map> response = restTemplate.exchange(
+            url,
+            HttpMethod.POST,
+            entity,
+            Map.class
+        );
+
+        Map<String, Object> body = response.getBody();
+        if (body == null) {
+            throw new IllegalStateException("회원 조회 실패: response body null");
+        }
+        String userKey = (String) body.get("userKey");
+        String userName = (String) body.get("userName");
+        String userId = (String) body.get("userId");
+
+        return Optional.of(
+            SsafyMemberResponse.builder()
+                .userId(userId)
+                .userName(userName)
+                .userKey(userKey)
+                .build()
+        );
+    }
 }
+
+
