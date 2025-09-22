@@ -1,10 +1,14 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http_parser/http_parser.dart';
 import 'package:kdkd_mobile/core/network/dio_client.dart';
 import 'package:kdkd_mobile/core/storage/local_storage_service.dart';
 import 'package:kdkd_mobile/feature/auth/models/auth_model.dart';
 import 'package:kdkd_mobile/feature/auth/repositories/google_login.dart';
 import 'package:kdkd_mobile/feature/auth/repositories/kakao_login_api.dart';
+import 'package:path/path.dart' as p;
 
 /// 소셜 로그인 공통 인터페이스
 abstract class ISocialLogin {
@@ -170,23 +174,29 @@ class AuthApi {
     String? profileImagePath,
   }) async {
     try {
-      final formData = FormData();
-
-      // payload를 JSON 문자열로 추가 (따옴표 제대로 추가)
-      formData.fields.add(
-        MapEntry(
-          'payload',
-          '{"signupToken":"$signupToken","role":"$role","name":"$name","birthdate":"$birthdate"}',
-        ),
+      // 1) JSON 파트: 반드시 application/json 으로 보냅니다.
+      final jsonBytes = utf8.encode(
+        jsonEncode({
+          'signupToken': signupToken,
+          'role': role,
+          'name': name,
+          'birthdate': birthdate,
+        }),
       );
 
-      // 이미지 파일이 있는 경우 추가
+      final formData = {
+        'payload': MultipartFile.fromBytes(
+          jsonBytes,
+          filename: 'request.json',
+          contentType: MediaType('application', 'json'),
+        ),
+      };
+
       if (profileImagePath != null && profileImagePath.isNotEmpty) {
-        formData.files.add(
-          MapEntry(
-            'profile', // onboard API는 'profile' 필드명 사용
-            await MultipartFile.fromFile(profileImagePath),
-          ),
+        formData['profile'] = await MultipartFile.fromFile(
+          profileImagePath,
+          filename: p.basename(profileImagePath),
+          contentType: MediaType('image', 'jpeg'),
         );
       }
 
