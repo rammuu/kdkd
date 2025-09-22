@@ -56,17 +56,6 @@ public class ChildrenController {
         return ResponseEntity.ok(childrenService.getCharacters(currentUserUuid));
     }
 
-//    @PostMapping("/borrow")
-//    @Operation(summary = "빌리기 신청")
-//    @Hidden
-//    public ResponseEntity<String> createBorrow(@RequestBody BorrowRequest request,
-//        @AuthenticationPrincipal CustomPrincipal principal) {
-//
-//        String currentUserUuid = principal.userUuid();
-//        childrenService.createBorrow(currentUserUuid, request);
-//        return ResponseEntity.ok("빌리기 신청 작성 완료");
-//    }
-
     @GetMapping("/payments")
     @Operation(summary = "결제 내역 조회")
     public ResponseEntity<?> getPayments(@AuthenticationPrincipal CustomPrincipal principal,

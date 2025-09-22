@@ -4,7 +4,6 @@ import com.e106.kdkd.global.common.entity.Mission;
 import com.e106.kdkd.global.common.entity.ParentRelation;
 import com.e106.kdkd.global.common.enums.MissionStatus;
 import com.e106.kdkd.global.exception.ResourceNotFoundException;
-import com.e106.kdkd.global.repository.AlertRepository;
 import com.e106.kdkd.missions.dto.request.RequestMissionInfo;
 import com.e106.kdkd.missions.dto.response.MissionInfo;
 import com.e106.kdkd.missions.repository.MissionRepository;
@@ -27,8 +26,6 @@ public class MissionServiceImpl implements MissionService {
     private final ParentRelationRepository parentRelationRepository;
     private final MissionRepository missionRepository;
     private final UserRepository userRepository;
-    private final AlertRepository alertRepository;
-
 
     @Transactional
     @Override
