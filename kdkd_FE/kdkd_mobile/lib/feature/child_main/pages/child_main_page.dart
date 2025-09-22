@@ -82,7 +82,7 @@ class _ChildMainPageState extends ConsumerState<ChildMainPage> {
             fit: StackFit.expand,
             children: [
               Image.asset(
-                "assets/images/background.png",
+                "assets/images/background.jpg",
                 fit: BoxFit.cover,
               ),
               Container(
@@ -143,11 +143,13 @@ class _ChildMainPageState extends ConsumerState<ChildMainPage> {
                       child: AspectRatio(
                         aspectRatio: 148 / 216,
                         child: transactionState.when(
-                          success: (data, isFallback, fromCache) => MonthlyAndExpenseCardWidget(
+                          success: (data, isFallback, fromCache) =>
+                              MonthlyAndExpenseCardWidget(
                             recentTransactions: data.list.take(5).toList(),
                           ),
                           loading: () => const MonthlyAndExpenseCardWidget(),
-                          failure: (error, message) => const MonthlyAndExpenseCardWidget(),
+                          failure: (error, message) =>
+                              const MonthlyAndExpenseCardWidget(),
                           idle: () => const MonthlyAndExpenseCardWidget(),
                         ),
                       ),

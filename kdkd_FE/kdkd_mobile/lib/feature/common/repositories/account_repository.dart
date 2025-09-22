@@ -35,7 +35,7 @@ class AccountRepository {
       );
 
       // 2
-      await _dio.post(_accountFirstPath, data: {accountNumber: accountNumber});
+      await _dio.post(_accountFirstPath, data: {"accountNumber": accountNumber});
 
       return true;
       // return AccountRegisterResponse.fromJson(response.data);
