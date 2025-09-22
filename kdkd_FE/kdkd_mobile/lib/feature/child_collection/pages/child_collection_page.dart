@@ -244,6 +244,7 @@ class _ChildCollectionPageState extends ConsumerState<ChildCollectionPage> {
                               'assets/images/collection.png',
                           isHorizontal: false,
                           showProgress: true,
+                          remain: collection.remain,
                         );
                       }
                       return const SizedBox(height: 16); // Separator

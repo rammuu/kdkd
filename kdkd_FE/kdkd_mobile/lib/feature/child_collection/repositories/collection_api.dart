@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http_parser/http_parser.dart';
@@ -50,7 +50,8 @@ class CollectionApi {
       print('🔍 최종 CollectionModel 리스트: ${collections.length}개');
       for (int i = 0; i < collections.length; i++) {
         print(
-            '🔍 [$i] ${collections[i].boxName} - ${collections[i].status.value}');
+          '🔍 [$i] ${collections[i].boxName} - ${collections[i].status.value}',
+        );
       }
 
       return collections;
@@ -75,11 +76,13 @@ class CollectionApi {
       print('🔍 엔드포인트: /children/boxes');
 
       // 1) JSON 파트: 반드시 application/json 으로 보냅니다.
-      final jsonBytes = utf8.encode(jsonEncode({
-        'boxName': request.boxName,
-        'saving': request.saving,
-        'target': request.target,
-      }));
+      final jsonBytes = utf8.encode(
+        jsonEncode({
+          'boxName': request.boxName,
+          'saving': request.saving,
+          'target': request.target,
+        }),
+      );
 
       final formData = FormData.fromMap({
         'requestSaveBoxInfo': MultipartFile.fromBytes(
