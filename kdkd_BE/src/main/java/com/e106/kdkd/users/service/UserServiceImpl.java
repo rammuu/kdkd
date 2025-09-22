@@ -115,58 +115,77 @@ public class UserServiceImpl implements UserService {
         }
 
         // 2) provider+sub 로 soft-deleted 포함 존재하면 익명화 후 진행
-        Optional<User> byProviderAny = userRepository.findByProviderAndProviderId(Provider.GOOGLE,
-            googleSub);
-        byProviderAny.filter(u -> u.getDeletedAt() != null)
+        userRepository.findByProviderAndProviderId(Provider.GOOGLE, googleSub)
+            .filter(u -> u.getDeletedAt() != null)
             .ifPresent(this::anonymizeUserForRecreate);
 
         // 3) 이메일 충돌 체크 (활성 사용자)
-        Optional<User> byEmailActive = userRepository.findByEmailAndDeletedAtIsNull(email);
-        if (byEmailActive.isPresent()) {
-            throw new IllegalStateException("Email already in use");
-        }
+        userRepository.findByEmailAndDeletedAtIsNull(email)
+            .ifPresent(u -> {
+                throw new IllegalStateException("Email already in use");
+            });
 
         // 4) 이메일로 soft-deleted 기록이 있으면 익명화 후 생성
-        Optional<User> byEmailAny = userRepository.findByEmail(email);
-        byEmailAny.filter(u -> u.getDeletedAt() != null).ifPresent(this::anonymizeUserForRecreate);
+        userRepository.findByEmail(email)
+            .filter(u -> u.getDeletedAt() != null)
+            .ifPresent(this::anonymizeUserForRecreate);
 
-        String ssafyUserKey = ssafyApiService.searchMember(email)
+        String ssafyUserKey = ssafyApiService.searchMemberOnboard(email)
             .map(SsafyMemberResponse::getUserKey)
             .orElse(null); // 실패해도 가입 진행 (정책에 따라 orElseThrow)
 
-        // 5) 실제 생성 (role/birthdate 포함)
-        User u = User.builder()
-            .userUuid(UUID.randomUUID().toString())
-            .provider(Provider.GOOGLE)
-            .providerId(googleSub)
-            .email(email)
-            .name(name)
-            .birthdate(birthdate)
-            .role(role)
-            .ssafyUserKey(ssafyUserKey)
-            .build();
+        User saved;
+        try {
+            saved = userRepository.save(User.builder()
+                .userUuid(UUID.randomUUID().toString())
+                .provider(Provider.GOOGLE)
+                .providerId(googleSub)
+                .email(email)
+                .name(name)
+                .birthdate(birthdate)
+                .role(role)
+                .ssafyUserKey(ssafyUserKey)
+                .build());
+        } catch (DataIntegrityViolationException ex) {
+            // ❌ 여기서 재조회 금지(autoflush 유발) → 바로 래핑해서 던진다
+            throw new IllegalStateException("Failed to create user (integrity violation)", ex);
+        }
+        CharacterList character = getOrCreateDefaultCharacter(1L);
 
         try {
-            User saved = userRepository.save(u);
-
-            CharacterList character = characterListRepository.findById(1L)
-                .orElseThrow(() -> new IllegalStateException("기본 캐릭터를 찾을 수 없습니다."));
-
             userCharacterRepository.save(UserCharacter.builder()
                 .user(saved)
                 .character(character)
                 .experience(0)
                 .level(1)
                 .build());
-
-            return saved;
         } catch (DataIntegrityViolationException ex) {
-            return userRepository.findByProviderAndProviderId(Provider.GOOGLE, googleSub)
-                .or(() -> userRepository.findByEmail(email))
-                .orElseThrow(() -> new IllegalStateException(
-                    "Failed to create user due to integrity violation", ex));
+            // FK/제약 위반 등은 400 성격으로 내려도 됨
+            throw new IllegalStateException("Failed to attach default character", ex);
         }
+
+        return saved;
     }
+
+    /**
+     * 기본 캐릭터(id=1)를 보장한다. 없으면 생성하고, 동시 생성 경합 시 재조회로 폴백.
+     */
+    private CharacterList getOrCreateDefaultCharacter(Long id) {
+        return characterListRepository.findById(id).orElseGet(() -> {
+            try {
+                CharacterList created = CharacterList.builder()
+                    .characterSeq(id)            // PK 컬럼명에 맞게
+                    .characterName("Default Character")   // 프로젝트에 맞는 필드 세팅
+                    .build();
+                return characterListRepository.save(created);
+            } catch (DataIntegrityViolationException race) {
+                // 다른 트랜잭션이 먼저 만들었을 수 있음 → 재조회
+                return characterListRepository.findById(id)
+                    .orElseThrow(() -> new IllegalStateException("기본 캐릭터를 찾을 수 없습니다."));
+            }
+        });
+    }
+
 
     /**
      * 기존 user 레코드를 익명화(비식별화) - email, name 등 PII를 대체 - provider 정보 제거 - deletedAt 기록 - refresh

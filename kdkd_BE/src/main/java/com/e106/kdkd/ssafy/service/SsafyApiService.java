@@ -17,4 +17,6 @@ public interface SsafyApiService {
 
     // 회원 조회
     Optional<SsafyMemberResponse> searchMember(String userEmail);
+
+    Optional<SsafyMemberResponse> searchMemberOnboard(String userEmail);
 }
