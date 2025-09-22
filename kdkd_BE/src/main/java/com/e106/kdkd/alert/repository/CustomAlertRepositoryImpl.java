@@ -13,6 +13,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 @RequiredArgsConstructor
@@ -56,5 +57,17 @@ public class CustomAlertRepositoryImpl implements CustomAlertRepository {
             .fetch();
 
         return new PageImpl<>(content, pageable, totalCount);
+    }
+
+    @Override
+    @Transactional
+    public void deleteAlertByUuidAndReceiver(String userUuid, String alertUuid) {
+        queryFactory
+            .delete(qAlert)
+            .where(
+                qAlert.alertUuid.eq(alertUuid),
+                qAlert.receiver.userUuid.eq(userUuid)
+            )
+            .execute();
     }
 }

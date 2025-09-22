@@ -9,6 +9,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -27,5 +28,17 @@ public class AlertServiceImpl implements AlertService {
             .totalPages(page.getTotalPages())
             .alerts(page.getContent())
             .build();
+    }
+
+    @Transactional
+    @Override
+    public void deleteAlert(String userUuid, String alertUuid) {
+        alertRepository.deleteAlertByUuidAndReceiver(alertUuid, userUuid);
+    }
+
+    @Transactional
+    @Override
+    public int deleteAllAlert(String userUuid) {
+        return alertRepository.deleteAlertsByReceiver_UserUuid(userUuid);
     }
 }
