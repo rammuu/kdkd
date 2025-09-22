@@ -64,9 +64,7 @@ Future<void> main() async {
         case NQuotaExceededException(:final message):
           print("사용량 초과 (message: $message)");
           break;
-        case NUnauthorizedClientException() ||
-              NClientUnspecifiedException() ||
-              NAnotherAuthFailedException():
+        case NUnauthorizedClientException() || NClientUnspecifiedException() || NAnotherAuthFailedException():
           print("인증 실패: $ex");
           break;
       }
@@ -99,7 +97,7 @@ class MyApp extends ConsumerWidget {
       }
 
       final token = await FirebaseMessaging.instance.getToken();
-      print("✅ FCM Token: $token");
+      // print("✅ FCM Token: $token");
     } catch (e) {
       print("⚠️ FCM Token Error: $e");
     }

@@ -18,6 +18,7 @@ class CollectionContent extends ConsumerWidget {
     const double buttonAreaHeight = 60.0;
     const double buttonAreaMargin = 30.0;
 
+    print(selectedChild);
     return Stack(
       children: [
         CustomScrollView(

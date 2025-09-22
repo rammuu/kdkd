@@ -50,7 +50,7 @@ class MissionApi {
   }) async {
     try {
       await _dio.post(
-        '/parents/missions/$missionUuid',
+        '/parents/missions/$missionUuid/success',
       );
     } catch (e) {
       throw Exception('Error success mission: $e');
