@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kdkd_mobile/common/appbar/custom_app_bar.dart';
-import 'package:kdkd_mobile/common/modal/custom_bottom_modal.dart';
 import 'package:kdkd_mobile/common/modal/custom_popup_modal.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
@@ -41,20 +40,10 @@ class SettingPage extends StatelessWidget {
             category: '기능',
             items: [
               SettingItem(
-                title: '자동이체 주기',
-                // 하단 모달
+                title: '자동이체 설정',
                 onTap: () {
-                  CustomBottomModal.show(
-                    context: context,
-                    child: const Text('자동이체 주기를 설정합니다.'),
-                    onConfirm: () {
-                      Navigator.pop(context); // Close the modal
-                      // TODO: Implement auto-transfer cycle setting logic
-                    },
-                    confirmText: '확인',
-                  );
+                  context.push(AppRoutes.settingAutoDebit);
                 },
-                desc: '매월 15일',
               ),
               SettingItem(
                 title: '대출하기',

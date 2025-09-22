@@ -1,22 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kdkd_mobile/common/dropdown/custom_dropdown.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
-import 'package:kdkd_mobile/feature/parent_common/models/child_account_model.dart';
+import 'package:kdkd_mobile/feature/parent_common/providers/child_accounts_provider.dart';
+import 'package:kdkd_mobile/feature/parent_common/providers/selected_child_provider.dart';
 
-class CollectionAppBar extends StatelessWidget {
-  final String selectedValue;
-  final Function(String?) onChanged;
-  final List<ChildAccountModel> children;
-
+class CollectionAppBar extends ConsumerWidget {
   const CollectionAppBar({
     super.key,
-    required this.selectedValue,
-    required this.onChanged,
-    required this.children,
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final selectedChild = ref.watch(selectedChildProvider);
+    final childAccounts = ref.watch(childAccountsProvider.notifier).accounts;
+
     return SliverAppBar(
       backgroundColor: AppColors.grayBG,
       pinned: true,
@@ -28,9 +26,9 @@ class CollectionAppBar extends StatelessWidget {
         child: Row(
           children: [
             CustomDropdown<String>(
-              value: selectedValue,
-              onChanged: onChanged,
-              items: children.map((child) {
+              value: selectedChild!.childUuid,
+              onChanged: (v) => ref.read(selectedChildProvider.notifier).selectChild(v),
+              items: childAccounts.map((child) {
                 return DropdownMenuItem<String>(
                   value: child.childUuid,
                   child: Text(child.childName),

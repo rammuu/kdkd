@@ -258,6 +258,7 @@ class ParentMissionPage extends ConsumerWidget {
       },
       confirmText2: '성공',
       onConfirm2: () {
+        ref.read(missionProvider.notifier).successMission(mission.missionUuid);
         Navigator.pop(context);
       },
     );

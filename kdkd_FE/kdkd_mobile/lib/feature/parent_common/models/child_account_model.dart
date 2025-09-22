@@ -11,6 +11,7 @@ class ChildAccountModel {
   final bool? isAutoDebit;
   final int? autoDebitMoney;
   final int? autoDebitDay;
+  final String? autoDebitTime;
 
   final bool? isLoan;
   final int? loanMoney;
@@ -25,6 +26,7 @@ class ChildAccountModel {
     this.isAutoDebit,
     this.autoDebitMoney,
     this.autoDebitDay,
+    this.autoDebitTime,
     this.isLoan,
     this.loanMoney,
     this.loanDay,
@@ -39,6 +41,7 @@ class ChildAccountModel {
     bool? isAutoDebit,
     int? autoDebitMoney,
     int? autoDebitDay,
+    String? autoDebitTime,
     bool? isLoan,
     int? loanMoney,
     DateTime? loanDay,
@@ -52,6 +55,7 @@ class ChildAccountModel {
       isAutoDebit: isAutoDebit ?? this.isAutoDebit,
       autoDebitMoney: autoDebitMoney ?? this.autoDebitMoney,
       autoDebitDay: autoDebitDay ?? this.autoDebitDay,
+      autoDebitTime: autoDebitTime ?? this.autoDebitTime,
       isLoan: isLoan ?? this.isLoan,
       loanMoney: loanMoney ?? this.loanMoney,
       loanDay: loanDay ?? this.loanDay,
@@ -68,6 +72,7 @@ class ChildAccountModel {
       'isAutoDebit': isAutoDebit,
       'autoDebitMoney': autoDebitMoney,
       'autoDebitDay': autoDebitDay,
+      'autoDebitTime': autoDebitTime,
       'isLoan': isLoan,
       'loanMoney': loanMoney,
       'loanDay': loanDay?.millisecondsSinceEpoch,
@@ -79,11 +84,12 @@ class ChildAccountModel {
       childUuid: map['childUuid'] as String,
       accountSeq: map['accountSeq'] != null ? map['accountSeq'] as int : null,
       childName: map['childName'] as String,
-      accountNumber: map['childAccountNumber'] != null ? map['childAccountNumber'].toString() : null,
+      accountNumber: map['accountNumber'] != null ? map['accountNumber'] as String : null,
       childRemain: map['childRemain'] != null ? map['childRemain'] as int : null,
       isAutoDebit: map['isAutoDebit'] != null ? map['isAutoDebit'] as bool : null,
       autoDebitMoney: map['autoDebitMoney'] != null ? map['autoDebitMoney'] as int : null,
       autoDebitDay: map['autoDebitDay'] != null ? map['autoDebitDay'] as int : null,
+      autoDebitTime: map['autoDebitTime'] != null ? map['autoDebitTime'] as String : null,
       isLoan: map['isLoan'] != null ? map['isLoan'] as bool : null,
       loanMoney: map['loanMoney'] != null ? map['loanMoney'] as int : null,
       loanDay: map['loanDay'] != null ? DateTime.fromMillisecondsSinceEpoch(map['loanDay'] as int) : null,
@@ -97,7 +103,7 @@ class ChildAccountModel {
 
   @override
   String toString() {
-    return 'ChildAccountModel(childUuid: $childUuid, accountSeq: $accountSeq, childName: $childName, accountNumber: $accountNumber, childRemain: $childRemain, isAutoDebit: $isAutoDebit, autoDebitMoney: $autoDebitMoney, autoDebitDay: $autoDebitDay, isLoan: $isLoan, loanMoney: $loanMoney, loanDay: $loanDay)';
+    return 'ChildAccountModel(childUuid: $childUuid, accountSeq: $accountSeq, childName: $childName, accountNumber: $accountNumber, childRemain: $childRemain, isAutoDebit: $isAutoDebit, autoDebitMoney: $autoDebitMoney, autoDebitDay: $autoDebitDay, autoDebitTime: $autoDebitTime, isLoan: $isLoan, loanMoney: $loanMoney, loanDay: $loanDay)';
   }
 
   @override
@@ -112,6 +118,7 @@ class ChildAccountModel {
         other.isAutoDebit == isAutoDebit &&
         other.autoDebitMoney == autoDebitMoney &&
         other.autoDebitDay == autoDebitDay &&
+        other.autoDebitTime == autoDebitTime &&
         other.isLoan == isLoan &&
         other.loanMoney == loanMoney &&
         other.loanDay == loanDay;
@@ -127,6 +134,7 @@ class ChildAccountModel {
         isAutoDebit.hashCode ^
         autoDebitMoney.hashCode ^
         autoDebitDay.hashCode ^
+        autoDebitTime.hashCode ^
         isLoan.hashCode ^
         loanMoney.hashCode ^
         loanDay.hashCode;

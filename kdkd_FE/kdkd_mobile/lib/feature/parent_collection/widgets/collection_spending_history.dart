@@ -22,8 +22,8 @@ class CollectionSpendingHistory extends ConsumerWidget {
           GestureDetector(
             onTap: () => context.push(
               AppRoutes.parentCollectionHistory,
-              extra: childUuid
-            ,),
+              extra: childUuid,
+            ),
             child: const Text(
               '지출 내역 >',
               style: TextStyle(
@@ -58,7 +58,7 @@ class CollectionSpendingHistory extends ConsumerWidget {
     }
 
     if (spendingHistoryState.data.isEmpty) {
-      return [const SizedBox()];
+      return [Text('최근 지출 내역이 없습니다.')];
     }
 
     return spendingHistoryState.data.map<Widget>((item) {

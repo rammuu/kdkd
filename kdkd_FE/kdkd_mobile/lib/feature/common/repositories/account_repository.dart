@@ -52,13 +52,12 @@ class AccountRepository {
       print("Email: $email");
       await _dio.get(
         "/api/ssafy/member/search",
-        // queryParameters: {"userEmail": email},
-        queryParameters: {"userEmail": "leejiwoo0126@gmail.com"},
+        queryParameters: {"userEmail": email},
+        // queryParameters: {"userEmail": "leejiwoo0126@gmail.com"},
       );
 
       // 3
-      await _dio
-          .post(_accountFirstPath, data: {"accountNumber": accountNumber});
+      await _dio.post(_accountFirstPath, data: {"accountNumber": accountNumber});
 
       return true;
       // return AccountRegisterResponse.fromJson(response.data);

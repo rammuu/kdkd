@@ -20,10 +20,6 @@ class SignUpController extends StateNotifier<SignUpModel> {
     state = state.copyWith(userRole: role);
   }
 
-  void setSignupToken(String token) {
-    state = state.copyWith(signupToken: token);
-  }
-
   void setName(String name) {
     state = state.copyWith(name: name);
   }
@@ -36,12 +32,27 @@ class SignUpController extends StateNotifier<SignUpModel> {
     state = state.copyWith(birthDate: birthDate);
   }
 
+  void setProfileImagePath(String? imagePath) {
+    state = state.copyWith(profileImagePath: imagePath);
+  }
+
   void reset() {
     state = const SignUpModel();
   }
 
   bool get canProceedToStep2 => state.userRole != null;
-  bool get canComplete => state.name != null && state.birthDate != null && state.signupToken != null;
+  bool get canComplete {
+    final authState = ref.watch(authStateProvider);
+    bool hasNewUserAuth = false;
+    if (authState is Success<AuthModel>) {
+      hasNewUserAuth = authState.data is NewUserAuth;
+    }
+
+    return state.name != null &&
+           state.birthDate != null &&
+           state.userRole != null &&
+           hasNewUserAuth;
+  }
 
   Future<void> completeSignUp(BuildContext context) async {
     if (!canComplete) return;
@@ -51,14 +62,12 @@ class SignUpController extends StateNotifier<SignUpModel> {
       final NewUserAuth authData = (ref.read(authStateProvider) as Success).data;
 
       final ExistingUserAuth? result = await authApi.onboard(
-        userEmail: authData.email,
-        signupToken: state.signupToken!,
+        signupToken: authData.signupToken,
         role: state.userRole == UserRole.parent ? 'PARENT' : 'CHILD',
         name: state.name!,
         birthdate: state.birthDate!,
+        profileImagePath: state.profileImagePath,
       );
-
-      
 
       if (result != null && context.mounted) {
         // 회원가입 성공 시 적절한 페이지로 이동

@@ -1,70 +1,90 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
+import 'package:kdkd_mobile/feature/parent_common/providers/selected_child_provider.dart';
+import 'package:kdkd_mobile/feature/parent_common/repositories/auto_debit_api.dart';
+import 'package:kdkd_mobile/routes/app_routes.dart';
 
-class CollectionAutoDebit extends StatelessWidget {
+class CollectionAutoDebit extends ConsumerWidget {
   final bool isAutoDebit;
   final Function(bool) onChanged;
 
   const CollectionAutoDebit({super.key, required this.isAutoDebit, required this.onChanged});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final selectedChild = ref.watch(selectedChildProvider);
+
     return SliverToBoxAdapter(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(36, 16, 36, 16),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 12),
-          decoration: BoxDecoration(
-            color: AppColors.primary,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, 4))],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  const Text(
-                    '매월 25일',
-                    style: TextStyle(
-                      color: AppColors.white,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w400,
-                      letterSpacing: -.5,
+        padding: const EdgeInsets.fromLTRB(36, 0, 36, 16),
+        child: GestureDetector(
+          onTap: () => context.push(AppRoutes.settingAutoDebit),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 12),
+            decoration: BoxDecoration(
+              color: AppColors.primary,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, 4))],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Text(
+                      '매월 ${selectedChild?.autoDebitDay?.toString() ?? '-'}일',
+                      style: TextStyle(
+                        color: AppColors.white,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w400,
+                        letterSpacing: -.5,
+                      ),
                     ),
-                  ),
-                  const Spacer(),
-                  const Text(
-                    '용돈 자동 이체',
-                    style: TextStyle(
-                      color: AppColors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: -.5,
+                    SizedBox(
+                      width: 4,
                     ),
-                  ),
-                  Transform.scale(
-                    scale: 0.8,
-                    child: Switch(
-                      value: isAutoDebit,
-                      onChanged: onChanged,
-                      activeThumbColor: AppColors.mint,
-                      inactiveThumbColor: AppColors.grayMedium,
-                      inactiveTrackColor: AppColors.graySoft,
+                    Text(
+                      selectedChild?.autoDebitTime != null
+                          ? AutoDebitUtils.formatHour(selectedChild!.autoDebitTime!)
+                          : '',
+                      style: TextStyle(
+                        color: AppColors.white,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w400,
+                        letterSpacing: -.5,
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              const Text(
-                '10,000원',
-                style: TextStyle(
-                  color: AppColors.white,
-                  fontSize: 20,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: -.5,
+                  ],
                 ),
-              ),
-            ],
+                Row(
+                  children: [
+                    Text(
+                      selectedChild?.autoDebitMoney != null
+                          ? '${selectedChild!.autoDebitMoney.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},').replaceAll('원', '')}원'
+                          : '-',
+                      style: TextStyle(
+                        color: AppColors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: -.5,
+                      ),
+                    ),
+                    Spacer(),
+                    const Text(
+                      '용돈 관리 >',
+                      style: TextStyle(
+                        color: AppColors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w400,
+                        letterSpacing: -.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
