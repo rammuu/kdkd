@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kdkd_mobile/core/network/dio_client.dart';
@@ -100,6 +102,7 @@ class AuthApi {
 
       return authData;
     } catch (e) {
+      print(e);
       // API 실패 시 소셜 세션 정리
       await _socialLogins[provider]?.logout();
       return null;
@@ -161,62 +164,49 @@ class AuthApi {
     }
   }
 
-  /// 회원가입 완료
-  ///
-  /// 소셜 로그인 후 받은 signupToken으로 회원가입을 완료
-  ///
-  /// [signupToken] 소셜 로그인 시 받은 일회용 토큰
-  /// [role] 사용자 역할 (PARENT, CHILD)
-  /// [name] 사용자 이름
-  /// [birthdate] 생년월일 (YYYY-MM-DD)
-  ///
-  /// Returns [AuthModel] 회원가입 완료 후 토큰 정보
   Future<ExistingUserAuth?> onboard({
-    required String userEmail,
     required String signupToken,
     required String role,
     required String name,
     required String birthdate,
+    String? profileImagePath,
   }) async {
     try {
-      // 회원 가입 전에 멤버 조회
-      // 예시 : https://finopenapi.ssafy.io/ssafy/api/v1/member/search?userEmail=sunshinemoongit%40gmail.com
+      // payload JSON 문자열
+      final payload = json.encode({
+        "signupToken": signupToken,
+        "role": role,
+        "name": name,
+        "birthdate": birthdate,
+      });
 
-      // respose : {
-      //   "userId": "sunshinemoongit@gmail.com",
-      //   "userName": "sunshinemoongit",
-      //   "institutionCode": "00100",
-      //   "userKey": "ecb990d9-2aa5-43aa-85e3-aaa765961153",
-      //   "created": "2025-09-19T10:55:46.600457+09:00",
-      //   "modified": "2025-09-19T10:55:46.600456+09:00"
-      // }
-      // 회원 가입 전에 SSAFY 멤버 조회하여 userKey 획득
+      // form-data 구성
+      final formMap = {
+        "payload": payload,
+        "profile": profileImagePath != null
+            ? await MultipartFile.fromFile(
+                profileImagePath,
+                filename: "profile.jpg",
+              )
+            : "", 
+      };
 
-      await dio.get(
-        'https://finopenapi.ssafy.io/ssafy/api/v1/member/search',
-        queryParameters: {'userEmail': userEmail},
-      );
+      final formData = FormData.fromMap(formMap);
 
-      // 회원 가입
       final res = await dio.post(
-        '/auth/onboard',
-        data: {
-          'signupToken': signupToken,
-          'role': role,
-          'name': name,
-          'birthdate': birthdate,
-        },
+        "/auth/onboard",
+        data: formData,
       );
 
       final authData = _parseAuthResponse(Map<String, dynamic>.from(res.data));
 
-      // 회원가입 완료 시 토큰 저장
       if (authData is ExistingUserAuth) {
         await _localStorage.saveTokens(authData.accessToken, authData.refreshToken);
-
         return authData;
       }
-    } catch (e) {
+    } catch (e, s) {
+      print("Onboard error: $e");
+      print(s);
       return null;
     }
     return null;

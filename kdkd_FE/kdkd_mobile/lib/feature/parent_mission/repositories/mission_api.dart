@@ -45,6 +45,17 @@ class MissionApi {
   }
 
   // 미션 성공 처리
+  Future<void> successMission({
+    required String missionUuid,
+  }) async {
+    try {
+      await _dio.post(
+        '/parents/missions/$missionUuid',
+      );
+    } catch (e) {
+      throw Exception('Error success mission: $e');
+    }
+  }
 
   // 미션 삭제
   Future<void> deleteMission({
@@ -55,7 +66,7 @@ class MissionApi {
         '/parents/missions/$missionUuid',
       );
     } catch (e) {
-      throw Exception('Error creating mission: $e');
+      throw Exception('Error delete mission: $e');
     }
   }
 }

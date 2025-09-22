@@ -18,8 +18,10 @@ class ParentMainPage extends ConsumerWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // 세로 형 카드
                   ParentAccountCardWidget(),
                   SizedBox(width: 16),
+                  // 
                   Expanded(
                     child: AspectRatio(
                       aspectRatio: 148 / 216,
