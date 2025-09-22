@@ -31,4 +31,7 @@ public interface UserRepository extends JpaRepository<User, String> {
 
     @Query("select u.ssafyUserKey from User u where u.userUuid = :userUuid")
     Optional<String> findUserKeyByUserUuid(@Param("userUuid") String userUuid);
+
+    @Query("select u from User u where u.userUuid = :userUuid and u.deletedAt is null")
+    Optional<User> findActiveById(@Param("userUuid") String userUuid);
 }
