@@ -28,8 +28,19 @@ public class CreditCardController {
 
     private final CreditCardService creditCardService;
 
+    @Operation(summary = "신용카드 발급(사용자별)")
+    @PostMapping("/register")
+    public ResponseEntity<ResponseEnvelope<CreateCreditCardRec>> createCreditCard(
+        @Parameter(description = "신용카드 발급 요청 바디", required = true)
+        @RequestBody CreateCreditCardRequest request,
+        @AuthenticationPrincipal(expression = "userUuid") String userUuid
+    ) {
+        var res = creditCardService.createCreditCard(request, userUuid);
+        return ResponseEntity.ok(res);
+    }
+
     @Operation(summary = "가입된 신용카드 목록 조회")
-    @GetMapping("/credit-card/sign-up-list")
+    @GetMapping("/sign-up-list")
     public ResponseEntity<ResponseEnvelope<List<SignUpCreditCardRec>>> inquireSignUpCreditCardList(
         @AuthenticationPrincipal(expression = "userUuid") String userUuid
     ) {
@@ -38,14 +49,14 @@ public class CreditCardController {
     }
 
     @Operation(summary = "신용카드 상품 목록 조회")
-    @GetMapping("/credit-card/list")
+    @GetMapping("/list")
     public ResponseEntity<ResponseEnvelope<List<CreateCreditCardProductRec>>> inquireCreditCardList() {
         var res = creditCardService.inquireCreditCardList();
         return ResponseEntity.ok(res);
     }
 
     @Operation(summary = "신용카드 상품 생성")
-    @PostMapping("/credit-card/product")
+    @PostMapping("/product")
     public ResponseEntity<ResponseEnvelope<CreateCreditCardProductRec>> createCreditCardProduct(
         @Parameter(description = "신용카드 상품 생성 요청 바디", required = true)
         @RequestBody CreateCreditCardProductRequest request
