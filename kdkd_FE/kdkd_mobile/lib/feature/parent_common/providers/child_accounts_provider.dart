@@ -20,6 +20,8 @@ class ChildAccountsController extends StateNotifier<UiState<List<ChildAccountMod
       final api = ref.read(childAccountsApiProvider);
       final accounts = await api.getChildAccounts();
 
+      print('accounts : $accounts');
+
       if (accounts != null) {
         state = Success(accounts);
       } else {

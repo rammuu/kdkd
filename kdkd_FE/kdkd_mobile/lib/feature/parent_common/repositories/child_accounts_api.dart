@@ -1,7 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kdkd_mobile/core/network/dio_client.dart';
-import 'package:kdkd_mobile/feature/parent_common/data/child_mock_data.dart';
 import 'package:kdkd_mobile/feature/parent_common/data/parent_payment_mock_data.dart';
 import 'package:kdkd_mobile/feature/parent_common/models/child_account_model.dart';
 import 'package:kdkd_mobile/feature/parent_common/models/payment_detail_model.dart';
@@ -18,14 +17,15 @@ class ChildAccountsApi {
       final response = await dio.get('/parents/children/accounts');
       final data = response.data as List<dynamic>;
 
+      print('123 : $data');
+
       final accounts = data.map((item) => ChildAccountModel.fromMap(item as Map<String, dynamic>)).toList();
 
-      if (accounts.isEmpty) {
-        return mockChildAccounts;
-      }
+      
 
       return accounts;
     } catch (e) {
+      print('에러 발생: $e');
       return null;
     }
   }
@@ -96,12 +96,15 @@ class ChildAccountsApi {
       // API 실패시 mock 데이터 반환 (용돈만 필터링)
       await Future.delayed(Duration(milliseconds: 500));
 
-      final allowancePayments = mockParentPayments.where((payment) =>
-        payment.paymentBalance > 0 &&
-        (payment.merchantName.contains('용돈') ||
-         payment.merchantName.contains('엄마') ||
-         payment.merchantName.contains('아빠'))
-      ).toList();
+      final allowancePayments = mockParentPayments
+          .where(
+            (payment) =>
+                payment.paymentBalance > 0 &&
+                (payment.merchantName.contains('용돈') ||
+                    payment.merchantName.contains('엄마') ||
+                    payment.merchantName.contains('아빠')),
+          )
+          .toList();
 
       final startIndex = pageNum * display;
       final endIndex = (startIndex + display).clamp(0, allowancePayments.length);

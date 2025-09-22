@@ -68,8 +68,8 @@ Widget _Success(List<ChildAccountModel> data, BuildContext context, {bool isRefr
             padding: const EdgeInsets.only(bottom: 12),
             child: CustomCard(
               accountName: account.childName,
-              accountNumber: account.accountNumber,
-              balance: account.childRemain,
+              accountNumber: account.accountNumber ?? "계좌 등록해주세요!",
+              balance: account.childRemain ?? 0,
               onTap: () {
                 context.push(
                   AppRoutes.parentMainHistory,

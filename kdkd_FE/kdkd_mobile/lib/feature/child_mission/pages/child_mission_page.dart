@@ -4,12 +4,11 @@ import 'package:kdkd_mobile/common/modal/custom_popup_modal.dart';
 import 'package:kdkd_mobile/common/state/ui_state.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/feature/child_mission/provider/mission_provider.dart';
-import 'package:kdkd_mobile/feature/child_mission/widgets/mission_detail_modal.dart';
-import 'package:kdkd_mobile/feature/parent_mission/models/mission_model.dart';
-
 import 'package:kdkd_mobile/feature/child_mission/widgets/featured_mission_card.dart';
+import 'package:kdkd_mobile/feature/child_mission/widgets/mission_detail_modal.dart';
 import 'package:kdkd_mobile/feature/child_mission/widgets/mission_filter_section.dart';
 import 'package:kdkd_mobile/feature/child_mission/widgets/mission_list.dart';
+import 'package:kdkd_mobile/feature/parent_mission/models/mission_model.dart';
 
 class ChildMissionPage extends ConsumerStatefulWidget {
   const ChildMissionPage({super.key});
@@ -25,10 +24,10 @@ class _ChildMissionPageState extends ConsumerState<ChildMissionPage> {
     CustomPopupModal.show(
       context: context,
       child: MissionDetailModal(mission: mission),
-      buttonType: mission.missionStatus == IN_PROGRESS.SUCCESS ? AppColors.mint : AppColors.redError,
-      confirmText: mission.missionStatus == IN_PROGRESS.PROGRESS ? '완료' : "닫기",
+      buttonType: mission.missionStatus == MissionStatus.SUCCESS ? AppColors.mint : AppColors.redError,
+      confirmText: mission.missionStatus == MissionStatus.IN_PROGRESS ? '완료' : "닫기",
       onConfirm: () {
-        if (mission.missionStatus == IN_PROGRESS.PROGRESS) {
+        if (mission.missionStatus == MissionStatus.IN_PROGRESS) {
           ref.read(missionProvider.notifier).completeMission(mission.missionUuid);
         }
         Navigator.pop(context);
@@ -57,7 +56,7 @@ class _ChildMissionPageState extends ConsumerState<ChildMissionPage> {
       loading: () => const Center(child: CircularProgressIndicator()),
       success: (data, isRefreshing, isIdle) {
         final List<MissionModel> filteredMissions = data.where((m) {
-          final isCompleted = m.missionStatus == IN_PROGRESS.SUCCESS;
+          final isCompleted = m.missionStatus == MissionStatus.SUCCESS;
           return _selectedFilterIndex == 0 ? !isCompleted : isCompleted;
         }).toList();
 
