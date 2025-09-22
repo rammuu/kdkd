@@ -1,12 +1,16 @@
 import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kdkd_mobile/common/state/ui_state.dart';
+import 'package:kdkd_mobile/feature/auth/providers/profile_provider.dart';
 import 'package:kdkd_mobile/feature/common/models/account_register_request.dart';
 import 'package:kdkd_mobile/feature/common/models/account_register_response.dart';
 import 'package:kdkd_mobile/feature/common/models/user_account_model.dart';
 
 class AccountRepository {
   final Dio _dio;
+  final Ref _ref;
 
-  AccountRepository(this._dio);
+  AccountRepository(this._dio, this._ref);
 
   // 🔹 API endpoints
   static const String _accountFirstPath = "/accounts/account-first";
@@ -34,8 +38,25 @@ class AccountRepository {
         data: request.toJson(),
       );
 
-      // 2
-      await _dio.post(_accountFirstPath, data: {"accountNumber": accountNumber});
+      // 2 - 먼저 사용자 조회
+      final profileState = _ref.read(profileProvider);
+      final email = profileState.when(
+        idle: () => '',
+        loading: () => '',
+        success: (profile, isFallback, fromCache) => profile.email ?? '',
+        failure: (error, message) => '',
+      );
+
+      print("Email: $email");
+      await _dio.get(
+        "/api/ssafy/member/search",
+        // queryParameters: {"userEmail": email},
+        queryParameters: {"userEmail": "leejiwoo0126@gmail.com"},
+      );
+
+      // 3
+      await _dio
+          .post(_accountFirstPath, data: {"accountNumber": accountNumber});
 
       return true;
       // return AccountRegisterResponse.fromJson(response.data);
@@ -43,7 +64,6 @@ class AccountRepository {
       throw _handleDioException(e, "계좌 등록");
     } catch (e) {
       return false;
-      throw Exception("알 수 없는 에러 발생 (계좌 등록): $e");
     }
   }
 
@@ -119,12 +139,12 @@ class AccountRepository {
     }
   }
 
-  /// 계좌번호 포맷팅 (0000-00-0000000)
+  /// 계좌번호 포맷팅 (0000-00-0000000000)
   String formatAccountNumber(String accountNumber) {
     final numbersOnly = accountNumber.replaceAll(RegExp(r'[^0-9]'), '');
 
     if (numbersOnly.length >= 11) {
-      return '${numbersOnly.substring(0, 4)}-${numbersOnly.substring(4, 6)}-${numbersOnly.substring(6, 13)}';
+      return '${numbersOnly.substring(0, 4)}-${numbersOnly.substring(4, 6)}-${numbersOnly.substring(6)}';
     } else if (numbersOnly.length >= 6) {
       return '${numbersOnly.substring(0, 4)}-${numbersOnly.substring(4, 6)}-${numbersOnly.substring(6)}';
     } else if (numbersOnly.length >= 4) {
@@ -137,7 +157,7 @@ class AccountRepository {
   /// 계좌번호 유효성 검사
   bool isValidAccountNumber(String accountNumber) {
     final numbersOnly = accountNumber.replaceAll(RegExp(r'[^0-9]'), '');
-    return numbersOnly.length >= 10 && numbersOnly.length <= 14;
+    return numbersOnly.length >= 10 && numbersOnly.length <= 16;
   }
 
   /// 비밀번호 유효성 검사 (4자리 숫자)
