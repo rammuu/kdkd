@@ -1,11 +1,15 @@
 package com.e106.kdkd.ssafy.service.backend;
 
+import com.e106.kdkd.global.common.entity.Account;
+import com.e106.kdkd.global.exception.InsufficientFundsException;
 import com.e106.kdkd.ssafy.dto.DemandDepositAccountBalance;
+import com.e106.kdkd.ssafy.dto.DemandDepositAccountTransferItem;
 import com.e106.kdkd.ssafy.dto.RequestHeader;
 import com.e106.kdkd.ssafy.dto.ResponseEnvelope;
 import com.e106.kdkd.ssafy.util.BankApiException;
 import com.e106.kdkd.ssafy.util.HeaderFactory;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.List;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -32,6 +36,9 @@ public class ApiAccountServiceImpl implements ApiAccountService {
 
     @Value("${SSAFY_API_BASE}")
     private String baseUrl;
+
+    @Value("${SSAFY_DEMAND_DEPOSIT_ACCOUNT_TRANSFER_PATH}")
+    private String accountTransferPath;
 
     @Override
     public DemandDepositAccountBalance inquireDemandDepositAccountBalance(String userKey,
@@ -87,4 +94,90 @@ public class ApiAccountServiceImpl implements ApiAccountService {
             throw new RuntimeException("Bank API call failed", e);
         }
     }
+
+    @Override
+    public void updateDemandDepositAccountTransfer(
+        String depositAccountNo, String depositTransactionSummary, String transactionBalance,
+        String withdrawalAccountNo, String withdrawalTransactionSummary, String userKey
+    ) {
+        // 1) Header (userKey 포함)
+        RequestHeader header = HeaderFactory.of("updateDemandDepositAccountTransfer", apiKey,
+            userKey);
+
+        // 2) 요청 JSON: Header + 필드들
+        var root = objectMapper.createObjectNode();
+        root.set("Header", objectMapper.valueToTree(header));
+        root.put("depositAccountNo", depositAccountNo);
+        root.put("depositTransactionSummary", depositTransactionSummary);
+        root.put("transactionBalance", transactionBalance);
+        root.put("withdrawalAccountNo", withdrawalAccountNo);
+        root.put("withdrawalTransactionSummary", withdrawalTransactionSummary);
+
+        try {
+            log.info("[BankAPI][updateDemandDepositAccountTransfer] request JSON = \n{}",
+                objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(root));
+
+            ResponseEnvelope<List<DemandDepositAccountTransferItem>> resp = bankWebClient.post()
+                .uri(baseUrl + accountTransferPath)
+                .contentType(MediaType.APPLICATION_JSON)
+                .accept(MediaType.APPLICATION_JSON)
+                .bodyValue(root)
+                .retrieve()
+                .onStatus(s -> s.isError(), clientResponse ->
+                    clientResponse.bodyToMono(String.class).flatMap(errorBody -> {
+                        log.error("[BankAPI][updateDemandDepositAccountTransfer] error body = \n{}",
+                            errorBody);
+                        try {
+                            ResponseEnvelope<?> errorResp = objectMapper.readValue(
+                                errorBody,
+                                objectMapper.getTypeFactory()
+                                    .constructParametricType(ResponseEnvelope.class, Object.class)
+                            );
+                            return Mono.error(new BankApiException(errorResp));
+                        } catch (Exception parseEx) {
+                            return Mono.error(
+                                new RuntimeException("Bank API error, raw=" + errorBody, parseEx));
+                        }
+                    })
+                )
+                .bodyToMono(
+                    new ParameterizedTypeReference<ResponseEnvelope<List<DemandDepositAccountTransferItem>>>() {
+                    })
+                .block();
+
+            log.info("[BankAPI][updateDemandDepositAccountTransfer] parsed response = {}", resp);
+
+        } catch (Exception e) {
+            log.error("[BankAPI][updateDemandDepositAccountTransfer] error", e);
+            throw new RuntimeException("Bank API call failed", e);
+        }
+    }
+
+    @Override
+    public void CustomAccountTransfer(Account withdrawalAccount,
+        Account depositAccount, Long amount, String userKey,
+        String depositTransactionSummary, String withdrawalTransactionSummary) {
+        log.debug("계좌 잔액 조회");
+        Long ssafyRemain = Long.valueOf(inquireDemandDepositAccountBalance(userKey,
+            withdrawalAccount.getAccountNumber()).getAccountBalance());
+
+        Long actualRemain = 0L;
+        if (withdrawalAccount.getTotalUsePayment() == null) {
+            actualRemain = ssafyRemain;
+        } else {
+            actualRemain = ssafyRemain - withdrawalAccount.getTotalUsePayment();
+        }
+
+        if (actualRemain < amount) {
+            throw new InsufficientFundsException("잔액이 부족하여 이체할 수 없습니다.");
+        }
+
+        log.debug("계좌 이체");
+        updateDemandDepositAccountTransfer(depositAccount.getAccountNumber()
+            , depositTransactionSummary, amount.toString(), withdrawalAccount.getAccountNumber()
+            , withdrawalTransactionSummary, userKey);
+
+    }
+
+
 }

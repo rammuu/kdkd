@@ -117,16 +117,18 @@ class _CustomTextFieldWithLabelState extends State<CustomTextFieldWithLabel> {
         );
   }
 
-  // 🏦 Account: 3333-11-1548423
   String _formatAccount(String value) {
     String numbers = value.replaceAll(RegExp(r'[^0-9]'), '');
-    if (numbers.length > 13) numbers = numbers.substring(0, 13);
+    if (numbers.length > 16) numbers = numbers.substring(0, 16);
 
     if (numbers.length <= 4) return numbers;
-    if (numbers.length <= 6) {
+    if (numbers.length <= 8) {
       return '${numbers.substring(0, 4)}-${numbers.substring(4)}';
     }
-    return '${numbers.substring(0, 4)}-${numbers.substring(4, 6)}-${numbers.substring(6)}';
+    if (numbers.length <= 12) {
+      return '${numbers.substring(0, 4)}-${numbers.substring(4, 8)}-${numbers.substring(8)}';
+    }
+    return '${numbers.substring(0, 4)}-${numbers.substring(4, 8)}-${numbers.substring(8, 12)}-${numbers.substring(12)}';
   }
 
   // 🔒 Password: 최대 4자리

@@ -1,7 +1,10 @@
 package com.e106.kdkd.ssafy.service;
 
+import com.e106.kdkd.global.common.entity.User;
+import com.e106.kdkd.global.common.enums.Role;
 import com.e106.kdkd.ssafy.dto.SsafyMemberResponse;
 import com.e106.kdkd.users.repository.UserRepository;
+import jakarta.transaction.Transactional;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -113,6 +116,7 @@ public class SsafyApiServiceImpl implements SsafyApiService {
         return response.getBody();
     }
 
+    @Transactional
     @Override
     public Optional<SsafyMemberResponse> searchMember(String userEmail) {
         String url = base + memberSearchPath;
@@ -139,9 +143,28 @@ public class SsafyApiServiceImpl implements SsafyApiService {
             throw new IllegalStateException("회원 조회 실패: response body null");
         }
 
-        String userKey = (String) body.get("userKey");
+        String userKey  = (String) body.get("userKey");
         String userName = (String) body.get("userName");
-        String userId = (String) body.get("userId");
+        String userId   = (String) body.get("userId");
+
+        // === DB 반영 ===
+        userRepository.findByEmailAndDeletedAtIsNull(userId)
+            .ifPresentOrElse(
+                user -> {
+                    user.setSsafyUserKey(userKey);
+                    userRepository.save(user);
+                },
+                () -> {
+                    User newUser = User.builder()
+                        .userUuid(java.util.UUID.randomUUID().toString())
+                        .email(userId)
+                        .name(userName)
+                        .ssafyUserKey(userKey)
+                        .role(Role.CHILD) // 기본값
+                        .build();
+                    userRepository.save(newUser);
+                }
+            );
 
         return Optional.of(
             SsafyMemberResponse.builder()

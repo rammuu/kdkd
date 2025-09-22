@@ -94,9 +94,14 @@ public class S3ServiceImpl implements S3Service {
         Integer sequence) {
         log.debug("presignUrl 조회 매서드 진입");
         // DB에서 해당 파일 메타데이터 찾기
-        FileMetadata metadata = fileMetadataRepository.findByConditions(category, relatedType,
-                relatedId, sequence)
-            .orElseThrow(() -> new FileMetadataNotFoundException("파일이 존재하지 않습니다."));
+        FileMetadata metadata = fileMetadataRepository
+            .findByConditions(category, relatedType, relatedId, sequence)
+            .orElse(null); // 없으면 null
+
+        if (metadata == null) {
+            return null; // 호출자에게 "없음"을 null로 알림
+        }
+
         String path = formPath(metadata);
         String presignedUrl = generatePresignedUrl(path);
         return presignedUrl;

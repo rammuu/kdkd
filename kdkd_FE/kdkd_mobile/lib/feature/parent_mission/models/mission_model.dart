@@ -1,25 +1,28 @@
 // ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'dart:convert';
 
-enum IN_PROGRESS { SUCCESS, PROGRESS }
+enum MissionStatus { SUCCESS, IN_PROGRESS }
 
-extension InProgressExtension on IN_PROGRESS {
+extension InProgressExtension on MissionStatus {
   String toValue() {
     return toString().split('.').last;
   }
 
-  static IN_PROGRESS fromValue(String value) {
-    return IN_PROGRESS.values.firstWhere(
-      (e) => e.toString().split('.').last == value,
-      orElse: () => IN_PROGRESS.PROGRESS,
-    );
+  static MissionStatus fromValue(String value) {
+    try {
+      return MissionStatus.values.firstWhere(
+        (e) => e.toString().split('.').last.toUpperCase() == value.toUpperCase(),
+      );
+    } catch (e) {
+      return MissionStatus.IN_PROGRESS;
+    }
   }
 }
 
 class MissionModel {
   final String missionUuid;
   final String missionName;
-  final IN_PROGRESS missionStatus;
+  final MissionStatus missionStatus;
   final String missionContent;
   final int reward;
   final DateTime createdAt;
@@ -38,7 +41,7 @@ class MissionModel {
   MissionModel copyWith({
     String? missionUuid,
     String? missionName,
-    IN_PROGRESS? missionStatus,
+    MissionStatus? missionStatus,
     String? missionContent,
     int? reward,
     DateTime? createdAt,
@@ -70,12 +73,12 @@ class MissionModel {
   factory MissionModel.fromMap(Map<String, dynamic> map) {
     return MissionModel(
       missionUuid: map['missionUuid'] as String,
-      missionName: map['missionName'] as String,
+      missionName: (map['missionTitle'] ?? map['missionName']) as String,
       missionStatus: InProgressExtension.fromValue(map['missionStatus'] as String),
       missionContent: map['missionContent'] as String,
       reward: map['reward'] as int,
       createdAt: DateTime.parse(map['createdAt'] as String),
-      endAt: DateTime.parse(map['endAt'] as String), // 추가: 종료 날짜
+      endAt: DateTime.parse(map['endAt'] as String),
     );
   }
 
