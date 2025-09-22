@@ -15,8 +15,6 @@ public interface ChildrenService {
 
     CharactersResponse getCharacters(String childrenUuid);
 
-//    void createBorrow(String childrenUuid, BorrowRequest request);
-
     PaymentResponse getPayments(String childUuid, LocalDate month, int pageNum,
         int display);
 }
