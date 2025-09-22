@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kdkd_mobile/core/network/dio_client.dart';
@@ -172,26 +170,25 @@ class AuthApi {
     String? profileImagePath,
   }) async {
     try {
-      // payload JSON 문자열
-      final payload = json.encode({
-        "signupToken": signupToken,
-        "role": role,
-        "name": name,
-        "birthdate": birthdate,
-      });
+      final formData = FormData();
 
-      // form-data 구성
-      final formMap = {
-        "payload": payload,
-        "profile": profileImagePath != null
-            ? await MultipartFile.fromFile(
-                profileImagePath,
-                filename: "profile.jpg",
-              )
-            : "", 
-      };
+      // payload를 JSON 문자열로 추가 (따옴표 제대로 추가)
+      formData.fields.add(
+        MapEntry(
+          'payload',
+          '{"signupToken":"$signupToken","role":"$role","name":"$name","birthdate":"$birthdate"}',
+        ),
+      );
 
-      final formData = FormData.fromMap(formMap);
+      // 이미지 파일이 있는 경우 추가
+      if (profileImagePath != null && profileImagePath.isNotEmpty) {
+        formData.files.add(
+          MapEntry(
+            'profile', // onboard API는 'profile' 필드명 사용
+            await MultipartFile.fromFile(profileImagePath),
+          ),
+        );
+      }
 
       final res = await dio.post(
         "/auth/onboard",
