@@ -7,4 +7,6 @@ import org.springframework.data.domain.Pageable;
 public interface CustomAlertRepository {
 
     Page<GetAlertResponseItem> findAllByUserUuid(String userUuid, Pageable pageable);
+
+    void deleteAlertByUuidAndReceiver(String userUuid, String alertUuid);
 }
