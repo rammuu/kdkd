@@ -116,8 +116,8 @@ public class RefreshTokenService {
         return createAndSave(userUuid);
     }
 
-    public void deleteByRawToken(String rawToken) {
-        if (rawToken == null || !rawToken.contains(".")) {
+    public void deleteByRawToken(String rawToken, String requesterUserUuid) {
+        if (rawToken == null || requesterUserUuid == null || !rawToken.contains(".")) {
             return;
         }
         String tokenId = rawToken.split("\\.", 2)[0];

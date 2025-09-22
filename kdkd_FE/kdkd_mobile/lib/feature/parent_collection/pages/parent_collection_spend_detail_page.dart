@@ -5,12 +5,12 @@ import 'package:intl/intl.dart';
 import 'package:kdkd_mobile/common/appbar/custom_app_bar.dart';
 import 'package:kdkd_mobile/common/state/ui_state.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
-import 'package:kdkd_mobile/feature/parent_collection/models/spending_history_detail_model.dart';
-import 'package:kdkd_mobile/feature/parent_collection/providers/spending_history_detail_provider.dart';
+import 'package:kdkd_mobile/feature/parent_common/models/payment_detail_model.dart';
+import 'package:kdkd_mobile/feature/parent_common/providers/payments_detail_provider.dart';
 
 class ParentCollectionSpendDetailPage extends ConsumerStatefulWidget {
   final String childUuid;
-  final String accountItemSeq;
+  final int accountItemSeq;
 
   const ParentCollectionSpendDetailPage({
     super.key,
@@ -29,7 +29,7 @@ class _ParentCollectionSpendDetailPageState extends ConsumerState<ParentCollecti
 
     // 페이지 로드 시 상세 정보 가져오기
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(spendingHistoryDetailProvider.notifier).fetchSpendingDetailHistory(
+      ref.read(paymentDetailProvider.notifier).getPaymentDetail(
             widget.childUuid,
             widget.accountItemSeq,
           );
@@ -38,7 +38,7 @@ class _ParentCollectionSpendDetailPageState extends ConsumerState<ParentCollecti
 
   @override
   Widget build(BuildContext context) {
-    final UiState<SpendingHistoryDetailModel> detailState = ref.watch(spendingHistoryDetailProvider);
+    final UiState<PaymentDetailModel> detailState = ref.watch(paymentDetailProvider);
 
     return Scaffold(
       appBar: CustomAppBar(
@@ -54,7 +54,7 @@ class _ParentCollectionSpendDetailPageState extends ConsumerState<ParentCollecti
               child: _Map(
                 latitude: data.latitude,
                 longitude: data.longitude,
-                storeName: data.storeName,
+                storeName: data.merchandName,
               ),
             ),
             SliverToBoxAdapter(
@@ -64,7 +64,7 @@ class _ParentCollectionSpendDetailPageState extends ConsumerState<ParentCollecti
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      data.storeName,
+                      data.merchandName,
                       style: const TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w600,
@@ -73,7 +73,7 @@ class _ParentCollectionSpendDetailPageState extends ConsumerState<ParentCollecti
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      data.storeAddress,
+                      "주소",
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w400,
@@ -82,7 +82,7 @@ class _ParentCollectionSpendDetailPageState extends ConsumerState<ParentCollecti
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      DateFormat('yyyy.MM.dd HH시 mm분').format(data.createdAt),
+                      DateFormat('yyyy.MM.dd HH시 mm분').format(data.transactedAt),
                       style: const TextStyle(
                         color: AppColors.grayMedium,
                         fontSize: 20,
@@ -92,7 +92,7 @@ class _ParentCollectionSpendDetailPageState extends ConsumerState<ParentCollecti
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      '${NumberFormat('#,###').format(data.price)}원',
+                      '${NumberFormat('#,###').format(data.paymentBalance)}원',
                       style: const TextStyle(
                         fontSize: 28,
                         fontWeight: FontWeight.bold,
@@ -116,7 +116,7 @@ class _ParentCollectionSpendDetailPageState extends ConsumerState<ParentCollecti
               const SizedBox(height: 16),
               ElevatedButton(
                 onPressed: () {
-                  ref.read(spendingHistoryDetailProvider.notifier).refresh(
+                  ref.read(paymentDetailProvider.notifier).refresh(
                         widget.childUuid,
                         widget.accountItemSeq,
                       );

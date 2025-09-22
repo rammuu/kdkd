@@ -44,7 +44,7 @@ class MissionNotifier extends StateNotifier<UiState<List<MissionModel>>> {
       final missions = (state as Success<List<MissionModel>>).data;
       final updatedMissions = missions.map((mission) {
         if (mission.missionUuid == missionUuid) {
-          return mission.copyWith(missionStatus: IN_PROGRESS.SUCCESS);
+          return mission.copyWith(missionStatus: MissionStatus.SUCCESS);
         }
         return mission;
       }).toList();

@@ -1,7 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kdkd_mobile/core/network/dio_client.dart';
-import 'package:kdkd_mobile/feature/parent_mission/data/mock_data.dart';
 import 'package:kdkd_mobile/feature/parent_mission/models/mission_model.dart';
 
 class MissionApi {
@@ -12,22 +11,17 @@ class MissionApi {
   // 미션 목록 조회
   Future<List<MissionModel>> getMissionList(String childUuid) async {
     try {
-      final response = await _dio.get('/parents/missions/list', data: {"childUuid": childUuid});
+      final response = await _dio.get('/parents/missions/list', queryParameters: {"childUuid": childUuid});
 
-      if (response.statusCode == 200) {
-        final List<dynamic> data = response.data['data'] ?? [];
-        return data.map((json) => MissionModel.fromMap(json)).toList();
-      } else {
-        throw Exception('Failed to load mission list');
-      }
+      final List<dynamic> data = response.data as List<dynamic>;
+      return data.map((json) => MissionModel.fromMap(json as Map<String, dynamic>)).toList();
     } catch (e) {
-      // Mock data 사용
-      return mockMissions[childUuid] ?? [];
+      throw Exception('Error get mission: $e');
     }
   }
 
   // 미션 생성
-  Future<MissionModel> createMission({
+  Future<void> createMission({
     required String childUuid,
     required String missionName,
     required String missionContent,
@@ -35,22 +29,16 @@ class MissionApi {
     required DateTime endAt,
   }) async {
     try {
-      final response = await _dio.post(
+      await _dio.post(
         '/parents/missions',
         data: {
           'childUuid': childUuid,
-          'missionName': missionName,
+          'missionTitle': missionName,
           'missionContent': missionContent,
           'reward': reward,
-          'endAt': endAt,
+          'endAt': endAt.toIso8601String(),
         },
       );
-
-      if (response.statusCode == 201) {
-        return MissionModel.fromMap(response.data['data']);
-      } else {
-        throw Exception('Failed to create mission');
-      }
     } catch (e) {
       throw Exception('Error creating mission: $e');
     }

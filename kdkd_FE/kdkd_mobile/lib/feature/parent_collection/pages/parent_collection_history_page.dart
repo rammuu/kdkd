@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kdkd_mobile/common/history_list/history_list_widget.dart';
-import 'package:kdkd_mobile/feature/parent_common/providers/parent_payments_provider.dart';
+import 'package:kdkd_mobile/feature/parent_common/providers/payments_provider.dart';
 
 class ParentCollectionHistoryPage extends ConsumerStatefulWidget {
-  final String? childUuid;
+  final String childUuid;
 
-  const ParentCollectionHistoryPage({super.key, this.childUuid});
+  const ParentCollectionHistoryPage({super.key, required this.childUuid});
 
   @override
   ConsumerState<ParentCollectionHistoryPage> createState() => _ParentCollectionHistoryPageState();
@@ -18,8 +18,8 @@ class _ParentCollectionHistoryPageState extends ConsumerState<ParentCollectionHi
     super.initState();
     // 초기 데이터 로드
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(parentPaymentsProvider.notifier).loadPayments(
-            childUuid: widget.childUuid ?? 'test-child-uuid',
+      ref.read(paymentsProvider.notifier).loadPayments(
+            childUuid: widget.childUuid,
             refresh: true,
           );
     });
@@ -27,9 +27,9 @@ class _ParentCollectionHistoryPageState extends ConsumerState<ParentCollectionHi
 
   @override
   Widget build(BuildContext context) {
-    final paymentsState = ref.watch(parentPaymentsProvider);
+    final paymentsState = ref.watch(paymentsProvider);
 
-    if (paymentsState.isLoading && paymentsState.payments.isEmpty) {
+    if (paymentsState.isLoading && paymentsState.data.isEmpty) {
       return const Scaffold(
         body: Center(child: CircularProgressIndicator()),
       );
@@ -44,8 +44,8 @@ class _ParentCollectionHistoryPageState extends ConsumerState<ParentCollectionHi
               Text('오류: ${paymentsState.error}'),
               ElevatedButton(
                 onPressed: () {
-                  ref.read(parentPaymentsProvider.notifier).loadPayments(
-                        childUuid: widget.childUuid ?? 'test-child-uuid',
+                  ref.read(paymentsProvider.notifier).loadPayments(
+                        childUuid: widget.childUuid,
                         refresh: true,
                       );
                 },
@@ -59,7 +59,7 @@ class _ParentCollectionHistoryPageState extends ConsumerState<ParentCollectionHi
 
     return HistoryListWidget(
       appbarTitle: "소비 내역",
-      data: paymentsState.payments,
+      data: paymentsState.data,
     );
   }
 }

@@ -3,6 +3,7 @@ package com.e106.kdkd.bank.service;
 import com.e106.kdkd.account.repository.AccountRepository;
 import com.e106.kdkd.bank.dto.AccountCreateRequest;
 import com.e106.kdkd.bank.dto.AccountCreateResponse;
+import com.e106.kdkd.bank.dto.AccountDeleteRequest;
 import com.e106.kdkd.bank.dto.CardIssueResponse;
 import com.e106.kdkd.global.common.entity.Account;
 import com.e106.kdkd.global.common.entity.User;
@@ -14,8 +15,10 @@ import com.e106.kdkd.users.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @RequiredArgsConstructor
@@ -30,6 +33,27 @@ public class BankAccountServiceImpl implements BankAccountService {
 
     @Value("${DEFAULT_WITHDRAWAL_DATE}")
     private String defaultWithdrawalDate;
+
+    @Override
+    @Transactional
+    public void delete(String userUuid, AccountDeleteRequest request) {
+        // 1) 계좌 조회
+        Account account = accountRepository.findByAccountNumber(request.getAccountNumber())
+            .orElseThrow(() -> new IllegalArgumentException("계좌번호가 일치하는 계좌를 찾을 수 없습니다."));
+
+        // 2) 소유자 검증
+        if (account.getUser() == null || !userUuid.equals(account.getUser().getUserUuid())) {
+            throw new IllegalArgumentException("해당 계좌의 소유자가 아닙니다.");
+        }
+
+        // 3) 하드 딜리트 (RESTRICT 정책: 참조 있으면 예외)
+        try {
+            accountRepository.delete(account);
+            accountRepository.flush(); // FK 제약 빨리 감지
+        } catch (DataIntegrityViolationException e) {
+            throw new IllegalStateException("연관 데이터(거래내역/자동이체 등)로 인해 삭제할 수 없습니다. 먼저 관련 데이터를 정리하세요.", e);
+        }
+    }
 
     @Override
     @Transactional
