@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:kdkd_mobile/common/data_format/date_format.dart';
+import 'package:kdkd_mobile/common/format/date_format.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 
 import '../models/mission_model.dart';

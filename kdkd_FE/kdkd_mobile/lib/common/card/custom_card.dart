@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
+import 'package:kdkd_mobile/common/format/account_format.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
 
@@ -81,22 +82,21 @@ class CustomCard extends StatelessWidget {
                 top: 43,
                 left: 18,
                 child: Text(
-                  accountNumber,
+                  StringFormat.formatAccountNumber(accountNumber),
                   style: AppFonts.bodySmall.copyWith(color: AppColors.white),
                 ),
               ),
               // 잔액
-              if (balance != "")
-                Positioned(
-                  bottom: 15,
-                  left: 18,
-                  child: Text(
-                    '${NumberFormat('#,###').format(balance)}원',
-                    style: AppFonts.headlineMedium.copyWith(
-                      color: AppColors.white,
-                    ),
+              Positioned(
+                bottom: 15,
+                left: 18,
+                child: Text(
+                  '${NumberFormat('#,###').format(balance)}원',
+                  style: AppFonts.headlineMedium.copyWith(
+                    color: AppColors.white,
                   ),
                 ),
+              ),
             ],
           ),
         ),

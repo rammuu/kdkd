@@ -79,7 +79,7 @@ class ChildAccountModel {
       childUuid: map['childUuid'] as String,
       accountSeq: map['accountSeq'] != null ? map['accountSeq'] as int : null,
       childName: map['childName'] as String,
-      accountNumber: map['accountNumber'] != null ? map['accountNumber'] as String : null,
+      accountNumber: map['childAccountNumber'] != null ? map['childAccountNumber'].toString() : null,
       childRemain: map['childRemain'] != null ? map['childRemain'] as int : null,
       isAutoDebit: map['isAutoDebit'] != null ? map['isAutoDebit'] as bool : null,
       autoDebitMoney: map['autoDebitMoney'] != null ? map['autoDebitMoney'] as int : null,
