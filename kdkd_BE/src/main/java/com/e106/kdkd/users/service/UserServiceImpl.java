@@ -1,7 +1,7 @@
 package com.e106.kdkd.users.service;
 
-import com.e106.kdkd.children.repository.CharacterListRepository;
-import com.e106.kdkd.children.repository.UserCharacterRepository;
+import com.e106.kdkd.character.repository.CharacterListRepository;
+import com.e106.kdkd.character.repository.UserCharacterRepository;
 import com.e106.kdkd.global.common.entity.CharacterList;
 import com.e106.kdkd.global.common.entity.User;
 import com.e106.kdkd.global.common.entity.UserCharacter;
