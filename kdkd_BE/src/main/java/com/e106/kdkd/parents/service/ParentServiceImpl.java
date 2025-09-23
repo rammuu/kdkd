@@ -5,7 +5,6 @@ import com.e106.kdkd.account.repository.AccountRepository;
 import com.e106.kdkd.account.repository.AutoTransferRepository;
 import com.e106.kdkd.global.common.entity.Account;
 import com.e106.kdkd.global.common.entity.AccountItem;
-import com.e106.kdkd.global.common.entity.AutoTransfer;
 import com.e106.kdkd.global.common.entity.ParentRelation;
 import com.e106.kdkd.global.common.entity.User;
 import com.e106.kdkd.global.exception.EntityAlreadyExistsException;
@@ -28,7 +27,6 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -195,14 +193,7 @@ public class ParentServiceImpl implements ParentService {
         List<ParentRelation> relations = parentRelationRepository.findAllByParent_UserUuid(
             parentUuid);
 
-        Long total = 0L;
-        for (ParentRelation parentRelation : relations) {
-            Optional<AutoTransfer> autoTransfer = autoTransferRepository.findByRelation_RelationUuid(
-                parentRelation.getRelationUuid());
-            if (autoTransfer.isPresent()) {
-                total += autoTransfer.get().getAmount();
-            }
-        }
+        Long total = autoTransferRepository.sumByParentUuid(parentUuid);
 
         return AutoTransferAmountResponse.builder()
             .totalAmount(total)
