@@ -2,11 +2,8 @@ package com.e106.kdkd.ssafy.service;
 
 import com.e106.kdkd.ssafy.dto.CardIssuerCodeItem;
 import com.e106.kdkd.ssafy.dto.ResponseEnvelope;
-import com.e106.kdkd.ssafy.dto.card.CreateCreditCardProductRec;
-import com.e106.kdkd.ssafy.dto.card.CreateCreditCardProductRequest;
-import com.e106.kdkd.ssafy.dto.card.CreateCreditCardRec;
-import com.e106.kdkd.ssafy.dto.card.CreateCreditCardRequest;
-import com.e106.kdkd.ssafy.dto.card.SignUpCreditCardRec;
+import com.e106.kdkd.ssafy.dto.card.*;
+
 import java.util.List;
 
 public interface CreditCardService {
@@ -21,4 +18,7 @@ public interface CreditCardService {
     ResponseEnvelope<CreateCreditCardRec> createCreditCard(CreateCreditCardRequest request, String userUuid);
 
     ResponseEnvelope<List<SignUpCreditCardRec>> inquireSignUpCreditCardList(String userUuid);
+
+    ResponseEnvelope<InquireCreditCardTransactionListRec> inquireCreditCardTransactionList(
+            InquireCreditCardTransactionListRequest request, String userUuid);
 }

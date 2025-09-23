@@ -1,11 +1,7 @@
 package com.e106.kdkd.ssafy.controller;
 
 import com.e106.kdkd.ssafy.dto.ResponseEnvelope;
-import com.e106.kdkd.ssafy.dto.card.CreateCreditCardProductRec;
-import com.e106.kdkd.ssafy.dto.card.CreateCreditCardProductRequest;
-import com.e106.kdkd.ssafy.dto.card.CreateCreditCardRec;
-import com.e106.kdkd.ssafy.dto.card.CreateCreditCardRequest;
-import com.e106.kdkd.ssafy.dto.card.SignUpCreditCardRec;
+import com.e106.kdkd.ssafy.dto.card.*;
 import com.e106.kdkd.ssafy.service.CreditCardService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -14,11 +10,7 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RequiredArgsConstructor
 @RestController
@@ -27,6 +19,33 @@ import org.springframework.web.bind.annotation.RestController;
 public class CreditCardController {
 
     private final CreditCardService creditCardService;
+
+    @Operation(summary = "신용카드 거래내역 조회")
+    @GetMapping("/transactions")
+    public ResponseEntity<ResponseEnvelope<InquireCreditCardTransactionListRec>> inquireCreditCardTransactionList(
+            @Parameter(description = "카드 번호", example = "1005518816096479", required = true)
+            @RequestParam String cardNo,
+
+            @Parameter(description = "카드 CVC", example = "725", required = true)
+            @RequestParam String cvc,
+
+            @Parameter(description = "조회 시작일(YYYYMMDD)", example = "20240401", required = true)
+            @RequestParam String startDate,
+
+            @Parameter(description = "조회 종료일(YYYYMMDD)", example = "20240502", required = true)
+            @RequestParam String endDate,
+
+            @AuthenticationPrincipal(expression = "userUuid") String userUuid
+    ) {
+        InquireCreditCardTransactionListRequest req = new InquireCreditCardTransactionListRequest();
+        req.setCardNo(cardNo);
+        req.setCvc(cvc);
+        req.setStartDate(startDate);
+        req.setEndDate(endDate);
+
+        var res = creditCardService.inquireCreditCardTransactionList(req, userUuid);
+        return ResponseEntity.ok(res);
+    }
 
     @Operation(summary = "신용카드 발급(사용자별)")
     @PostMapping("/register")

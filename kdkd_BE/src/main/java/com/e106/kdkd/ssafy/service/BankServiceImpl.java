@@ -148,7 +148,6 @@ public class BankServiceImpl implements BankService {
             throw new RuntimeException("Bank API call failed", e);
         }
     }
-    // =====================================================
 
     @Override
     public ResponseEnvelope<DemandDepositAccountBalance> inquireDemandDepositAccountBalance(String accountNo, String userUuid) {
