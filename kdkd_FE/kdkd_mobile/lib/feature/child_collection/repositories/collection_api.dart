@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http_parser/http_parser.dart';
@@ -12,6 +12,33 @@ class CollectionApi {
   final Dio dio;
 
   CollectionApi(this.dio);
+
+  /// 모으기 상자 상세 조회
+  ///
+  /// [boxUuid] 조회할 상자의 UUID
+  ///
+  /// Returns [CollectionModel] 모으기 상자 상세 정보
+  Future<CollectionModel> getCollectionDetail(String boxUuid) async {
+    try {
+      print('🔍 모으기 상자 상세 조회 API 호출');
+      print('🔍 엔드포인트: /children/boxes/$boxUuid');
+      print('🔍 현재 시간: ${DateTime.now()}');
+
+      final response = await dio.get('/children/boxes/$boxUuid');
+
+      print('🔍 API 응답 상태코드: ${response.statusCode}');
+      print('🔍 API 응답 데이터: ${response.data}');
+
+      final collection = CollectionModel.fromJson(response.data as Map<String, dynamic>);
+
+      print('🔍 파싱된 CollectionModel: ${collection.boxName} - ${collection.status.value}');
+
+      return collection;
+    } catch (e) {
+      print('🔍 모으기 상자 상세 조회 API 에러: $e');
+      rethrow;
+    }
+  }
 
   /// 모으기 상자 목록 조회
   ///
@@ -50,7 +77,8 @@ class CollectionApi {
       print('🔍 최종 CollectionModel 리스트: ${collections.length}개');
       for (int i = 0; i < collections.length; i++) {
         print(
-            '🔍 [$i] ${collections[i].boxName} - ${collections[i].status.value}');
+          '🔍 [$i] ${collections[i].boxName} - ${collections[i].status.value}',
+        );
       }
 
       return collections;
@@ -75,11 +103,13 @@ class CollectionApi {
       print('🔍 엔드포인트: /children/boxes');
 
       // 1) JSON 파트: 반드시 application/json 으로 보냅니다.
-      final jsonBytes = utf8.encode(jsonEncode({
-        'boxName': request.boxName,
-        'saving': request.saving,
-        'target': request.target,
-      }));
+      final jsonBytes = utf8.encode(
+        jsonEncode({
+          'boxName': request.boxName,
+          'saving': request.saving,
+          'target': request.target,
+        }),
+      );
 
       final formData = FormData.fromMap({
         'requestSaveBoxInfo': MultipartFile.fromBytes(
@@ -97,10 +127,12 @@ class CollectionApi {
           ),
       });
 
+      // FormData 요청에서는 contentType을 명시적으로 제거
+      final tempOptions = Options()..contentType = null;
       final response = await dio.post(
         '/children/boxes',
         data: formData,
-        // Content-Type은 Dio가 멀티파트로 자동 설정
+        options: tempOptions,
       );
 
       print('🔍 상태: ${response.statusCode}');
@@ -108,6 +140,61 @@ class CollectionApi {
       return response.data as String;
     } catch (e) {
       print('🔍 모으기 상자 생성 API 에러: $e');
+      rethrow;
+    }
+  }
+
+  /// 모으기 상자 수정
+  ///
+  /// [boxUuid] 수정할 상자의 UUID
+  /// [request] 수정할 데이터
+  /// [imageFilePath] 새로운 이미지 파일 경로 (선택사항)
+  ///
+  /// Returns [String] 수정 결과 메시지
+  Future<String> updateCollection({
+    required String boxUuid,
+    required CreateCollectionRequest request,
+    String? imageFilePath,
+  }) async {
+    try {
+      print('🔍 모으기 상자 수정 API 호출');
+      print('🔍 엔드포인트: /children/boxes/$boxUuid');
+
+      final jsonBytes = utf8.encode(
+        jsonEncode({
+          'boxName': request.boxName,
+          'saving': request.saving,
+          'target': request.target,
+        }),
+      );
+
+      final formData = FormData.fromMap({
+        'requestSaveBoxInfo': MultipartFile.fromBytes(
+          jsonBytes,
+          filename: 'request.json',
+          contentType: MediaType('application', 'json'),
+        ),
+        if (imageFilePath != null && imageFilePath.isNotEmpty)
+          'file': await MultipartFile.fromFile(
+            imageFilePath,
+            filename: p.basename(imageFilePath),
+            contentType: MediaType('image', 'jpeg'),
+          ),
+      });
+
+      // FormData 요청에서는 contentType을 명시적으로 제거
+      final tempOptions = Options()..contentType = null;
+      final response = await dio.put(
+        '/children/boxes/$boxUuid',
+        data: formData,
+        options: tempOptions,
+      );
+
+      print('🔍 상태: ${response.statusCode}');
+      print('🔍 응답: ${response.data}');
+      return response.data as String;
+    } catch (e) {
+      print('🔍 모으기 상자 수정 API 에러: $e');
       rethrow;
     }
   }

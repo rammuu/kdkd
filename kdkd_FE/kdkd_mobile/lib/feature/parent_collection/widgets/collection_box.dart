@@ -81,6 +81,7 @@ class CollectionBoxItem extends StatelessWidget {
   final bool isHorizontal;
   final bool showProgress;
   final VoidCallback onTap;
+  final int? remain;
 
   const CollectionBoxItem({
     super.key,
@@ -91,12 +92,13 @@ class CollectionBoxItem extends StatelessWidget {
     this.isHorizontal = true,
     this.showProgress = false,
     required this.onTap,
+    this.remain,
   });
 
   @override
   Widget build(BuildContext context) {
     final progress = saved / price;
-    final remaining = price - saved;
+    final remaining = remain ?? (price - saved);
 
     return GestureDetector(
       onTap: onTap,
@@ -126,89 +128,102 @@ class CollectionBoxItem extends StatelessWidget {
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Container(
-                  decoration: BoxDecoration(
-                    color: Color(0xffF4F4F4),
-                    borderRadius: BorderRadius.circular(16),
+            Expanded(
+              child: Row(
+                children: [
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Color(0xffF4F4F4),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    height: 90,
+                    width: 90,
+                    child: image.startsWith('http')
+                        ? Image.network(
+                            image,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) =>
+                                Image.asset('assets/images/collection.png'),
+                          )
+                        : Image.asset(image),
                   ),
-                  height: 90,
-                  width: 90,
-                  child: image.startsWith('http')
-                      ? Image.network(
-                          image,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) =>
-                              Image.asset('assets/images/collection.png'),
-                        )
-                      : Image.asset(image),
-                ),
-                SizedBox(
-                  width: 16,
-                ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            name,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          Container(
-                            width: 44.43,
-                            height: 18.88,
-                            decoration: BoxDecoration(
-                              color: AppColors.violet,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Center(
-                              child: const Text(
-                                'D-7',
-                                style: TextStyle(
-                                  color: AppColors.white,
-                                  fontSize: 12,
+                  SizedBox(
+                    width: 16,
+                  ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                name,
+                                style: const TextStyle(
+                                  fontSize: 16,
                                   fontWeight: FontWeight.bold,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            Container(
+                              width: 44.43,
+                              height: 18.88,
+                              decoration: BoxDecoration(
+                                color: AppColors.violet,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Center(
+                                child: const Text(
+                                  'D-7',
+                                  style: TextStyle(
+                                    color: AppColors.white,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                               ),
                             ),
+                          ],
+                        ),
+                        Text(
+                          '꾸준함이 곧 선물로 돌아옵니다 🎁',
+                          style: const TextStyle(
+                            color: AppColors.black,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w400,
+                            letterSpacing: -.5,
                           ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        '꾸준함이 곧 선물로 돌아옵니다 🎁',
-                        style: const TextStyle(
-                          color: AppColors.black,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w400,
-                          letterSpacing: -.5,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                      ),
-                      Text(
-                        '남은 금액 :  40,000원!',
-                        style: const TextStyle(
-                          color: AppColors.black,
-                          fontSize: 20,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: -.5,
+                        Expanded(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              '남은 금액 : ${(price - remaining).toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}원!',
+                              style: const TextStyle(
+                                color: AppColors.black,
+                                fontSize: 20,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: -.5,
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-            Spacer(),
-            showProgress ? CustomProgressBar(value: .5) : SizedBox(),
+            if (showProgress)
+              Padding(
+                padding: const EdgeInsets.only(top: 8.0),
+                child: CustomProgressBar(value: .5),
+              ),
           ],
         ),
       ),
