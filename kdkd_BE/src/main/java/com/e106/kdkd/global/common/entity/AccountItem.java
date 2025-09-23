@@ -1,5 +1,6 @@
 package com.e106.kdkd.global.common.entity;
 
+import com.e106.kdkd.ssafy.dto.card.CreateCreditCardTransactionRec;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -73,4 +74,14 @@ public class AccountItem {
 
     @Column(name = "payment_balance", nullable = false)
     private Long paymentBalance;
+
+    public AccountItem(CreateCreditCardTransactionRec rec) {
+        this.transactionUniqueNo = Long.valueOf(rec.getTransactionUniqueNo());
+        this.categoryId = rec.getCategoryId();
+        this.categoryName = rec.getCategoryName();
+        this.merchantId = Long.valueOf(rec.getMerchantId());
+        this.merchantName = rec.getMerchantName();
+        this.transactedAt = LocalDateTime.now();
+        this.paymentBalance = Long.valueOf(rec.getPaymentBalance());
+    }
 }

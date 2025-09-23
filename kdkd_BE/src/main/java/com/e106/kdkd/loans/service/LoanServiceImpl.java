@@ -152,7 +152,7 @@ public class LoanServiceImpl implements LoanService {
         log.debug("WAITING_APPROVAL, ACTIVE 구별 데이터 적용");
         if (loan.isLoaned()) {
             loanInfo.setLoanStatus(LoanStatus.ACTIVE);
-            loanInfo.setCurrentInterestAmout(calculateInterestAmoount(loan));
+            loanInfo.setCurrentInterestAmount(calculateInterestAmoount(loan));
         } else {
             loanInfo.setLoanStatus(LoanStatus.WAITING_APPROVAL);
         }
