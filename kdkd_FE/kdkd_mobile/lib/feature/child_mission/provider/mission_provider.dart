@@ -8,14 +8,14 @@ class MissionNotifier extends StateNotifier<UiState<List<MissionModel>>> {
   final MissionApi api;
 
   MissionNotifier(this.api) : super(const Idle()) {
-    fetchMissions('123');
+    fetchMissions();
   }
 
   /// 최초 로딩
-  Future<void> fetchMissions(String childUuid) async {
+  Future<void> fetchMissions() async {
     state = const Loading();
     try {
-      final data = await api.getChildMissions(childUuid);
+      final data = await api.getMissions();
       state = Success(data);
     } catch (e) {
       print(e);
@@ -25,38 +25,15 @@ class MissionNotifier extends StateNotifier<UiState<List<MissionModel>>> {
   }
 
   /// 새로고침 (기존 데이터 유지)
-  Future<void> refreshMissions(String childUuid) async {
+  Future<void> refreshMissions() async {
     final prev = state.dataOrNull ?? [];
     state = Refreshing(prev);
     try {
-      final data = await api.getChildMissions(childUuid);
+      final data = await api.getMissions();
       state = Success(data);
     } catch (e) {
       // state = Success(mockMissions);
       state = Failure(e, message: e.toString());
-    }
-  }
-
-  Future<void> completeMission(String missionUuid) async {
-    final previousState = state;
-
-    if (state is Success<List<MissionModel>>) {
-      final missions = (state as Success<List<MissionModel>>).data;
-      final updatedMissions = missions.map((mission) {
-        if (mission.missionUuid == missionUuid) {
-          return mission.copyWith(missionStatus: MissionStatus.SUCCESS);
-        }
-        return mission;
-      }).toList();
-      state = Success(updatedMissions);
-    }
-
-    try {
-      await api.completeMission(missionUuid);
-      // Optionally, refetch or confirm success
-    } catch (e) {
-      state = previousState; // Revert on failure
-      // Optionally, notify the user
     }
   }
 }

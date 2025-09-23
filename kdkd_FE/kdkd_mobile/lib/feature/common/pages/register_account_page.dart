@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kdkd_mobile/common/appbar/custom_app_bar.dart';
+import 'package:kdkd_mobile/common/button/custom_button_Large.dart';
 import 'package:kdkd_mobile/common/button/custom_button_half_round.dart';
 import 'package:kdkd_mobile/common/card/custom_card.dart';
 import 'package:kdkd_mobile/common/modal/custom_bottom_modal.dart';
@@ -13,8 +14,7 @@ class RegisterAccountPage extends ConsumerStatefulWidget {
   const RegisterAccountPage({super.key});
 
   @override
-  ConsumerState<RegisterAccountPage> createState() =>
-      _RegisterAccountPageState();
+  ConsumerState<RegisterAccountPage> createState() => _RegisterAccountPageState();
 }
 
 class _RegisterAccountPageState extends ConsumerState<RegisterAccountPage> {
@@ -34,8 +34,7 @@ class _RegisterAccountPageState extends ConsumerState<RegisterAccountPage> {
     return SafeArea(
       top: false,
       child: Scaffold(
-        appBar:
-            CustomAppBar(isLogo: false, title: '내 계좌 등록', useBackspace: true),
+        appBar: CustomAppBar(isLogo: false, title: '내 계좌 등록', useBackspace: true),
         body: GestureDetector(
           behavior: HitTestBehavior.translucent,
           onTap: () => FocusScope.of(context).unfocus(), // 다른 곳 터치 시 키보드 닫기
@@ -47,10 +46,9 @@ class _RegisterAccountPageState extends ConsumerState<RegisterAccountPage> {
                     horizontal: 36,
                     vertical: 24,
                   ),
-                  child: const CustomCard(
-                    accountName: '',
-                    accountNumber: '',
-                    balance: 0,
+                  child: CustomCard(
+                    accountName: account.bank,
+                    accountNumber: account.accountNumber,
                   ),
                 ),
               ),
@@ -65,15 +63,13 @@ class _RegisterAccountPageState extends ConsumerState<RegisterAccountPage> {
                   ),
                   child: CustomTextFieldWithLabel(
                     title: "은행",
-                    value: account.bank ?? '',
+                    value: account.bank,
                     readOnly: true,
                     onTap: () async {
                       final selectedBank = await showBankPicker(context);
 
                       if (selectedBank != null) {
-                        ref
-                            .read(accountFormProvider.notifier)
-                            .setBank(selectedBank);
+                        ref.read(accountFormProvider.notifier).setBank(selectedBank);
                       }
                     },
                   ),
@@ -90,15 +86,13 @@ class _RegisterAccountPageState extends ConsumerState<RegisterAccountPage> {
                   ),
                   child: CustomTextFieldWithLabel(
                     title: "계좌번호",
-                    value: account.accountNumber ?? '',
+                    value: account.accountNumber,
                     keyboardType: TextInputType.number,
                     autoFormat: true,
                     inputFormatType: InputFormatType.account,
                     onChanged: (value) {
                       // 이미 숫자만 들어옴 (ex: 3333111548423)
-                      ref
-                          .read(accountFormProvider.notifier)
-                          .setAccountNumber(value);
+                      ref.read(accountFormProvider.notifier).setAccountNumber(value);
                     },
                   ),
                 ),
@@ -113,7 +107,7 @@ class _RegisterAccountPageState extends ConsumerState<RegisterAccountPage> {
                   ),
                   child: CustomTextFieldWithLabel(
                     title: "비밀번호",
-                    value: account.password ?? '',
+                    value: account.password,
                     keyboardType: TextInputType.number,
                     obscureText: true,
                     inputFormatType: InputFormatType.password,
@@ -123,15 +117,80 @@ class _RegisterAccountPageState extends ConsumerState<RegisterAccountPage> {
                   ),
                 ),
               ),
+
+              // 1원 송금 버튼 (1원 송금이 안 된 경우에만 표시)
+              if (!account.isOneWonSent)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 36.0,
+                      vertical: 16,
+                    ),
+                    child: CustomButtonLarge(
+                      text: '1원 송금',
+                      onPressed: () async {
+                        final success = await ref.read(accountFormProvider.notifier).sendOneWon();
+                        if (success) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('1원 송금이 완료되었습니다. 인증번호를 입력해주세요.')),
+                          );
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(account.error ?? '1원 송금에 실패했습니다.')),
+                          );
+                        }
+                      },
+                    ),
+                  ),
+                ),
+
+              // 인증번호 입력 (1원 송금이 완료된 경우에만 표시)
+              if (account.isOneWonSent)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 36,
+                      vertical: 16,
+                    ),
+                    child: CustomTextFieldWithLabel(
+                      title: "인증코드",
+                      value: account.authCode,
+                      keyboardType: TextInputType.number,
+                      onChanged: (value) {
+                        ref.read(accountFormProvider.notifier).setAuthCode(value);
+                      },
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
         bottomNavigationBar: CustomButtonHalfRound(
           text: "등록",
           onPressed: () async {
-            final success =
-                await ref.read(accountFormProvider.notifier).registerAccount();
-            if (success) {
+            final notifier = ref.read(accountFormProvider.notifier);
+            final state = ref.read(accountFormProvider);
+
+            // 1원 송금이 완료되지 않은 경우
+            if (!state.isOneWonSent) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('먼저 1원 송금을 완료해주세요.')),
+              );
+              return;
+            }
+
+            // 1원 인증 먼저 진행
+            final verifySuccess = await notifier.verifyOneWon();
+            if (!verifySuccess) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('인증에 실패했습니다')),
+              );
+              return;
+            }
+
+            // 1원 인증 성공 후 계좌 등록 진행
+            final registerSuccess = await notifier.registerAccount();
+            if (registerSuccess) {
               // 계좌 등록 성공 시 사용자 계좌 정보 새로 불러오기
               await ref.read(userAccountProvider.notifier).refreshUserAccount();
 

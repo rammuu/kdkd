@@ -7,18 +7,13 @@ class MissionApi {
   final Dio dio;
   MissionApi(this.dio);
 
-  Future<List<MissionModel>> getChildMissions(String childUuid) async {
+  Future<List<MissionModel>> getMissions() async {
     final response = await dio.get(
-      "/parents/missions/list/children",
-      queryParameters: {"childUuid": childUuid},
+      "/children/missions/list",
     );
 
     final List data = response.data as List;
     return data.map((e) => MissionModel.fromMap(e)).toList();
-  }
-
-  Future<void> completeMission(String missionUuid) async {
-    await dio.patch('/missions/$missionUuid/done');
   }
 }
 
