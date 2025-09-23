@@ -48,11 +48,6 @@ export default function DownloadPage() {
   const href =
     meta?.latestUrl ?? "https://j13e106.p.ssafy.io/downloads/app-latest.apk";
 
-  const qrData =
-    (typeof window !== "undefined" ? window.location.origin : "") + href;
-  const qrImg =
-    "https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=" +
-    encodeURIComponent(qrData);
 
   return (
     <>
