@@ -7,7 +7,6 @@ import 'package:kdkd_mobile/core/network/dio_client.dart';
 import 'package:kdkd_mobile/core/storage/local_storage_service.dart';
 import 'package:kdkd_mobile/feature/auth/models/auth_model.dart';
 import 'package:kdkd_mobile/feature/auth/repositories/google_login.dart';
-import 'package:kdkd_mobile/feature/auth/repositories/kakao_login_api.dart';
 import 'package:path/path.dart' as p;
 
 /// 소셜 로그인 공통 인터페이스
@@ -20,7 +19,7 @@ abstract class ISocialLogin {
 }
 
 /// 지원하는 소셜 로그인 타입
-enum SocialType { google, kakao }
+enum SocialType { google }
 
 /// 인증 API 클래스
 ///
@@ -38,7 +37,6 @@ class AuthApi {
   AuthApi(this.dio, this._localStorage) {
     _socialLogins = {
       SocialType.google: GoogleLogin(this),
-      SocialType.kakao: KakaoLogin(),
     };
     _initializeLastLoginProvider();
   }
@@ -118,16 +116,9 @@ class AuthApi {
   /// 3. 백엔드 로그아웃 요청
   Future<void> logout() async {
     try {
-      // 1. 소셜 로그인 세션 해제
-      if (_lastLoginProvider != null) {
-        await _socialLogins[_lastLoginProvider]?.logout();
-        _lastLoginProvider = null;
-      } else {
-        // 기록이 없으면 모든 provider에 대해 로그아웃 시도
-        for (final socialLogin in _socialLogins.values) {
-          await socialLogin.logout();
-        }
-      }
+      // 1. 구글 로그인 세션 해제 (구글만 사용)
+      await _socialLogins[SocialType.google]?.logout();
+      _lastLoginProvider = null;
 
       // 2. 로컬 스토리지의 모든 데이터 삭제
       await _localStorage.clearAll();
@@ -174,7 +165,7 @@ class AuthApi {
     String? profileImagePath,
   }) async {
     try {
-      // 1) JSON 파트: 반드시 application/json 으로 보냅니다.
+      // JSON 파트를 위한 바이트 데이터
       final jsonBytes = utf8.encode(
         jsonEncode({
           'signupToken': signupToken,
@@ -184,19 +175,26 @@ class AuthApi {
         }),
       );
 
-      final formData = {
+      // FormData 생성
+      final formData = FormData.fromMap({
         'payload': MultipartFile.fromBytes(
           jsonBytes,
           filename: 'request.json',
           contentType: MediaType('application', 'json'),
         ),
-      };
+      });
 
+      // 프로필 이미지가 있으면 추가
       if (profileImagePath != null && profileImagePath.isNotEmpty) {
-        formData['profile'] = await MultipartFile.fromFile(
-          profileImagePath,
-          filename: p.basename(profileImagePath),
-          contentType: MediaType('image', 'jpeg'),
+        formData.files.add(
+          MapEntry(
+            'profile',
+            await MultipartFile.fromFile(
+              profileImagePath,
+              filename: p.basename(profileImagePath),
+              contentType: MediaType('image', 'jpeg'),
+            ),
+          ),
         );
       }
 

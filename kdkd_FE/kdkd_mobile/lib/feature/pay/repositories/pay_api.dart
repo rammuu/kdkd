@@ -28,6 +28,27 @@ class PayApi {
     }
   }
 
+  /// 결제 API
+  Future<bool> postPay({
+    required String childUuid,
+    required int amount,
+  }) async {
+    try {
+      await _dio.post(
+        '결제 url',
+        data: {
+          'childUuid': childUuid,
+          'amount': amount,
+        },
+      );
+      return true;
+    } on DioException catch (e) {
+      throw _handleDioException(e, "결제");
+    } catch (e) {
+      throw Exception("결제 실패: $e");
+    }
+  }
+
   /// DioException 공통 처리
   Exception _handleDioException(DioException e, String operation) {
     switch (e.type) {

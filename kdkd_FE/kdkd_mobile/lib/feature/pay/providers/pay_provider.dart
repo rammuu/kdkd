@@ -35,6 +35,24 @@ class PayNotifier extends StateNotifier<UiState<bool>> {
     }
   }
 
+  Future<bool> postPay({
+    required String childUuid,
+    required int amount,
+  }) async {
+    state = const Loading();
+
+    try {
+      final success = await _payApi.postPay(
+        childUuid: childUuid,
+        amount: amount,
+      );
+      return success;
+    } catch (e) {
+      state = Failure(e);
+      return false;
+    }
+  }
+
   void reset() {
     state = const Idle();
   }

@@ -35,12 +35,8 @@ class GoogleLogin implements ISocialLogin {
         await init();
       }
 
-      // 완전히 기존 세션 정리
-      await _googleSignIn.signOut();
+      // 기존 세션 정리 (disconnect만 호출하면 signOut도 자동으로 됨)
       await _googleSignIn.disconnect().catchError((_) {});
-
-      // 잠시 대기 후 다시 시도
-      await Future.delayed(Duration(milliseconds: 500));
 
       final account = await _googleSignIn.authenticate();
 
