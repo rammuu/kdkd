@@ -1,38 +1,59 @@
 package com.e106.kdkd.bank.service;
 
 import com.e106.kdkd.account.repository.AccountRepository;
-import com.e106.kdkd.bank.dto.AccountCreateRequest;
-import com.e106.kdkd.bank.dto.AccountCreateResponse;
-import com.e106.kdkd.bank.dto.AccountDeleteRequest;
-import com.e106.kdkd.bank.dto.CardIssueResponse;
+import com.e106.kdkd.bank.dto.*;
 import com.e106.kdkd.global.common.entity.Account;
 import com.e106.kdkd.global.common.entity.User;
+import com.e106.kdkd.ssafy.dto.DemandDepositAccountBalance;
 import com.e106.kdkd.ssafy.dto.ResponseEnvelope;
 import com.e106.kdkd.ssafy.dto.card.CreateCreditCardRec;
 import com.e106.kdkd.ssafy.dto.card.CreateCreditCardRequest;
+import com.e106.kdkd.ssafy.service.BankService;
 import com.e106.kdkd.ssafy.service.CreditCardService;
 import com.e106.kdkd.users.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @RequiredArgsConstructor
 public class BankAccountServiceImpl implements BankAccountService {
 
-    private final AccountRepository accountRepository;
     private final UserRepository userRepository;
     private final CreditCardService creditCardService;
+    private final BankService bankService;
+    private final AccountRepository accountRepository;
 
     @Value("${DEFAULT_CARD_UNIQUE_NO}")
     private String defaultCardUniqueNo;
 
     @Value("${DEFAULT_WITHDRAWAL_DATE}")
     private String defaultWithdrawalDate;
+
+    @Override
+    @Transactional(readOnly = true)
+    public AccountInquiryResponse inquireMyAccount(String userUuid) {
+        Account account = accountRepository.findByUser_UserUuid(userUuid);
+        if (account == null) {
+            throw new IllegalArgumentException("해당 사용자에 연결된 계좌가 없습니다.");
+        }
+
+        // SSAFY 실잔액 조회 (userUuid로 ssafy_user_key 내부에서 조회됨)
+        ResponseEnvelope<DemandDepositAccountBalance> resp =
+                bankService.inquireDemandDepositAccountBalance(account.getAccountNumber(), userUuid);
+
+        long ssafyBalance = Long.parseLong(resp.getREC().getAccountBalance());
+        long used = account.getTotalUsePayment() == null ? 0L : account.getTotalUsePayment().longValue();
+        long adjusted = Math.max(ssafyBalance - used, 0L);
+
+        return AccountInquiryResponse.builder()
+                .ownerName(account.getUser().getName())
+                .accountNumber(account.getAccountNumber())
+                .balance(adjusted)
+                .build();
+    }
 
     @Override
     @Transactional
@@ -83,7 +104,7 @@ public class BankAccountServiceImpl implements BankAccountService {
             .withdrawalAccountNo(account.getAccountNumber())
             .build();
 
-        // 🔴 여기! userUuid를 넘긴다
+        // userUuid를 넘긴다
         ResponseEnvelope<CreateCreditCardRec> ssafyResp =
             creditCardService.createCreditCard(ssafyReq, userUuid);
 
