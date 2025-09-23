@@ -128,7 +128,6 @@ class _SendTaggingState extends ConsumerState<SendTagging> {
       return {
         'isKdkdApp': isKdkdApp,
         'childUuid': parts.length > 1 ? parts[1] : null,
-        'userName': parts.length > 2 ? parts[2] : null,
       };
     } catch (e) {
       return {'isKdkdApp': false};
