@@ -154,6 +154,17 @@ public class ApiAccountServiceImpl implements ApiAccountService {
         }
     }
 
+    @Override
+    public void checkCanTransfer(String userKey, String accountNo, Long amount) {
+        String ssafyRemain = inquireDemandDepositAccountBalance(userKey, accountNo)
+            .getAccountBalance();
+        Long actualRemain = subtractSafe(ssafyRemain, amount.toString());
+
+        if (actualRemain < 0L) {
+            throw new IllegalArgumentException("잔액이 부족하여 해당 금액을 결제 or 이체 할 수 없습니다.");
+        }
+    }
+
     @Transactional
     @Override
     public void CustomAccountTransfer(Account withdrawalAccount,
@@ -179,6 +190,19 @@ public class ApiAccountServiceImpl implements ApiAccountService {
             , depositTransactionSummary, amount.toString(), withdrawalAccount.getAccountNumber()
             , withdrawalTransactionSummary, userKey);
 
+    }
+
+    public static Long subtractSafe(String x, String y) {
+        if (x == null || y == null) {
+            throw new IllegalArgumentException("null 불가");
+        }
+        try {
+            long a = Long.parseLong(x.trim());
+            long b = Long.parseLong(y.trim());
+            return Math.subtractExact(a, b); // long → Long 오토박싱
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("숫자 형식 아님: x=" + x + ", y=" + y, e);
+        }
     }
 
 
