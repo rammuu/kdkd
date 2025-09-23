@@ -4,17 +4,21 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_ble_peripheral/flutter_ble_peripheral.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kdkd_mobile/common/state/ui_state.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
+import 'package:kdkd_mobile/feature/auth/models/auth_model.dart';
+import 'package:kdkd_mobile/feature/auth/providers/auth_provider.dart';
 
-class ReceiveTagging extends StatefulWidget {
+class ReceiveTagging extends ConsumerStatefulWidget {
   const ReceiveTagging({super.key});
 
   @override
-  State<ReceiveTagging> createState() => _ReceiveTaggingState();
+  ConsumerState<ReceiveTagging> createState() => _ReceiveTaggingState();
 }
 
-class _ReceiveTaggingState extends State<ReceiveTagging> {
+class _ReceiveTaggingState extends ConsumerState<ReceiveTagging> {
   final _blePeripheral = FlutterBlePeripheral();
 
   // KDKD 앱 전용 서비스 UUID (send_tagging과 동일)
@@ -34,12 +38,15 @@ class _ReceiveTaggingState extends State<ReceiveTagging> {
 
   Future<void> _startAdvertising() async {
     try {
-      // 자녀 정보 (실제로는 로그인한 사용자 정보를 가져와야 함)
-      const childUuid = "child-12345-6789";
-      const userName = "김철수";
+      // 실제 로그인한 사용자 정보 가져오기
+      final ExistingUserAuth authData = (ref.read(authStateProvider) as Success).data;
+
+      // authData에서 실제 사용자 정보 추출
+      // AuthModel의 구조에 맞게 수정해야 합니다
+      final uuid = authData.userUuid; // 또는 authData.uuid
 
       // KDKD 앱 식별 데이터: "kdkd|자녀UUID|사용자명"
-      const advertisementData = "kdkd|$childUuid|$userName";
+      final advertisementData = "kdkd|$uuid";
 
       // 문자열을 UTF-8로 인코딩하여 byte 배열로 변환
       final dataBytes = Uint8List.fromList(utf8.encode(advertisementData));

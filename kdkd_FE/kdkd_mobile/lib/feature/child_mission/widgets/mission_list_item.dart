@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
 import 'package:kdkd_mobile/feature/parent_mission/models/mission_model.dart';
@@ -44,21 +45,6 @@ class MissionListItem extends StatelessWidget {
                 ),
                 Text('의 미션', style: AppFonts.labelSmall),
                 const SizedBox(width: 8),
-                // Text(
-                //   DateFormatter.range(mission.startDay, mission.endDay),
-                //   style: AppFonts.labelSmall.copyWith(
-                //     color: AppColors.grayMedium,
-                //     fontWeight: FontWeight.w500,
-                //   ),
-                // ),
-                // const Spacer(),
-                // Text(
-                //   DateFormatter.dDay(mission.endDay),
-                //   style: AppFonts.labelSmall.copyWith(
-                //     color: AppColors.black,
-                //     fontWeight: FontWeight.w600,
-                //   ),
-                // ),
               ],
             ),
             const SizedBox(height: 6),
@@ -103,7 +89,7 @@ class MissionListItem extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '+ ${mission.reward}원',
+                      '+ ${NumberFormat('#,###').format(mission.reward)}원',
                       style: AppFonts.headlineMedium.copyWith(color: AppColors.primary),
                     ),
                   ],

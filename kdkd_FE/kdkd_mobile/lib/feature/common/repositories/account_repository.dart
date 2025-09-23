@@ -16,8 +16,7 @@ class AccountRepository {
   static const String _accountFirstPath = "/accounts/account-first";
   static const String _accountSecondPath = "/accounts/account-second";
   static const String _userAccountPath = "/users/me/account";
-  static const String _accountHolderPath =
-      "/api/banks/demand-deposit/account/holder";
+  static const String _accountHolderPath = "/api/banks/demand-deposit/account/holder";
 
   /// 아이 계좌 등록 (POST /accounts/account-first)
   Future<bool> registerChildAccount({
@@ -115,6 +114,35 @@ class AccountRepository {
       throw _handleDioException(e, "사용자 계좌 잔액 조회");
     } catch (e) {
       return null;
+    }
+  }
+
+  /// 1원 송금
+  Future<void> oneWonSend(String accountNo) async {
+    try {
+      await _dio.post(
+        'accounts/one-won-send',
+        queryParameters: {
+          "accountNo": accountNo,
+        },
+      );
+    } catch (e) {
+      print('1원 송금 실패');
+    }
+  }
+
+  /// 1원 송금 인증
+  Future<void> oneWonSendVerification(String accountNo, String authCode) async {
+    try {
+      await _dio.post(
+        'accounts/one-won-send',
+        queryParameters: {
+          "accountNo": accountNo,
+          "authCode": authCode,
+        },
+      );
+    } catch (e) {
+      print('1원 송금 인증 실패');
     }
   }
 

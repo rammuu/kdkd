@@ -10,8 +10,7 @@ class AccountFormNotifier extends StateNotifier<AccountFormState> {
   final AccountRepository _repository;
   final Ref _ref;
 
-  AccountFormNotifier(this._repository, this._ref)
-      : super(const AccountFormState());
+  AccountFormNotifier(this._repository, this._ref) : super(const AccountFormState());
 
   void setBank(String bank) {
     state = state.copyWith(bank: bank, error: null);
@@ -23,6 +22,10 @@ class AccountFormNotifier extends StateNotifier<AccountFormState> {
 
   void setPassword(String password) {
     state = state.copyWith(password: password, error: null);
+  }
+
+  void setAuthCode(String authCode) {
+    state = state.copyWith(authCode: authCode, error: null);
   }
 
   void clearError() {
@@ -114,6 +117,37 @@ class AccountFormNotifier extends StateNotifier<AccountFormState> {
   String formatAccountNumber(String input) {
     return _repository.formatAccountNumber(input);
   }
+
+  /// 1원 송금
+  Future<bool> sendOneWon() async {
+    if (state.accountNumber.replaceAll(RegExp(r'[^0-9]'), '').length < 10) {
+      state = state.copyWith(error: "올바른 계좌번호를 입력해주세요");
+      return false;
+    }
+
+    try {
+      await _repository.oneWonSend(state.accountNumber.replaceAll(RegExp(r'[^0-9]'), ''));
+      state = state.copyWith(isOneWonSent: true, error: null);
+      return true;
+    } catch (e) {
+      state = state.copyWith(error: "1원 송금에 실패했습니다");
+      return false;
+    }
+  }
+
+  /// 1원 송금 인증
+  Future<bool> verifyOneWon() async {
+    try {
+      await _repository.oneWonSendVerification(
+        state.accountNumber.replaceAll(RegExp(r'[^0-9]'), ''),
+        state.authCode,
+      );
+      return true;
+    } catch (e) {
+      state = state.copyWith(error: "인증번호가 올바르지 않습니다");
+      return false;
+    }
+  }
 }
 
 // 계좌 등록 결과 상태 관리 (UiState 패턴 사용)
@@ -121,8 +155,7 @@ class AccountRegistrationNotifier extends StateNotifier<UiState<bool>> {
   final AccountRepository _repository;
   final Ref _ref;
 
-  AccountRegistrationNotifier(this._repository, this._ref)
-      : super(const Idle());
+  AccountRegistrationNotifier(this._repository, this._ref) : super(const Idle());
 
   Future<void> register({
     required String bank,
@@ -165,14 +198,12 @@ class AccountRegistrationNotifier extends StateNotifier<UiState<bool>> {
 }
 
 // Providers
-final accountFormProvider =
-    StateNotifierProvider<AccountFormNotifier, AccountFormState>((ref) {
+final accountFormProvider = StateNotifierProvider<AccountFormNotifier, AccountFormState>((ref) {
   final repository = ref.watch(accountRepositoryProvider);
   return AccountFormNotifier(repository, ref);
 });
 
-final accountRegistrationProvider =
-    StateNotifierProvider<AccountRegistrationNotifier, UiState<bool>>((ref) {
+final accountRegistrationProvider = StateNotifierProvider<AccountRegistrationNotifier, UiState<bool>>((ref) {
   final repository = ref.watch(accountRepositoryProvider);
   return AccountRegistrationNotifier(repository, ref);
 });

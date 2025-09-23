@@ -10,7 +10,7 @@ import 'package:kdkd_mobile/core/theme/fonts.dart';
 class CustomCard extends StatelessWidget {
   final String accountName;
   final String accountNumber;
-  final int balance;
+  final int? balance;
   final String? characterImagePath;
   final Color? color;
   final VoidCallback? onTap;
@@ -19,7 +19,7 @@ class CustomCard extends StatelessWidget {
     super.key,
     required this.accountName,
     required this.accountNumber,
-    required this.balance,
+    this.balance,
     this.characterImagePath,
     this.color,
     this.onTap,
@@ -91,7 +91,7 @@ class CustomCard extends StatelessWidget {
                 bottom: 15,
                 left: 18,
                 child: Text(
-                  '${NumberFormat('#,###').format(balance)}원',
+                  balance == null ? "" : '${NumberFormat('#,###').format(balance)}원',
                   style: AppFonts.headlineMedium.copyWith(
                     color: AppColors.white,
                   ),

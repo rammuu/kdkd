@@ -86,7 +86,7 @@ class _ChildMissionPageState extends ConsumerState<ChildMissionPage> {
             ),
             // MissionList만 스크롤 되게
             Expanded(
-              child: MissionList(missions: filteredMissions, onItemTap: _handleMissionTap),
+              child: MissionList(filter:_selectedFilterIndex,missions: filteredMissions, onItemTap: _handleMissionTap),
             ),
           ],
         );

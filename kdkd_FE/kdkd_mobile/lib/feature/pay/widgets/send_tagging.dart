@@ -20,7 +20,7 @@ class _SendTaggingState extends State<SendTagging> {
 
   // KDKD 앱 전용 서비스 UUID (kdkd를 기반으로 생성)
   static const String _serviceUuid = "4B444444-4444-4444-4444-444444444444";
-  final int rssiThreshold = -40;
+  final int rssiThreshold = -42;
   StreamSubscription<DiscoveredDevice>? _scanSub;
   Timer? _timer;
   int _remainingSeconds = 0;
