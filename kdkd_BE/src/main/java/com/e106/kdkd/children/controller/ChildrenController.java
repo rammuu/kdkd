@@ -1,9 +1,9 @@
 package com.e106.kdkd.children.controller;
 
-import com.e106.kdkd.children.dto.request.AutoDistributionRequest;
 import com.e106.kdkd.children.dto.request.ChildrenRegisterRequest;
 import com.e106.kdkd.children.service.ChildrenService;
 import com.e106.kdkd.global.security.CustomPrincipal;
+import io.swagger.v3.oas.annotations.Hidden;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.time.YearMonth;
@@ -30,22 +30,12 @@ public class ChildrenController {
 
     @PostMapping("/register")
     @Operation(summary = "자녀 신청 API")
+    @Hidden
     public ResponseEntity<?> registerChildren(@RequestBody ChildrenRegisterRequest request,
         @AuthenticationPrincipal CustomPrincipal principal) {
 
         String currentUserUuid = principal.userUuid();
         return ResponseEntity.ok(childrenService.registerChild(currentUserUuid, request));
-    }
-
-    @PostMapping("/auto-distributions")
-    @Operation(summary = "용돈 자동분배 설정")
-    public ResponseEntity<String> createAutoDistribution(
-        @RequestBody AutoDistributionRequest request,
-        @AuthenticationPrincipal CustomPrincipal principal) {
-
-        String currentUserUuid = principal.userUuid();
-        childrenService.createAutoDistribution(currentUserUuid, request);
-        return ResponseEntity.ok("자동 분배 설정 완료");
     }
 
     @GetMapping("/characters")

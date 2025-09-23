@@ -76,6 +76,20 @@ class MissionController extends StateNotifier<UiState<List<MissionModel>>> {
     }
   }
 
+  Future<void> successMission(String missionUuid) async {
+    final selectedChild = _ref.read(selectedChildProvider);
+    if (selectedChild == null) return;
+
+    try {
+      await _api.successMission(missionUuid: missionUuid);
+
+      // 미션 삭제 후 목록 새로고침
+      await fetchMissions(selectedChild.childUuid);
+    } catch (e) {
+      state = Failure(e, message: 'Failed to delete mission');
+    }
+  }
+
   Future<void> refresh() async {
     final selectedChild = _ref.read(selectedChildProvider);
     if (selectedChild != null) {

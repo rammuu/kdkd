@@ -4,6 +4,7 @@ import com.e106.kdkd.boxes.dto.request.RequestSaveBoxInfo;
 import com.e106.kdkd.boxes.dto.response.SaveBoxDetail;
 import com.e106.kdkd.boxes.dto.response.SaveBoxInfo;
 import com.e106.kdkd.boxes.service.SaveBoxService;
+import com.e106.kdkd.children.dto.request.AutoDistributionRequest;
 import com.e106.kdkd.global.common.enums.BoxStatus;
 import com.e106.kdkd.global.security.CustomPrincipal;
 import io.swagger.v3.oas.annotations.Operation;
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
@@ -89,6 +91,17 @@ public class ChildrenSaveBoxController {
 
         SaveBoxDetail saveBoxDetail = saveBoxService.querySaveBoxDetail(boxUuid);
         return ResponseEntity.ok(saveBoxDetail);
+    }
+
+    @PostMapping("/auto-distributions")
+    @Operation(summary = "용돈 자동분배 설정 API")
+    public ResponseEntity<String> createAutoDistribution(
+        @RequestBody AutoDistributionRequest request,
+        @AuthenticationPrincipal CustomPrincipal principal) {
+
+        String currentUserUuid = principal.userUuid();
+        saveBoxService.createAutoDistribution(currentUserUuid, request);
+        return ResponseEntity.ok("용돈 자동 분배 설정 완료");
     }
 
     @PostMapping("/{boxUuid}/success")

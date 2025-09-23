@@ -1,69 +1,52 @@
 package com.e106.kdkd.ssafy.service;
 
-import com.e106.kdkd.ssafy.dto.CreateDemandDepositAccountRec;
-import com.e106.kdkd.ssafy.dto.CreateDemandDepositRec;
-import com.e106.kdkd.ssafy.dto.DemandDepositAccountBalance;
-import com.e106.kdkd.ssafy.dto.DemandDepositAccountDeleteRec;
-import com.e106.kdkd.ssafy.dto.DemandDepositAccountDepositRec;
-import com.e106.kdkd.ssafy.dto.DemandDepositAccountHolder;
-import com.e106.kdkd.ssafy.dto.DemandDepositAccountItem;
-import com.e106.kdkd.ssafy.dto.DemandDepositAccountTransferItem;
-import com.e106.kdkd.ssafy.dto.DemandDepositAccountWithdrawalRec;
-import com.e106.kdkd.ssafy.dto.ResponseEnvelope;
-import com.e106.kdkd.ssafy.dto.TransactionHistoryItem;
-import com.e106.kdkd.ssafy.dto.TransactionHistoryRec;
+import com.e106.kdkd.ssafy.dto.*;
 import com.e106.kdkd.ssafy.dto.accountauth.OpenAccountAuthRec;
 import java.util.List;
 
 public interface BankService {
 
     ResponseEnvelope<CreateDemandDepositAccountRec> createDemandDepositAccount(
-        String accountTypeUniqueNo);
+        String accountTypeUniqueNo, String userUuid);
 
-    ResponseEnvelope<CreateDemandDepositRec> createDemandDeposit(String bankCode,
-        String accountName, String accountDescription);
+    ResponseEnvelope<CreateDemandDepositRec> createDemandDeposit(
+        String bankCode, String accountName, String accountDescription);
 
     ResponseEnvelope<List<CreateDemandDepositRec>> inquireDemandDepositList();
 
-    ResponseEnvelope<java.util.List<DemandDepositAccountItem>> inquireDemandDepositAccountList();
+    ResponseEnvelope<List<DemandDepositAccountItem>> inquireDemandDepositAccountList(String userUuid);
 
     ResponseEnvelope<DemandDepositAccountHolder> inquireDemandDepositAccountHolderName(
-        String accountNo);
+        String accountNo, String userUuid);
 
     ResponseEnvelope<DemandDepositAccountBalance> inquireDemandDepositAccountBalance(
-        String accountNo);
+        String accountNo, String userUuid);
 
     ResponseEnvelope<DemandDepositAccountDepositRec> updateDemandDepositAccountDeposit(
-        String accountNo, String transactionBalance, String transactionSummary);
+        String accountNo, String transactionBalance, String transactionSummary, String userUuid);
 
     ResponseEnvelope<DemandDepositAccountWithdrawalRec> updateDemandDepositAccountWithdrawal(
-        String accountNo, String transactionBalance, String transactionSummary);
+        String accountNo, String transactionBalance, String transactionSummary, String userUuid);
 
     ResponseEnvelope<List<DemandDepositAccountTransferItem>> updateDemandDepositAccountTransfer(
         String depositAccountNo,
         String depositTransactionSummary,
         String transactionBalance,
         String withdrawalAccountNo,
-        String withdrawalTransactionSummary
+        String withdrawalTransactionSummary,
+        String userUuid
     );
 
     ResponseEnvelope<TransactionHistoryRec> inquireTransactionHistoryList(
-        String accountNo,
-        String startDate,
-        String endDate,
-        String transactionType, // "A"(전체) | "1"(입금) | "2"(출금) 등
-        String orderByType      // "ASC" | "DESC"
-    );
+        String accountNo, String startDate, String endDate, String transactionType, String orderByType, String userUuid);
 
-    ResponseEnvelope<TransactionHistoryItem> inquireTransactionHistory(String accountNo,
-        String transactionUniqueNo);
+    ResponseEnvelope<TransactionHistoryItem> inquireTransactionHistory(
+        String accountNo, String transactionUniqueNo, String userUuid);
 
     ResponseEnvelope<DemandDepositAccountDeleteRec> deleteDemandDepositAccount(
-        String accountNo, String refundAccountNo
-    );
+        String accountNo, String refundAccountNo, String userUuid);
 
     ResponseEnvelope<OpenAccountAuthRec> openAccountAuth(String accountNo, String userUuid);
 
     String checkAuthCode(String accountNo, String authCode, String userUuid);
-
 }

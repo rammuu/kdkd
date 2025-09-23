@@ -10,10 +10,11 @@ import 'package:kdkd_mobile/feature/child_main/pages/child_main_history_page.dar
 import 'package:kdkd_mobile/feature/child_main/pages/child_register_parent.dart';
 import 'package:kdkd_mobile/feature/child_main/pages/child_root_page.dart';
 import 'package:kdkd_mobile/feature/child_main/widgets/character_display.dart';
+import 'package:kdkd_mobile/feature/common/pages/notification_page.dart';
 import 'package:kdkd_mobile/feature/common/pages/register_account_page.dart';
+import 'package:kdkd_mobile/feature/common/pages/setting_auto_debit_page.dart';
 import 'package:kdkd_mobile/feature/common/pages/setting_page.dart';
 import 'package:kdkd_mobile/feature/common/pages/splash_page.dart';
-import 'package:kdkd_mobile/feature/common/pages/test_page.dart';
 import 'package:kdkd_mobile/feature/parent_collection/pages/parent_collection_analysis_page.dart';
 import 'package:kdkd_mobile/feature/parent_collection/pages/parent_collection_detail_page.dart';
 import 'package:kdkd_mobile/feature/parent_collection/pages/parent_collection_history_page.dart';
@@ -32,6 +33,7 @@ class AppRoutes {
   static const signUpStep2 = '/auth/sign-up/2';
   static const signUpStep3 = '/auth/sign-up/3';
   static const splash = '/splash';
+  static const notification = '/notification';
 
   static const parentRoot = '/parent';
   static const childRoot = '/child';
@@ -58,6 +60,7 @@ class AppRoutes {
   static const characterDisplay = '/characterdisplay';
 
   static const setting = '/setting';
+  static const settingAutoDebit = '/setting/auto_debit';
 
   static const pay = '/pay';
 
@@ -74,8 +77,7 @@ CustomTransitionPage<T> _slidePage<T>({
     key: key,
     child: child,
     transitionsBuilder: (context, animation, secondaryAnimation, child) {
-      final tween = Tween(begin: begin, end: Offset.zero)
-          .chain(CurveTween(curve: Curves.easeOutCubic));
+      final tween = Tween(begin: begin, end: Offset.zero).chain(CurveTween(curve: Curves.easeOutCubic));
       return SlideTransition(position: animation.drive(tween), child: child);
     },
   );
@@ -108,33 +110,31 @@ final GoRouter appRouter = GoRouter(
   routes: [
     GoRoute(
       path: AppRoutes.login,
-      pageBuilder: (context, state) =>
-          _slidePage(child: const LoginPage(), key: state.pageKey), // 로그인은 페이드
+      pageBuilder: (context, state) => _slidePage(child: const LoginPage(), key: state.pageKey),
     ),
     GoRoute(
       path: AppRoutes.signUpStep1,
-      pageBuilder: (context, state) =>
-          _slidePage(child: const SignUpStep1Page(), key: state.pageKey),
+      pageBuilder: (context, state) => _slidePage(child: const SignUpStep1Page(), key: state.pageKey),
     ),
     GoRoute(
       path: AppRoutes.signUpStep2,
-      pageBuilder: (context, state) =>
-          _slidePage(child: const SignUpStep2Page(), key: state.pageKey),
+      pageBuilder: (context, state) => _slidePage(child: const SignUpStep2Page(), key: state.pageKey),
     ),
     GoRoute(
       path: AppRoutes.signUpStep3,
-      pageBuilder: (context, state) =>
-          _slidePage(child: const SignUpStep3Page(), key: state.pageKey),
+      pageBuilder: (context, state) => _slidePage(child: const SignUpStep3Page(), key: state.pageKey),
     ),
     GoRoute(
       path: AppRoutes.splash,
-      pageBuilder: (context, state) =>
-          _slidePage(child: const SplashPage(), key: state.pageKey),
+      pageBuilder: (context, state) => _slidePage(child: const SplashPage(), key: state.pageKey),
+    ),
+    GoRoute(
+      path: AppRoutes.notification,
+      pageBuilder: (context, state) => _slidePage(child: const NotificationPage(), key: state.pageKey),
     ),
     GoRoute(
       path: AppRoutes.parentRoot,
-      pageBuilder: (context, state) =>
-          _slidePage(child: const ParentRootPage(), key: state.pageKey),
+      pageBuilder: (context, state) => _slidePage(child: const ParentRootPage(), key: state.pageKey),
     ),
     GoRoute(
       path: AppRoutes.registerAccount,
@@ -253,24 +253,25 @@ final GoRouter appRouter = GoRouter(
       pageBuilder: (context, state) => _slidePage(
         child: const SettingPage(),
         key: state.pageKey,
-      ), // 로그인은 페이드
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.settingAutoDebit,
+      pageBuilder: (context, state) => _slidePage(
+        child: const SettingAutoDebitPage(),
+        key: state.pageKey,
+      ),
     ),
     GoRoute(
       path: AppRoutes.qrScnnerPage,
       pageBuilder: (context, state) => _slidePage(
         child: const QrScannerPage(),
         key: state.pageKey,
-      ), // 로그인은 페이드
+      ),
     ),
     GoRoute(
       path: AppRoutes.pay,
-      pageBuilder: (context, state) =>
-          _bottomUpPage(child: const PayPage(), key: state.pageKey),
-    ),
-    GoRoute(
-      path: AppRoutes.test,
-      pageBuilder: (context, state) =>
-          _slidePage(child: const TestPage(), key: state.pageKey),
+      pageBuilder: (context, state) => _bottomUpPage(child: const PayPage(), key: state.pageKey),
     ),
   ],
 );

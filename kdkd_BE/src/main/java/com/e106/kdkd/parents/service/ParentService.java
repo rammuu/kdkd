@@ -3,7 +3,9 @@ package com.e106.kdkd.parents.service;
 import com.e106.kdkd.parents.dto.response.ChildAccount;
 import com.e106.kdkd.parents.dto.response.ChildPaymentDetail;
 import com.e106.kdkd.parents.dto.response.ChildPaymentinfo;
+import com.e106.kdkd.parents.dto.response.TwoMonthPattern;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.List;
 
 public interface ParentService {
@@ -19,6 +21,8 @@ public interface ParentService {
     ChildPaymentDetail queryChildPaymentDetail(String childUuid, Long accountItemSeq);
 
     void checkRelation(String parentUuid, String childUuid);
+
+    TwoMonthPattern queryChildPattern(String childUuid, YearMonth yearMonth);
 
 
 }

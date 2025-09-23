@@ -37,13 +37,11 @@ class NewUserAuth extends AuthModel {
   final bool onboardingRequired;
   final String signupToken;
   final bool newUser;
-  final String email;
 
   const NewUserAuth({
     required this.onboardingRequired,
     required this.signupToken,
     required this.newUser,
-    required this.email,
   });
 
   factory NewUserAuth.fromJson(Map<String, dynamic> json) {
@@ -51,7 +49,6 @@ class NewUserAuth extends AuthModel {
       onboardingRequired: json['onboardingRequired'],
       signupToken: json['signupToken'],
       newUser: json['newUser'],
-      email: json['email'],
     );
   }
 }

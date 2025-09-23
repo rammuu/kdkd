@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
@@ -22,14 +23,23 @@ class CollectionSpendingHistory extends ConsumerWidget {
           GestureDetector(
             onTap: () => context.push(
               AppRoutes.parentCollectionHistory,
-              extra: childUuid
-            ,),
-            child: const Text(
-              '지출 내역 >',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
+              extra: childUuid,
+            ),
+            child: Row(
+              children: [
+                Text(
+                  '지출 내역',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                SvgPicture.asset(
+                  'assets/svgs/arrow.svg',
+                  height: 20,
+                  width: 20,
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 16),
@@ -58,7 +68,7 @@ class CollectionSpendingHistory extends ConsumerWidget {
     }
 
     if (spendingHistoryState.data.isEmpty) {
-      return [const SizedBox()];
+      return [Text('최근 지출 내역이 없습니다.')];
     }
 
     return spendingHistoryState.data.map<Widget>((item) {

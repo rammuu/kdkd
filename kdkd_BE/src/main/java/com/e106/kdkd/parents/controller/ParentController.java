@@ -5,6 +5,7 @@ import com.e106.kdkd.children.service.ChildrenService;
 import com.e106.kdkd.global.security.CustomPrincipal;
 import com.e106.kdkd.parents.dto.response.ChildAccount;
 import com.e106.kdkd.parents.dto.response.ChildPaymentDetail;
+import com.e106.kdkd.parents.dto.response.TwoMonthPattern;
 import com.e106.kdkd.parents.service.ParentService;
 import io.swagger.v3.oas.annotations.Hidden;
 import io.swagger.v3.oas.annotations.Operation;
@@ -83,19 +84,20 @@ public class ParentController {
 
     @GetMapping("/parents/{childUuid}/pattern")
     @Operation(summary = "자녀 소비 패턴 조회")
-    @Hidden
-    public ResponseEntity<?> getChildPattern(
+    public ResponseEntity<TwoMonthPattern> getChildPattern(
         @PathVariable String childUuid,
-        @RequestParam String year,
-        @RequestParam String month,
+        @RequestParam YearMonth yearMonth,
         @AuthenticationPrincipal CustomPrincipal principal
     ) {
         String parentUuid = principal.userUuid();
+
         log.debug("자녀 부모 연결 관계 검증");
         parentService.isLinked(parentUuid, childUuid);
-        log.debug("자녀 소비 패턴 조회");
 
-        return ResponseEntity.ok("OK");
+        log.debug("자녀 소비 패턴 조회");
+        TwoMonthPattern twoMonthPattern = parentService.queryChildPattern(childUuid, yearMonth);
+
+        return ResponseEntity.ok(twoMonthPattern);
     }
 
     @GetMapping("/parents/{childUuid}/feedback")

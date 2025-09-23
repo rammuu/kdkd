@@ -7,17 +7,22 @@ import com.e106.kdkd.global.common.entity.AccountItem;
 import com.e106.kdkd.global.common.entity.ParentRelation;
 import com.e106.kdkd.global.common.entity.User;
 import com.e106.kdkd.global.exception.EntityAlreadyExistsException;
+import com.e106.kdkd.global.exception.ResourceNotFoundException;
 import com.e106.kdkd.global.exception.UserNotFoundException;
 import com.e106.kdkd.parents.dto.response.ChildAccount;
+import com.e106.kdkd.parents.dto.response.ChildPattern;
 import com.e106.kdkd.parents.dto.response.ChildPaymentDetail;
 import com.e106.kdkd.parents.dto.response.ChildPaymentinfo;
+import com.e106.kdkd.parents.dto.response.TwoMonthPattern;
 import com.e106.kdkd.parents.exception.RelationNotFoundException;
 import com.e106.kdkd.parents.repository.ParentRelationRepository;
+import com.e106.kdkd.parents.util.PatternAnalysisService;
 import com.e106.kdkd.ssafy.service.backend.ApiAccountService;
 import com.e106.kdkd.users.repository.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.NonUniqueResultException;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -36,6 +41,7 @@ public class ParentServiceImpl implements ParentService {
     private final AccountRepository accountRepository;
     private final ApiAccountService apiAccountService;
     private final AccountItemRepository accountItemRepository;
+    private final PatternAnalysisService patternAnalysisService;
 
 
     @Transactional
@@ -159,6 +165,26 @@ public class ParentServiceImpl implements ParentService {
 
     }
 
+    @Override
+    public TwoMonthPattern queryChildPattern(String childUuid, YearMonth yearMonth) {
+        Account account = accountRepository.findByUser_UserUuid(childUuid);
+        if (account == null) {
+            throw new ResourceNotFoundException("해당 자녀의 계좌가 존재하지 않습니다.");
+        }
+
+        log.debug("ChildPattern 생성");
+        ChildPattern thisPattern = patternAnalysisService.classifyCategory(account.getAccountSeq(),
+            yearMonth);
+        ChildPattern lastPattern = patternAnalysisService.classifyCategory(account.getAccountSeq(),
+            yearMonth.minusMonths(1));
+
+        log.debug("summary 생성");
+        String summary = patternAnalysisService.classifyConsumptionTendency(thisPattern);
+
+        TwoMonthPattern twoMonthPattern = new TwoMonthPattern(lastPattern, thisPattern, summary);
+        return twoMonthPattern;
+    }
+
     public Integer calculateRemainAmount(String strNumber, Integer value) {
         if (strNumber == null || value == null) {
             return null; // 안전 처리
@@ -174,4 +200,5 @@ public class ParentServiceImpl implements ParentService {
             throw new IllegalArgumentException("입력 문자열이 정수가 아닙니다: " + strNumber, e);
         }
     }
+
 }
