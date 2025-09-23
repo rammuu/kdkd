@@ -1,5 +1,6 @@
 package com.e106.kdkd.parents.service;
 
+import com.e106.kdkd.parents.dto.response.AutoTransferAmountResponse;
 import com.e106.kdkd.parents.dto.response.ChildAccount;
 import com.e106.kdkd.parents.dto.response.ChildPaymentDetail;
 import com.e106.kdkd.parents.dto.response.ChildPaymentinfo;
@@ -24,5 +25,5 @@ public interface ParentService {
 
     TwoMonthPattern queryChildPattern(String childUuid, YearMonth yearMonth);
 
-
+    AutoTransferAmountResponse getAutoTransferAmount(String parentUuid);
 }

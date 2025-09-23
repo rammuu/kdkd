@@ -9,4 +9,6 @@ public interface CustomAutoTransferRepository {
         java.time.LocalTime transferTime);
 
     List<AutoTransfer> findAllByRelationUuidOrderByTime(String relationUuid);
+
+    Long sumByParentUuid(String parentUuid);
 }
