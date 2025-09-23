@@ -28,4 +28,7 @@ public interface UserService {
     UserResponse updateMyProfile(String userUuid, UserUpdateRequest req);
 
     String updateMyProfileImage(String userUuid, MultipartFile file);
+
+    void deleteMyAccount(String userUuid, String providerName, String providerAccessToken);
+
 }

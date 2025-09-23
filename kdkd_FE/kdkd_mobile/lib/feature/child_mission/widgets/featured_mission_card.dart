@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
 import 'package:kdkd_mobile/feature/parent_mission/models/mission_model.dart';
@@ -79,7 +80,7 @@ class FeaturedMissionCard extends StatelessWidget {
             child: Align(
               alignment: Alignment.centerRight,
               child: Text(
-                "+ ${featureMission.reward} 원",
+                "+ ${NumberFormat('#,###').format(featureMission.reward)} 원",
                 style: AppFonts.displaySmall,
               ),
             ),

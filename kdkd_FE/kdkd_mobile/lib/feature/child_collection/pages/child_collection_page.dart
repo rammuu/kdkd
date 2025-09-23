@@ -235,7 +235,7 @@ class _ChildCollectionPageState extends ConsumerState<ChildCollectionPage> {
                         final collection = collections[itemIndex];
                         return CollectionBoxItem(
                           onTap: () {
-                            context.push(AppRoutes.childCollectionDetail);
+                            context.push(AppRoutes.childCollectionDetail, extra: collection.boxUuid);
                           },
                           name: collection.boxName,
                           price: collection.target,
@@ -244,6 +244,7 @@ class _ChildCollectionPageState extends ConsumerState<ChildCollectionPage> {
                               'assets/images/collection.png',
                           isHorizontal: false,
                           showProgress: true,
+                          remain: collection.remain,
                         );
                       }
                       return const SizedBox(height: 16); // Separator

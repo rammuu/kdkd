@@ -5,6 +5,8 @@ class AccountFormState {
   final bool isLoading;
   final String? error;
   final bool isRegistered;
+  final bool isOneWonSent;
+  final String authCode;
 
   const AccountFormState({
     this.bank = '',
@@ -13,6 +15,8 @@ class AccountFormState {
     this.isLoading = false,
     this.error,
     this.isRegistered = false,
+    this.isOneWonSent = false,
+    this.authCode = '',
   });
 
   AccountFormState copyWith({
@@ -22,6 +26,8 @@ class AccountFormState {
     bool? isLoading,
     String? error,
     bool? isRegistered,
+    bool? isOneWonSent,
+    String? authCode,
   }) {
     return AccountFormState(
       bank: bank ?? this.bank,
@@ -30,6 +36,8 @@ class AccountFormState {
       isLoading: isLoading ?? this.isLoading,
       error: error,
       isRegistered: isRegistered ?? this.isRegistered,
+      isOneWonSent: isOneWonSent ?? this.isOneWonSent,
+      authCode: authCode ?? this.authCode,
     );
   }
 
@@ -47,6 +55,8 @@ class AccountFormState {
         'isLoading: $isLoading, '
         'error: $error, '
         'isRegistered: $isRegistered, '
+        'isOneWonSent: $isOneWonSent, '
+        'authCode: $authCode, '
         'isValid: $isValid'
         ')';
   }

@@ -37,9 +37,6 @@ public class BankServiceImpl implements BankService {
     @Value("${SSAFY_API_KEY}")
     private String apiKey;
 
-    // 🔸 환경변수 userKey 제거
-    // @Value("${SSAFY_USER_KEY}") private String userKey;  // ❌ 삭제
-
     @Value("${SSAFY_DEMAND_DEPOSIT_CREATE_PATH}")
     private String createDepositPath;
 
@@ -84,7 +81,6 @@ public class BankServiceImpl implements BankService {
             .orElseThrow(() -> new IllegalArgumentException("ssafy_user_key not found for userUuid=" + userUuid));
     }
 
-    // ===== 이미 userUuid 적용되어 있던 두 메서드(참고) =====
     @Override
     public ResponseEnvelope<OpenAccountAuthRec> openAccountAuth(String accountNo, String userUuid) {
         String ssafyUserKey = getSsafyUserKeyOrThrow(userUuid);
