@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:kdkd_mobile/common/appbar/custom_app_bar.dart';
 import 'package:kdkd_mobile/common/modal/custom_bottom_modal.dart';
 import 'package:kdkd_mobile/common/text_field/custom_text_field_with_label.dart';
@@ -145,6 +148,7 @@ class _ChildCollectionEditPageState
             ),
             const DottedLineSeparator(),
             SelectPictureWidget(
+              initialImageUrl: widget.collection.imageUrl,
               onImageSelected: (imagePath) {
                 setState(() {
                   _imageFilePath = imagePath;
@@ -284,13 +288,105 @@ class DottedLinePainter extends CustomPainter {
   bool shouldRepaint(CustomPainter oldDelegate) => false;
 }
 
-class SelectPictureWidget extends StatelessWidget {
+class SelectPictureWidget extends StatefulWidget {
   final Function(String?)? onImageSelected;
+  final String? initialImageUrl;
 
   const SelectPictureWidget({
     super.key,
     this.onImageSelected,
+    this.initialImageUrl,
   });
+
+  @override
+  State<SelectPictureWidget> createState() => _SelectPictureWidgetState();
+}
+
+class _SelectPictureWidgetState extends State<SelectPictureWidget> {
+  File? _selectedImage;
+  final ImagePicker _picker = ImagePicker();
+
+  Future<void> _pickImage() async {
+    try {
+      final XFile? image = await _picker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1024,
+        maxHeight: 1024,
+        imageQuality: 80,
+      );
+
+      if (image != null) {
+        setState(() {
+          _selectedImage = File(image.path);
+        });
+        widget.onImageSelected?.call(image.path);
+      }
+    } catch (e) {
+      print('이미지 선택 에러: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('이미지 선택 중 오류가 발생했습니다: $e')),
+        );
+      }
+    }
+  }
+
+  Widget _buildImageDisplay() {
+    if (_selectedImage != null) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: Image.file(
+          _selectedImage!,
+          width: double.infinity,
+          height: 120,
+          fit: BoxFit.cover,
+        ),
+      );
+    } else if (widget.initialImageUrl != null && widget.initialImageUrl!.isNotEmpty) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: Image.network(
+          widget.initialImageUrl!,
+          width: double.infinity,
+          height: 120,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) {
+            return _buildPlaceholder();
+          },
+        ),
+      );
+    } else {
+      return _buildPlaceholder();
+    }
+  }
+
+  Widget _buildPlaceholder() {
+    return Container(
+      width: double.infinity,
+      height: 120,
+      decoration: BoxDecoration(
+        border: Border.all(color: AppColors.grayLight),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.camera_alt_outlined,
+            size: 32,
+            color: AppColors.grayMedium,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '사진을 추가해보세요',
+            style: AppFonts.bodyMedium.copyWith(
+              color: AppColors.grayMedium,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -304,38 +400,34 @@ class SelectPictureWidget extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        Container(
-          width: double.infinity,
-          height: 120,
-          decoration: BoxDecoration(
-            border: Border.all(color: AppColors.grayLight),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: InkWell(
-            onTap: () {
-              // 이미지 선택 로직 구현
-              // 예시로 null 전달
-              onImageSelected?.call(null);
-            },
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+        InkWell(
+          onTap: _pickImage,
+          child: _buildImageDisplay(),
+        ),
+        if (_selectedImage != null || widget.initialImageUrl != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Row(
               children: [
-                Icon(
-                  Icons.camera_alt_outlined,
-                  size: 32,
-                  color: AppColors.grayMedium,
+                TextButton.icon(
+                  onPressed: _pickImage,
+                  icon: const Icon(Icons.edit, size: 16),
+                  label: const Text('변경'),
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  '사진을 추가해보세요',
-                  style: AppFonts.bodyMedium.copyWith(
-                    color: AppColors.grayMedium,
-                  ),
+                const SizedBox(width: 8),
+                TextButton.icon(
+                  onPressed: () {
+                    setState(() {
+                      _selectedImage = null;
+                    });
+                    widget.onImageSelected?.call(null);
+                  },
+                  icon: const Icon(Icons.delete, size: 16),
+                  label: const Text('삭제'),
                 ),
               ],
             ),
           ),
-        ),
       ],
     );
   }

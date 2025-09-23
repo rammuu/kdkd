@@ -13,6 +13,33 @@ class CollectionApi {
 
   CollectionApi(this.dio);
 
+  /// 모으기 상자 상세 조회
+  ///
+  /// [boxUuid] 조회할 상자의 UUID
+  ///
+  /// Returns [CollectionModel] 모으기 상자 상세 정보
+  Future<CollectionModel> getCollectionDetail(String boxUuid) async {
+    try {
+      print('🔍 모으기 상자 상세 조회 API 호출');
+      print('🔍 엔드포인트: /children/boxes/$boxUuid');
+      print('🔍 현재 시간: ${DateTime.now()}');
+
+      final response = await dio.get('/children/boxes/$boxUuid');
+
+      print('🔍 API 응답 상태코드: ${response.statusCode}');
+      print('🔍 API 응답 데이터: ${response.data}');
+
+      final collection = CollectionModel.fromJson(response.data as Map<String, dynamic>);
+
+      print('🔍 파싱된 CollectionModel: ${collection.boxName} - ${collection.status.value}');
+
+      return collection;
+    } catch (e) {
+      print('🔍 모으기 상자 상세 조회 API 에러: $e');
+      rethrow;
+    }
+  }
+
   /// 모으기 상자 목록 조회
   ///
   /// [boxStatus] 필터링할 상태 (IN_PROGRESS, SUCCESS) - 선택사항
@@ -100,10 +127,12 @@ class CollectionApi {
           ),
       });
 
+      // FormData 요청에서는 contentType을 명시적으로 제거
+      final tempOptions = Options()..contentType = null;
       final response = await dio.post(
         '/children/boxes',
         data: formData,
-        // Content-Type은 Dio가 멀티파트로 자동 설정
+        options: tempOptions,
       );
 
       print('🔍 상태: ${response.statusCode}');
@@ -153,9 +182,12 @@ class CollectionApi {
           ),
       });
 
+      // FormData 요청에서는 contentType을 명시적으로 제거
+      final tempOptions = Options()..contentType = null;
       final response = await dio.put(
         '/children/boxes/$boxUuid',
         data: formData,
+        options: tempOptions,
       );
 
       print('🔍 상태: ${response.statusCode}');

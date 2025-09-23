@@ -13,6 +13,56 @@ class CollectionDetailHeader extends StatelessWidget {
     this.onPressCancel,
   });
 
+  String _formatCurrency(int amount) {
+    final formatter = NumberFormat('#,###');
+    return '${formatter.format(amount)}원';
+  }
+
+  Widget _buildImage(String imagePath) {
+    if (imagePath.startsWith('http')) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: Image.network(
+          imagePath,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) {
+            return Icon(
+              Icons.image_not_supported,
+              size: 50,
+              color: Colors.grey,
+            );
+          },
+          loadingBuilder: (context, child, loadingProgress) {
+            if (loadingProgress == null) return child;
+            return Center(
+              child: CircularProgressIndicator(
+                value: loadingProgress.expectedTotalBytes != null
+                    ? loadingProgress.cumulativeBytesLoaded /
+                        loadingProgress.expectedTotalBytes!
+                    : null,
+              ),
+            );
+          },
+        ),
+      );
+    } else {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: Image.asset(
+          imagePath,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) {
+            return Icon(
+              Icons.image_not_supported,
+              size: 50,
+              color: Colors.grey,
+            );
+          },
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final name = collectionItem['name'] as String;
@@ -20,8 +70,8 @@ class CollectionDetailHeader extends StatelessWidget {
     final saved = collectionItem['saved'] as int;
     final image = collectionItem['image'] as String;
     final endDate = collectionItem['endDate'] as DateTime;
-    final progress = saved / price;
-    final remaining = price - saved;
+    final remaining = collectionItem['remaining'] as int? ?? (price - saved);
+    final progress = saved / (saved + remaining); // 전체 목표 대비 진행률
 
     return Column(
       children: [
@@ -43,7 +93,7 @@ class CollectionDetailHeader extends StatelessWidget {
                     ),
                     height: 90,
                     width: 90,
-                    child: Image.asset(image),
+                    child: _buildImage(image),
                   ),
                   SizedBox(
                     width: 16,
@@ -94,7 +144,7 @@ class CollectionDetailHeader extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          '남은 금액 :  40,000원!',
+                          '남은 금액 : ${_formatCurrency(remaining)}!',
                           style: const TextStyle(
                             color: AppColors.white,
                             fontSize: 20,
@@ -108,7 +158,7 @@ class CollectionDetailHeader extends StatelessWidget {
                 ],
               ),
               Spacer(),
-              CustomProgressBar(value: .5),
+              CustomProgressBar(value: progress),
             ],
           ),
         ),
@@ -135,7 +185,7 @@ class CollectionDetailHeader extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    '$price원',
+                    _formatCurrency(price),
                     style: const TextStyle(
                       color: AppColors.primary,
                       fontSize: 24,
@@ -144,13 +194,6 @@ class CollectionDetailHeader extends StatelessWidget {
                     ),
                   ),
                 ],
-              ),
-              SizedBox(
-                width: double.infinity,
-                child: CustomButtonRoundBasic(
-                  color: AppColors.mint,
-                  text: '추가입금',
-                ),
               ),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,

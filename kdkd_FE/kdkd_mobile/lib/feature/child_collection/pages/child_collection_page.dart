@@ -235,7 +235,7 @@ class _ChildCollectionPageState extends ConsumerState<ChildCollectionPage> {
                         final collection = collections[itemIndex];
                         return CollectionBoxItem(
                           onTap: () {
-                            context.push(AppRoutes.childCollectionDetail);
+                            context.push(AppRoutes.childCollectionDetail, extra: collection.boxUuid);
                           },
                           name: collection.boxName,
                           price: collection.target,

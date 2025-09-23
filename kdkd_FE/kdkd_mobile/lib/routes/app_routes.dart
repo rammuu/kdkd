@@ -5,6 +5,8 @@ import 'package:kdkd_mobile/feature/auth/pages/sign_up_step_1_page.dart';
 import 'package:kdkd_mobile/feature/auth/pages/sign_up_step_2_page.dart';
 import 'package:kdkd_mobile/feature/auth/pages/sign_up_step_3_page.dart';
 import 'package:kdkd_mobile/feature/child_collection/pages/child_collection_detail_page.dart';
+import 'package:kdkd_mobile/feature/child_collection/pages/child_collection_edit_page.dart';
+import 'package:kdkd_mobile/feature/child_collection/models/collection_model.dart';
 import 'package:kdkd_mobile/feature/child_loan/pages/child_loan_page.dart';
 import 'package:kdkd_mobile/feature/child_main/pages/child_main_history_page.dart';
 import 'package:kdkd_mobile/feature/child_main/pages/child_register_parent.dart';
@@ -48,6 +50,7 @@ class AppRoutes {
 
   static const childMainHistory = '/child/history';
   static const childCollectionDetail = '/child/collection/detail';
+  static const childCollectionEdit = '/child/collection/edit';
   static const childLoanPage = '/child/loan';
   static const childRegisterParent = '/child/register-parent';
 
@@ -223,7 +226,18 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: AppRoutes.childCollectionDetail,
       pageBuilder: (context, state) => _slidePage(
-        child: const ChildCollectionDetailPage(),
+        child: ChildCollectionDetailPage(
+          boxUuid: state.extra as String?,
+        ),
+        key: state.pageKey,
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.childCollectionEdit,
+      pageBuilder: (context, state) => _slidePage(
+        child: ChildCollectionEditPage(
+          collection: state.extra as CollectionModel,
+        ),
         key: state.pageKey,
       ),
     ),

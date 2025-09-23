@@ -3,7 +3,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kdkd_mobile/routes/app_routes.dart';
 
-enum AppBarActionType { notification, setting, none }
+enum AppBarActionType { notification, setting, edit, none }
 
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   const CustomAppBar({
@@ -13,6 +13,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.isLogo = false,
     this.actionType = AppBarActionType.notification,
     this.centerTitle = true,
+    this.onActionPressed,
   });
 
   /// 뒤로가기 버튼 사용 여부
@@ -29,6 +30,9 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   /// 타이틀 가운데 정렬 여부
   final bool centerTitle;
+
+  /// 액션 버튼 클릭 시 호출될 콜백
+  final VoidCallback? onActionPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -78,6 +82,17 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
             onPressed: () {
               context.push(AppRoutes.setting);
             },
+          ),
+        );
+        break;
+      case AppBarActionType.edit:
+        appBarActions.add(
+          IconButton(
+            icon: const Icon(
+              Icons.edit,
+              size: 24,
+            ),
+            onPressed: onActionPressed,
           ),
         );
         break;
