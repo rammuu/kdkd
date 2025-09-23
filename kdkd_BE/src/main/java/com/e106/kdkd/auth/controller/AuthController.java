@@ -240,10 +240,7 @@ public class AuthController {
                 .body(Map.of("error", "refreshToken_required_or_all=true"));
         }
         refreshTokenService.deleteByRawToken(rawRefresh, principal.userUuid());
-        
+
         return ResponseEntity.ok(Map.of("msg", "logged_out"));
     }
-
 }
-
-
