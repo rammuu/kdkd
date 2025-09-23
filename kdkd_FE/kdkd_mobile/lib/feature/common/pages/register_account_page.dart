@@ -155,7 +155,7 @@ class _RegisterAccountPageState extends ConsumerState<RegisterAccountPage> {
                     child: CustomTextFieldWithLabel(
                       title: "인증코드",
                       value: account.authCode,
-                      keyboardType: TextInputType.number,
+                      keyboardType: TextInputType.text,
                       onChanged: (value) {
                         ref.read(accountFormProvider.notifier).setAuthCode(value);
                       },

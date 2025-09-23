@@ -132,10 +132,11 @@ class AccountRepository {
   }
 
   /// 1원 송금 인증
+  /// !! TODO 인증 확인 해야함 자동으로 되게
   Future<void> oneWonSendVerification(String accountNo, String authCode) async {
     try {
       await _dio.post(
-        'accounts/one-won-send',
+        'accounts/one-won-verification',
         queryParameters: {
           "accountNo": accountNo,
           "authCode": authCode,

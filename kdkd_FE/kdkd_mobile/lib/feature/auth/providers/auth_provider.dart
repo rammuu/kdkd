@@ -19,17 +19,26 @@ class AuthController extends StateNotifier<UiState<AuthModel>> {
   AuthController(this.ref) : super(const Idle());
 
   Future<void> login(SocialType provider, BuildContext context) async {
-    state = const Loading();
     try {
+      // 로딩 상태를 나중에 설정하여 UI 응답성 향상
       final repo = ref.read(authApiProvider);
-      final fcm = ref.read(fcmApiProvider);
+
+      // 구글 로그인 창을 먼저 띄우고 나서 로딩 상태 설정
       final token = await repo.login(provider);
+
+      // 로그인 창이 뜬 후에 로딩 상태 설정
+      state = const Loading();
+
       if (token == null) {
         state = const Failure('로그인 실패 또는 취소');
       } else {
         state = Success(token);
 
-        fcm.registerFcm();
+        // FCM 등록을 비동기로 처리하여 UI 블로킹 방지
+        final fcm = ref.read(fcmApiProvider);
+        fcm.registerFcm().catchError((e) {
+          print('FCM 등록 실패: $e');
+        });
 
         if (token is ExistingUserAuth) {
           // 기존 유저 → 프로필 정보를 가져와서 부모/자녀 확인 후 라우팅
