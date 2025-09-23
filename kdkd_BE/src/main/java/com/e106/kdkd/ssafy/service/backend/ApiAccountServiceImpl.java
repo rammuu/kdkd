@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 
@@ -153,6 +154,7 @@ public class ApiAccountServiceImpl implements ApiAccountService {
         }
     }
 
+    @Transactional
     @Override
     public void CustomAccountTransfer(Account withdrawalAccount,
         Account depositAccount, Long amount, String userKey,
