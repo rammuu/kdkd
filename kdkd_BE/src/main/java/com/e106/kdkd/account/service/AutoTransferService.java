@@ -1,9 +1,9 @@
 package com.e106.kdkd.account.service;
 
-import com.e106.kdkd.account.dto.AutoTransferCreateRequest;
-import com.e106.kdkd.account.dto.AutoTransferDeleteRequest;
-import com.e106.kdkd.account.dto.AutoTransferListResponse;
-import com.e106.kdkd.account.dto.AutoTransferUpdateRequest;
+import com.e106.kdkd.account.dto.request.AutoTransferCreateRequest;
+import com.e106.kdkd.account.dto.request.AutoTransferDeleteRequest;
+import com.e106.kdkd.account.dto.request.AutoTransferUpdateRequest;
+import com.e106.kdkd.account.dto.respoonse.AutoTransferListResponse;
 
 public interface AutoTransferService {
 
