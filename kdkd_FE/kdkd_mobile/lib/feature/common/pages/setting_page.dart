@@ -60,20 +60,22 @@ class SettingPage extends ConsumerWidget {
                       context.push(AppRoutes.parentMainCreateCode);
                     },
                   ),
-                SettingItem(
-                  title: '자동이체 설정',
-                  onTap: () {
-                    context.push(AppRoutes.settingAutoDebit);
-                  },
-                ),
-                SettingItem(
-                  title: '대출하기',
-                  // 하단 모달
-                  onTap: () {
-                    context.push(AppRoutes.childLoanPage);
-                  },
-                  desc: '매월 15일',
-                ),
+                if (data.r == role.PARENT)
+                  SettingItem(
+                    title: '자동이체 설정',
+                    onTap: () {
+                      context.push(AppRoutes.settingAutoDebit);
+                    },
+                  ),
+                if (data.r == role.CHILD)
+                  SettingItem(
+                    title: '대출하기',
+                    // 하단 모달
+                    onTap: () {
+                      context.push(AppRoutes.childLoanPage);
+                    },
+                    desc: '매월 15일',
+                  ),
               ],
             ),
             _SettingCategory(
