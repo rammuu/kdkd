@@ -113,16 +113,13 @@ public class ParentController {
         return ResponseEntity.ok("OK");
     }
 
-    //    @PostMapping("/children/{childUuid}")
-//    @Operation(summary = "자녀 등록 API")
-//    public ResponseEntity<String> registerChild(
-//        @PathVariable String childUuid
-//    ) {
-//        log.debug("자녀 등록");
-//        parentService.registerChild(parentUuid, childUuid);
-//
-//        return ResponseEntity.ok("자녀 등록에 성공했습니다.");
-//    }
+    @GetMapping("/parents/auto-transfer")
+    @Operation(summary = "자녀 용돈 자동이체 총액 조회")
+    public ResponseEntity<?> getAutoTransferAmount(
+        @AuthenticationPrincipal CustomPrincipal principal) {
+        String parentUuid = principal.userUuid();
 
+        return ResponseEntity.ok(parentService.getAutoTransferAmount(parentUuid));
+    }
 
 }

@@ -2,13 +2,16 @@ package com.e106.kdkd.parents.service;
 
 import com.e106.kdkd.account.repository.AccountItemRepository;
 import com.e106.kdkd.account.repository.AccountRepository;
+import com.e106.kdkd.account.repository.AutoTransferRepository;
 import com.e106.kdkd.global.common.entity.Account;
 import com.e106.kdkd.global.common.entity.AccountItem;
+import com.e106.kdkd.global.common.entity.AutoTransfer;
 import com.e106.kdkd.global.common.entity.ParentRelation;
 import com.e106.kdkd.global.common.entity.User;
 import com.e106.kdkd.global.exception.EntityAlreadyExistsException;
 import com.e106.kdkd.global.exception.ResourceNotFoundException;
 import com.e106.kdkd.global.exception.UserNotFoundException;
+import com.e106.kdkd.parents.dto.response.AutoTransferAmountResponse;
 import com.e106.kdkd.parents.dto.response.ChildAccount;
 import com.e106.kdkd.parents.dto.response.ChildPattern;
 import com.e106.kdkd.parents.dto.response.ChildPaymentDetail;
@@ -25,6 +28,7 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -36,6 +40,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 public class ParentServiceImpl implements ParentService {
 
+    private final AutoTransferRepository autoTransferRepository;
     private final ParentRelationRepository parentRelationRepository;
     private final UserRepository userRepository;
     private final AccountRepository accountRepository;
@@ -183,6 +188,25 @@ public class ParentServiceImpl implements ParentService {
 
         TwoMonthPattern twoMonthPattern = new TwoMonthPattern(lastPattern, thisPattern, summary);
         return twoMonthPattern;
+    }
+
+    @Override
+    public AutoTransferAmountResponse getAutoTransferAmount(String parentUuid) {
+        List<ParentRelation> relations = parentRelationRepository.findAllByParent_UserUuid(
+            parentUuid);
+
+        Long total = 0L;
+        for (ParentRelation parentRelation : relations) {
+            Optional<AutoTransfer> autoTransfer = autoTransferRepository.findByRelation_RelationUuid(
+                parentRelation.getRelationUuid());
+            if (autoTransfer.isPresent()) {
+                total += autoTransfer.get().getAmount();
+            }
+        }
+
+        return AutoTransferAmountResponse.builder()
+            .totalAmount(total)
+            .build();
     }
 
     public Integer calculateRemainAmount(String strNumber, Integer value) {
