@@ -34,7 +34,7 @@ public class CharacterServiceImpl implements CharacterService {
 
         long levelsGained = Math.floorDiv(total, MAX_EXPERIENCE);
 
-        int newExp = (int) Math.floorMod(total, MAX_EXPERIENCE);
+        int newExp = Math.floorMod(total, MAX_EXPERIENCE);
         int newLevel = character.getLevel() + (int) levelsGained;
 
         character.setExperience(newExp);
