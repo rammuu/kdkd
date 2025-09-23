@@ -33,26 +33,29 @@ class _SettingAutoDebitPageState extends ConsumerState<SettingAutoDebitPage> {
   Widget build(BuildContext context) {
     final autoDebitListState = ref.watch(autoDebitListProvider);
 
-    return Scaffold(
-      appBar: CustomAppBar(
-        title: "자동이체 설정",
-        useBackspace: true,
-        actionType: AppBarActionType.none,
-      ),
-      body: Stack(
-        children: [
-          // 자동이체 리스트 표시
-          _buildAutoDebitList(autoDebitListState),
+    return SafeArea(
+      top: false,
+      child: Scaffold(
+        appBar: CustomAppBar(
+          title: "자동이체 설정",
+          useBackspace: true,
+          actionType: AppBarActionType.none,
+        ),
+        body: Stack(
+          children: [
+            // 자동이체 리스트 표시
+            _buildAutoDebitList(autoDebitListState),
 
-          // 추가 버튼
-          Positioned(
-            bottom: 36.0,
-            right: 36.0,
-            child: CustomButtonAdd(
-              onPressed: () => _showAddAutoDebitModal(),
+            // 추가 버튼
+            Positioned(
+              bottom: 36.0,
+              right: 36.0,
+              child: CustomButtonAdd(
+                onPressed: () => _showAddAutoDebitModal(),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -3,12 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kdkd_mobile/common/appbar/custom_app_bar.dart';
-import 'package:kdkd_mobile/common/modal/custom_popup_modal.dart';
 import 'package:kdkd_mobile/common/state/ui_state.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
 import 'package:kdkd_mobile/feature/auth/models/profile_model.dart';
 import 'package:kdkd_mobile/feature/auth/providers/profile_provider.dart';
+import 'package:kdkd_mobile/feature/common/widgets/setting_logout.dart';
+import 'package:kdkd_mobile/feature/common/widgets/setting_signout.dart';
 import 'package:kdkd_mobile/routes/app_routes.dart';
 
 enum SettingItemType { arrow, toggle }
@@ -76,76 +77,26 @@ class SettingPage extends ConsumerWidget {
                     },
                     desc: '매월 15일',
                   ),
-              ],
-            ),
-            _SettingCategory(
-              category: '일반',
-              items: [
-                SettingItem(
-                  // 토글로 관리
-                  title: '알림',
-                  onTap: () {},
-                ),
-                SettingItem(
-                  title: '서비스 약관',
-                  onTap: () {
-                    // 네비게이션
-                  },
-                ),
-              ],
-            ),
-            _SettingCategory(
-              category: '계정',
-              items: [
-                SettingItem(
-                  title: '프로필 수정',
-                  onTap: () {
-                    // 네비게이션
-                  },
-                ),
-                SettingItem(
-                  title: '로그아웃',
-                  onTap: () {
-                    // 팝업 모달
-                    CustomPopupModal.show(
-                      context: context,
-                      child: const Text('로그아웃 하시겠습니까?'),
-                      onConfirm: () {
-                        Navigator.pop(context); // Close the modal
-                        // TODO: Implement logout logic
-                      },
-                      confirmText: '로그아웃',
-                    );
-                  },
-                ),
-                SettingItem(
-                  title: '회원 탈퇴',
-                  onTap: () {
-                    // 팝업 모달
-                    CustomPopupModal.show(
-                      context: context,
-                      child: const Text('정말로 회원 탈퇴를 하시겠습니까? 모든 데이터가 삭제됩니다.'),
-                      onConfirm: () {
-                        Navigator.pop(context); // Close the modal
-                        // TODO: Implement account withdrawal logic
-                      },
-                      confirmText: '탈퇴하기',
-                      buttonType: Colors.red, // Use red for destructive action
-                    );
-                  },
-                ),
                 SettingItem(
                   title: 'QR Scanner',
                   onTap: () {
                     context.push(AppRoutes.qrScnnerPage);
                   },
                 ),
-                SettingItem(
-                  title: '키덕이키우기',
-                  onTap: () {
-                    context.push(AppRoutes.characterDisplay);
-                  },
-                ),
+                if (data.r == role.CHILD)
+                  SettingItem(
+                    title: '키덕이키우기',
+                    onTap: () {
+                      context.push(AppRoutes.characterDisplay);
+                    },
+                  ),
+              ],
+            ),
+            _SettingCategory(
+              category: '계정',
+              items: [
+                SettingLogout(context: context, ref: ref),
+                SettingSignout(context: context, ref: ref),
               ],
             ),
           ],
