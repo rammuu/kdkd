@@ -1,4 +1,4 @@
-package com.e106.kdkd.account.dto;
+package com.e106.kdkd.account.dto.request;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
