@@ -3,8 +3,7 @@ import 'package:kdkd_mobile/common/state/ui_state.dart';
 import 'package:kdkd_mobile/feature/auth/models/profile_model.dart';
 import 'package:kdkd_mobile/feature/auth/repositories/profile_api.dart';
 
-final profileProvider =
-    StateNotifierProvider<ProfileController, UiState<Profile>>(
+final profileProvider = StateNotifierProvider<ProfileController, UiState<Profile>>(
   (ref) => ProfileController(ref),
 );
 

@@ -14,7 +14,7 @@ class PayApi {
   }) async {
     try {
       await _dio.post(
-        '/allowances/send',
+        'tagging/transfer',
         data: {
           'childUuid': childUuid,
           'amount': amount,

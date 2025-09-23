@@ -1,13 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kdkd_mobile/common/state/ui_state.dart';
+import 'package:kdkd_mobile/feature/parent_common/providers/child_accounts_provider.dart';
 import 'package:kdkd_mobile/feature/pay/repositories/pay_api.dart';
 
 class PayNotifier extends StateNotifier<UiState<bool>> {
   final PayApi _payApi;
+  final ChildAccountsController childAccountProvider;
 
-  PayNotifier(this._payApi) : super(const Idle());
+  PayNotifier(this._payApi, this.childAccountProvider) : super(const Idle());
 
-  /// ©È ¡
   Future<bool> sendAllowance({
     required String childUuid,
     required int amount,
@@ -21,10 +22,11 @@ class PayNotifier extends StateNotifier<UiState<bool>> {
       );
 
       if (success) {
+        childAccountProvider.fetchChildAccounts();
         state = const Success(true);
         return true;
       } else {
-        state = const Failure("©È ¡Ð ä(ˆµÈä");
+        state = const Failure("ì „ì†¡ ì‹¤íŒ¨");
         return false;
       }
     } catch (e) {
@@ -40,5 +42,9 @@ class PayNotifier extends StateNotifier<UiState<bool>> {
 
 final payProvider = StateNotifierProvider<PayNotifier, UiState<bool>>((ref) {
   final payApi = ref.watch(payApiProvider);
-  return PayNotifier(payApi);
+  final childAccountProvider = ref.read(childAccountsProvider.notifier);
+  return PayNotifier(
+    payApi,
+    childAccountProvider,
+  );
 });
