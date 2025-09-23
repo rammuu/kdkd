@@ -6,6 +6,7 @@ import com.e106.kdkd.boxes.dto.response.SaveBoxInfo;
 import com.e106.kdkd.boxes.dto.response.SaveBoxItemInfo;
 import com.e106.kdkd.boxes.repository.SaveBoxItemRepository;
 import com.e106.kdkd.boxes.repository.SaveBoxRepository;
+import com.e106.kdkd.character.service.CharacterService;
 import com.e106.kdkd.children.dto.request.AutoDistributionRequest;
 import com.e106.kdkd.children.dto.request.AutoDistributionRequestItem;
 import com.e106.kdkd.global.common.entity.SaveBox;
@@ -33,6 +34,7 @@ import org.springframework.web.multipart.MultipartFile;
 @Slf4j
 public class SaveBoxServiceImpl implements SaveBoxService {
 
+    private final CharacterService characterService;
     private final UserRepository userRepository;
     private final SaveBoxRepository saveBoxRepository;
     private final S3Service s3Service;
@@ -165,6 +167,17 @@ public class SaveBoxServiceImpl implements SaveBoxService {
 
         //saveBox success처리 더티체크 업데이트
         saveBox.successUpdateAply(saveBox);
+
+        log.debug("경험치 부여");
+        double scale = 15.0;
+        int expAmount = (int) Math.floor(scale * Math.sqrt(saveBox.getTarget())); // 경험치 계산
+        if (expAmount < 150) {
+            expAmount = 150;
+        } else if (expAmount > 5000) {
+            expAmount = 5000;
+        }
+
+        characterService.giveExperience(childUuid, expAmount);
     }
 
     @Transactional
