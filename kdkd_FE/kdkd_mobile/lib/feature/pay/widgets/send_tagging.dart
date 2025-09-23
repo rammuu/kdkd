@@ -3,18 +3,21 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_reactive_ble/flutter_reactive_ble.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kdkd_mobile/common/text_field/custom_text_field.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
+import 'package:kdkd_mobile/feature/parent_common/providers/child_accounts_provider.dart';
+import 'package:kdkd_mobile/feature/pay/providers/pay_provider.dart';
 
-class SendTagging extends StatefulWidget {
+class SendTagging extends ConsumerStatefulWidget {
   const SendTagging({super.key});
 
   @override
-  State<SendTagging> createState() => _SendTaggingState();
+  ConsumerState<SendTagging> createState() => _SendTaggingState();
 }
 
-class _SendTaggingState extends State<SendTagging> {
+class _SendTaggingState extends ConsumerState<SendTagging> {
   final _ble = FlutterReactiveBle();
   final TextEditingController _amountController = TextEditingController();
 
@@ -42,8 +45,6 @@ class _SendTaggingState extends State<SendTagging> {
       return;
     }
 
-    debugPrint("🔍 BLE 스캔 시작! 서비스 UUID: $_serviceUuid");
-
     setState(() {
       _isScanning = true;
       _remainingSeconds = 60;
@@ -60,13 +61,9 @@ class _SendTaggingState extends State<SendTagging> {
     });
 
     _scanSub = _ble.scanForDevices(withServices: [Uuid.parse(_serviceUuid)]).listen((device) {
-      debugPrint("📱 기기 발견! ID: ${device.id}, RSSI: ${device.rssi}, Name: ${device.name}");
       if (device.rssi > rssiThreshold) {
-        debugPrint("✅ RSSI 조건 만족! 다이얼로그 표시");
         _stopScan();
-        _showConfirmDialog(device);
-      } else {
-        debugPrint("❌ RSSI 너무 약함 (${device.rssi} > $rssiThreshold 필요)");
+        _confirmScan(device);
       }
     });
   }
@@ -79,8 +76,7 @@ class _SendTaggingState extends State<SendTagging> {
     });
   }
 
-  void _showConfirmDialog(DiscoveredDevice device) {
-    // manufacturerData에서 kdkd 앱 정보와 자녀 UUID 추출
+  void _confirmScan(DiscoveredDevice device) {
     final manufacturerData = _parseManufacturerData(device.manufacturerData);
 
     if (!manufacturerData['isKdkdApp']) {
@@ -90,53 +86,44 @@ class _SendTaggingState extends State<SendTagging> {
       return;
     }
 
-    final childUuid = manufacturerData['childUuid'] ?? "알 수 없음";
-    final userName = manufacturerData['userName'] ?? "익명";
+    final childUuid = manufacturerData['childUuid'];
+    if (childUuid == null || childUuid.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("자녀 정보를 확인할 수 없습니다.")),
+      );
+      return;
+    }
 
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text("수신자 확인"),
-        content: Text("받는 사람: $userName\n자녀 UUID: $childUuid\n송금하시겠습니까?"),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-              _stopScan();
-            },
-            child: const Text("취소"),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(context);
-              _sendMoney(device.id);
-            },
-            child: const Text("전송"),
-          ),
-        ],
-      ),
-    );
+    final childAccountsController = ref.read(childAccountsProvider.notifier);
+    final childAccount = childAccountsController.getAccountByChildUuid(childUuid);
+
+    if (childAccount == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("등록되지 않은 자녀입니다.")),
+      );
+      return;
+    }
+
+    _sendMoneyToChild(childUuid, childAccount.childName);
   }
 
-  /// manufacturerData 파싱 함수
-  /// 예상 데이터 형식: "kdkd|자녀UUID|사용자명"
   Map<String, dynamic> _parseManufacturerData(List<int> data) {
-    debugPrint("🔍 받은 manufacturerData: $data");
-
     if (data.isEmpty) {
-      debugPrint("❌ manufacturerData가 비어있음");
       return {'isKdkdApp': false};
     }
 
     try {
-      final dataString = utf8.decode(data);
-      debugPrint("📝 변환된 문자열: '$dataString'");
+      final actualData = data.length > 2 ? data.sublist(2) : data;
+
+      String dataString;
+      try {
+        dataString = utf8.decode(actualData);
+      } catch (e) {
+        dataString = String.fromCharCodes(actualData);
+      }
 
       final parts = dataString.split('|');
-      debugPrint("🔧 분할된 데이터: $parts");
-
       final isKdkdApp = parts.isNotEmpty && parts[0] == 'kdkd';
-      debugPrint("✅ KDKD 앱 여부: $isKdkdApp (첫번째 부분: '${parts.isNotEmpty ? parts[0] : 'empty'}')");
 
       return {
         'isKdkdApp': isKdkdApp,
@@ -144,17 +131,49 @@ class _SendTaggingState extends State<SendTagging> {
         'userName': parts.length > 2 ? parts[2] : null,
       };
     } catch (e) {
-      debugPrint("❌ 파싱 에러: $e");
       return {'isKdkdApp': false};
     }
   }
 
-  void _sendMoney(String receiverId) {
-    final amount = _amountController.text;
-    debugPrint("💸 $amount 원 송금 → $receiverId");
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text("$amount 원 송금 완료!")),
-    );
+  Future<void> _sendMoneyToChild(String childUuid, String childName) async {
+    final amountText = _amountController.text.trim();
+    if (amountText.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("송금할 금액을 입력해주세요.")),
+      );
+      return;
+    }
+
+    final amount = int.tryParse(amountText);
+    if (amount == null || amount <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("올바른 금액을 입력해주세요.")),
+      );
+      return;
+    }
+
+    try {
+      final success = await ref.read(payProvider.notifier).sendAllowance(
+            childUuid: childUuid,
+            amount: amount,
+          );
+
+      if (success) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("$childName님에게 $amount원 송금이 완료되었습니다!")),
+        );
+        _amountController.clear();
+        _stopScan();
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("송금에 실패했습니다. 다시 시도해주세요.")),
+        );
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("송금 실패: ${e.toString()}")),
+      );
+    }
   }
 
   @override

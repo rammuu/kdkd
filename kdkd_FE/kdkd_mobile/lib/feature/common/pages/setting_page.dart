@@ -40,6 +40,12 @@ class SettingPage extends StatelessWidget {
             category: '기능',
             items: [
               SettingItem(
+                title: '부모 코드 생성',
+                onTap: () {
+                  context.push(AppRoutes.parentMainCreateCode);
+                },
+              ),
+              SettingItem(
                 title: '자동이체 설정',
                 onTap: () {
                   context.push(AppRoutes.settingAutoDebit);
