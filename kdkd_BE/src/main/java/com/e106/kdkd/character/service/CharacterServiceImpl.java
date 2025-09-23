@@ -28,10 +28,6 @@ public class CharacterServiceImpl implements CharacterService {
         long currentExp = character.getExperience();
         long total = currentExp + expAmount;
 
-        if (total < 0) {
-            total = 0;
-        }
-
         long levelsGained = Math.floorDiv(total, MAX_EXPERIENCE);
 
         int newExp = Math.floorMod(total, MAX_EXPERIENCE);

@@ -2,6 +2,7 @@ package com.e106.kdkd.missions.service;
 
 import com.e106.kdkd.account.repository.AccountRepository;
 import com.e106.kdkd.alert.repository.AlertRepository;
+import com.e106.kdkd.character.service.CharacterService;
 import com.e106.kdkd.global.common.entity.Account;
 import com.e106.kdkd.global.common.entity.Mission;
 import com.e106.kdkd.global.common.entity.ParentRelation;
@@ -28,6 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 public class MissionServiceImpl implements MissionService {
 
+    private final CharacterService characterService;
     private final ParentRelationRepository parentRelationRepository;
     private final MissionRepository missionRepository;
     private final UserRepository userRepository;
@@ -117,6 +119,16 @@ public class MissionServiceImpl implements MissionService {
             parent.getSsafyUserKey(), "(수시입출금) : 입금(미션 보상 금액 이체)"
             , "(수시입출금) : 출금(미션 보상 금액 이체)");
 
+        log.debug("경험치 부여");
+        double scale = 10.0;
+        int expAmount = (int) Math.floor(scale * Math.sqrt(mission.getReward())); // 경험치 계산
+        if (expAmount < 100) {
+            expAmount = 100;
+        } else if (expAmount > 2000) {
+            expAmount = 2000;
+        }
+
+        characterService.giveExperience(child.getUserUuid(), expAmount);
     }
 
     @Transactional
