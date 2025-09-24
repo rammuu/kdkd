@@ -143,7 +143,7 @@ class _ReceiveTaggingState extends ConsumerState<ReceiveTagging> {
       children: [
         Text(
           '용돈 받기',
-          style: AppFonts.headlineLarge.copyWith(color: AppColors.white),
+          style: AppFonts.headlineLarge.copyWith(color: AppColors.black),
         ),
         const SizedBox(height: 24),
         _isApproved
@@ -162,14 +162,14 @@ class _ReceiveTaggingState extends ConsumerState<ReceiveTagging> {
                   const SizedBox(height: 8),
                   Text(
                     '$_approvedAmount원',
-                    style: AppFonts.headlineMedium.copyWith(color: AppColors.white),
+                    style: AppFonts.headlineMedium.copyWith(color: AppColors.black),
                   ),
                 ],
               )
             : _isRequesting
                 ? Text(
                     '요청 중... ($_remainingSeconds초)',
-                    style: AppFonts.titleSmall.copyWith(color: AppColors.white),
+                    style: AppFonts.titleSmall.copyWith(color: AppColors.black),
                   )
                 : Column(
                     children: [
@@ -182,7 +182,7 @@ class _ReceiveTaggingState extends ConsumerState<ReceiveTagging> {
                         onPressed: _retryRequest,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.violet,
-                          foregroundColor: AppColors.white,
+                          foregroundColor: AppColors.black,
                         ),
                         child: const Text("재요청"),
                       ),

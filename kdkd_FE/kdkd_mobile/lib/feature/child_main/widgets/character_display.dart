@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kdkd_mobile/feature/child_main/repositories/character_api.dart';
 
 class CharacterDisplay extends ConsumerWidget {
   const CharacterDisplay({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.read(characterApiProvider).getCharacterData();
     return Scaffold(
       body: SafeArea(
         top: false,
@@ -89,14 +91,15 @@ class CharacterDisplay extends ConsumerWidget {
           fit: BoxFit.cover,
         ),
       ),
-      child: Column(
-        children: [
-          const Spacer(),
-          _buildStatusBar(context),
-          const Spacer(),
-          _buildBottomInteractionArea(context),
-          const Spacer(),
-        ],
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: MediaQuery.of(context).size.height * 0.01),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            _buildStatusBar(context),
+            _buildBottomInteractionArea(context),
+          ],
+        ),
       ),
     );
   }
@@ -134,8 +137,8 @@ class CharacterDisplay extends ConsumerWidget {
     return Container(
       margin: EdgeInsets.symmetric(horizontal: screenWidth * 0.04),
       padding: EdgeInsets.symmetric(
-        vertical: screenHeight * 0.015,
-        horizontal: screenWidth * 0.05,
+        vertical: screenHeight * 0.01,
+        horizontal: screenWidth * 0.03,
       ),
       decoration: BoxDecoration(
         color: const Color(0xFFF5F5DC),
@@ -155,7 +158,7 @@ class CharacterDisplay extends ConsumerWidget {
               ),
             ],
           ),
-          SizedBox(height: screenHeight * 0.015),
+          SizedBox(height: screenHeight * 0.01),
           _buildExperienceBar(context),
         ],
       ),
@@ -258,7 +261,7 @@ class CharacterDisplay extends ConsumerWidget {
           label,
           style: const TextStyle(
             fontFamily: 'Chab',
-            fontSize: 24,
+            fontSize: 20,
             color: Color(0xFF8B4513),
           ),
         ),
@@ -267,7 +270,7 @@ class CharacterDisplay extends ConsumerWidget {
           value,
           style: const TextStyle(
             fontFamily: 'Chab',
-            fontSize: 32,
+            fontSize: 28,
             color: Color(0xFF8B4513),
           ),
         ),
@@ -301,7 +304,7 @@ class CharacterDisplay extends ConsumerWidget {
               // 미션 페이지로 이동
             },
           ),
-          SizedBox(height: screenHeight * 0.015),
+          SizedBox(height: screenHeight * 0.01),
           _buildGameButtonWithImage(
             context: context,
             imagePath: "assets/images/collection_pixel.png",
@@ -331,7 +334,7 @@ class CharacterDisplay extends ConsumerWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: EdgeInsets.all(screenWidth * 0.04),
+        padding: EdgeInsets.all(screenWidth * 0.01),
         decoration: BoxDecoration(
           color: color,
           border: Border.all(color: Colors.black, width: 3),
@@ -365,7 +368,7 @@ class CharacterDisplay extends ConsumerWidget {
                     style: TextStyle(
                       fontFamily: 'Chab',
                       color: const Color.fromARGB(255, 68, 45, 26),
-                      fontSize: screenWidth * 0.08,
+                      fontSize: screenWidth * 0.06,
                     ),
                   ),
                 ],

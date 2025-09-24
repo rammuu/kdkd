@@ -3,9 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kdkd_mobile/feature/parent_collection/widgets/collection_content.dart';
 import 'package:kdkd_mobile/feature/parent_collection/widgets/empty_children_state.dart';
 import 'package:kdkd_mobile/feature/parent_common/models/child_account_model.dart';
+import 'package:kdkd_mobile/feature/parent_common/providers/auto_debit_provider.dart';
 import 'package:kdkd_mobile/feature/parent_common/providers/child_accounts_provider.dart';
-import 'package:kdkd_mobile/feature/parent_common/providers/selected_child_provider.dart';
 import 'package:kdkd_mobile/feature/parent_common/providers/payments_provider.dart';
+import 'package:kdkd_mobile/feature/parent_common/providers/selected_child_provider.dart';
 
 class ParentCollectionPage extends ConsumerStatefulWidget {
   const ParentCollectionPage({super.key});
@@ -31,9 +32,23 @@ class _ParentCollectionPageState extends ConsumerState<ParentCollectionPage> {
 
   void _loadPaymentsForChild(String childUuid) {
     ref.read(paymentsProvider.notifier).loadPayments(
-      childUuid: childUuid,
-      refresh: true,
-    );
+          childUuid: childUuid,
+          refresh: true,
+        );
+  }
+
+  Future<void> _refreshData() async {
+    final selectedChild = ref.read(selectedChildProvider);
+    if (selectedChild?.childUuid != null) {
+      // 용돈 내역 새로고침
+      _loadPaymentsForChild(selectedChild!.childUuid);
+
+      // 자동이체 목록 새로고침
+      await ref.read(autoDebitListProvider.notifier).fetchAutoDebitList();
+
+      // 선택된 자녀 정보 새로고침 (빌리기 상태 포함)
+      ref.read(selectedChildProvider.notifier).selectChild(selectedChild.childUuid);
+    }
   }
 
   @override
@@ -54,6 +69,9 @@ class _ParentCollectionPageState extends ConsumerState<ParentCollectionPage> {
       return const EmptyChildrenState();
     }
 
-    return const CollectionContent();
+    return RefreshIndicator(
+      onRefresh: _refreshData,
+      child: const CollectionContent(),
+    );
   }
 }

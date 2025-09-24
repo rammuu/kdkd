@@ -126,9 +126,8 @@ class _ChildMainPageState extends ConsumerState<ChildMainPage> {
     final transactionState = ref.watch(transactionHistoryProvider);
     final profileState = ref.watch(profileProvider);
     final missionState = ref.watch(missionProvider);
-    final userAccountState = ref.watch(userAccountProvider);
-
-    print(userAccountState.dataOrNull);
+    final userAccount = ref.watch(userAccountProvider);
+    final bool hasAccountNumber = userAccount.dataOrNull?.accountNumber != null;
 
     return SafeArea(
       child: CustomScrollView(
@@ -139,28 +138,26 @@ class _ChildMainPageState extends ConsumerState<ChildMainPage> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  ChildAccountCardWidget(),
+                  ChildAccountCardWidget(
+                    hasAccountNumber: hasAccountNumber,
+                  ),
                   SizedBox(width: 16),
                   Expanded(
-                    child: GestureDetector(
-                      onTap: () {
-                        context.push(AppRoutes.childMainHistory);
-                      },
-                      child: AspectRatio(
-                        aspectRatio: 148 / 216,
-                        child: MonthlyAndExpenseCardWidget(
-                          accountBalance: userAccountState.when(
-                            idle: () => null,
-                            loading: () => null,
-                            success: (account, isFallback, fromCache) => account.balance,
-                            failure: (error, message) => null,
-                          ),
-                          recentTransactions: transactionState.when(
-                            success: (data, isFallback, fromCache) => data.list.take(5).toList(),
-                            loading: () => <Transaction>[],
-                            failure: (error, message) => <Transaction>[],
-                            idle: () => <Transaction>[],
-                          ),
+                    child: AspectRatio(
+                      aspectRatio: 148 / 216,
+                      child: MonthlyAndExpenseCardWidget(
+                        hasAccountNumber: hasAccountNumber,
+                        accountBalance: userAccount.when(
+                          idle: () => null,
+                          loading: () => null,
+                          success: (account, isFallback, fromCache) => account.balance,
+                          failure: (error, message) => null,
+                        ),
+                        recentTransactions: transactionState.when(
+                          success: (data, isFallback, fromCache) => data.list.take(5).toList(),
+                          loading: () => <Transaction>[],
+                          failure: (error, message) => <Transaction>[],
+                          idle: () => <Transaction>[],
                         ),
                       ),
                     ),
@@ -236,7 +233,7 @@ class _ChildMainPageState extends ConsumerState<ChildMainPage> {
                       children: [
                         const SizedBox(height: 36),
                         Text(
-                          "미션",
+                          "미션 천국",
                           style: AppFonts.titleMedium,
                         ),
                         const SizedBox(height: 20),
@@ -279,9 +276,6 @@ class _ChildMainPageState extends ConsumerState<ChildMainPage> {
                                       ),
                                       child: MissionListItem(
                                         mission: mission,
-                                        onTap: () {
-                                          // TODO: 미션 상세 페이지로 이동 또는 팝업 표시
-                                        },
                                       ),
                                     );
                                   },

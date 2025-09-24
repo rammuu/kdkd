@@ -24,28 +24,28 @@ class ChildMissionPage extends ConsumerStatefulWidget {
 class _ChildMissionPageState extends ConsumerState<ChildMissionPage> {
   int _selectedFilterIndex = 0; // 0: 진행중, 1: 완료
 
-  void _handleMissionTap(MissionModel mission) {
-    CustomPopupModal.show(
-      context: context,
-      child: MissionDetailModal(mission: mission),
-      buttonType: mission.missionStatus == MissionStatus.SUCCESS ? AppColors.mint : AppColors.redError,
-      confirmText: mission.missionStatus == MissionStatus.IN_PROGRESS ? '완료' : "닫기",
-      onConfirm: () {
-        Navigator.pop(context);
-      },
-    );
-  }
+  // void _handleMissionTap(MissionModel mission) {
+  //   CustomPopupModal.show(
+  //     context: context,
+  //     child: MissionDetailModal(mission: mission),
+  //     buttonType: mission.missionStatus == MissionStatus.SUCCESS ? AppColors.mint : AppColors.redError,
+  //     confirmText: mission.missionStatus == MissionStatus.IN_PROGRESS ? '완료' : "닫기",
+  //     onConfirm: () {
+  //       Navigator.pop(context);
+  //     },
+  //   );
+  // }
 
-  void _handleFeatureMissionTap(MissionModel mission) {
-    CustomPopupModal.show(
-      context: context,
-      child: MissionDetailModal(mission: mission),
-      confirmText: '완료',
-      onConfirm: () {
-        Navigator.pop(context);
-      },
-    );
-  }
+  // void _handleFeatureMissionTap(MissionModel mission) {
+  //   CustomPopupModal.show(
+  //     context: context,
+  //     child: MissionDetailModal(mission: mission),
+  //     confirmText: '완료',
+  //     onConfirm: () {
+  //       Navigator.pop(context);
+  //     },
+  //   );
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -83,7 +83,9 @@ class _ChildMissionPageState extends ConsumerState<ChildMissionPage> {
                 child: Column(
                   children: [
                     if (featureMission != null) ...[
-                      FeaturedMissionCard(featureMission: featureMission, onTap: _handleFeatureMissionTap),
+                      FeaturedMissionCard(
+                        featureMission: featureMission,
+                      ),
                     ],
                     const SizedBox(height: 16),
                     MissionFilterSection(
@@ -101,7 +103,6 @@ class _ChildMissionPageState extends ConsumerState<ChildMissionPage> {
                 child: MissionList(
                   filter: _selectedFilterIndex,
                   missions: filteredMissions,
-                  onItemTap: _handleMissionTap,
                 ),
               ),
             ],

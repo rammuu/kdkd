@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kdkd_mobile/core/theme/padding.dart';
+import 'package:kdkd_mobile/feature/parent_common/providers/total_auto_debit_provider.dart';
 import 'package:kdkd_mobile/feature/parent_main/widgets/child_card_section_widget.dart';
 import 'package:kdkd_mobile/feature/parent_main/widgets/monthly_and_expense_card_widget.dart';
 import 'package:kdkd_mobile/feature/parent_main/widgets/parent_account_card_widget.dart';
@@ -10,31 +11,43 @@ class ParentMainPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final totalAutoDebit = ref.watch(totalAutoDebitProvider);
+
+    Future<void> refreshData() async {
+      // 총 자동이체 금액 새로고침
+      await ref.read(totalAutoDebitProvider.notifier).refresh();
+    }
+
     return SafeArea(
-      child: CustomScrollView(
-        slivers: [
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: EdgeInsets.only(top: 36, left: AppConst.padding, right: AppConst.padding),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // 세로 형 카드
-                  ParentAccountCardWidget(),
-                  SizedBox(width: 16),
-                  //
-                  Expanded(
-                    child: AspectRatio(
-                      aspectRatio: 148 / 216,
-                      child: MonthlyAndExpenseCardWidget(),
+      child: RefreshIndicator(
+        onRefresh: refreshData,
+        child: CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.only(top: 36, left: AppConst.padding, right: AppConst.padding),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // 세로 형 카드
+                    ParentAccountCardWidget(),
+                    SizedBox(width: 16),
+                    //
+                    Expanded(
+                      child: AspectRatio(
+                        aspectRatio: 148 / 216,
+                        child: MonthlyAndExpenseCardWidget(
+                          accountBalance: totalAutoDebit,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-          ChildCardSectionWidget(),
-        ],
+            ChildCardSectionWidget(),
+          ],
+        ),
       ),
     );
   }

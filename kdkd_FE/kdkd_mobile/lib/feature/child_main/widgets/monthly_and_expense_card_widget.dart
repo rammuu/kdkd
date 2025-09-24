@@ -11,8 +11,10 @@ class MonthlyAndExpenseCardWidget extends StatelessWidget {
     this.accountBalance,
     this.transactionHistory,
     this.recentTransactions,
+    required this.hasAccountNumber,
   });
 
+  final bool hasAccountNumber;
   final int? accountBalance;
   final TransactionHistory? transactionHistory;
   final List<Transaction>? recentTransactions;
@@ -58,7 +60,7 @@ class MonthlyAndExpenseCardWidget extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  _formatBalance(accountBalance),
+                  hasAccountNumber ? _formatBalance(accountBalance) : '계좌 미등록',
                   style: const TextStyle(
                     fontFamily: 'Pretendard',
                     fontWeight: FontWeight.w700,

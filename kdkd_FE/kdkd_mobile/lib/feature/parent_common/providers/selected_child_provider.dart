@@ -93,7 +93,6 @@ class SelectedChildController extends StateNotifier<ChildAccountModel?> {
     }
   }
 
-
   void clearSelection() {
     state = null;
   }
@@ -114,6 +113,7 @@ class SelectedChildController extends StateNotifier<ChildAccountModel?> {
         // API에서 받은 빌리기 정보로 자녀 모델 업데이트
         state = state!.copyWith(
           loanStatus: LoanStatusExtension.fromMap(loanModel.loanStatus),
+          loanUuid: loanModel.loanUuid,
           loanMoney: loanModel.loanAmount,
           loanDay: loanModel.loanDate,
         );

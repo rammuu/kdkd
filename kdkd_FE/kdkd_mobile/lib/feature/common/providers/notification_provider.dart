@@ -3,7 +3,8 @@ import 'package:kdkd_mobile/common/state/ui_state.dart';
 import 'package:kdkd_mobile/feature/common/models/notification_list_model.dart';
 import 'package:kdkd_mobile/feature/common/repositories/notification_api.dart';
 
-final notificationListProvider = StateNotifierProvider<NotificationController, UiState<NotificationListResponse>>((ref) {
+final notificationListProvider =
+    StateNotifierProvider<NotificationController, UiState<NotificationListResponse>>((ref) {
   return NotificationController(ref);
 });
 
@@ -16,7 +17,7 @@ class NotificationController extends StateNotifier<UiState<NotificationListRespo
 
   Future<void> fetchNotifications({bool isRefresh = false}) async {
     if (isRefresh) {
-      _currentPage = 1;
+      _currentPage = 0;
       state = const Loading();
     } else {
       if (state is Loading) return;

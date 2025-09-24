@@ -25,7 +25,7 @@ class MissionDetailPopup extends StatelessWidget {
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, letterSpacing: -1),
               ),
               Text(
-                '+${NumberFormat('#,###').format(mission.reward.toString())}원',
+                '+${NumberFormat('#,###').format(mission.reward)}원',
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, letterSpacing: -1),
               ),
             ],

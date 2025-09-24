@@ -10,4 +10,15 @@ class StringFormat {
 
     return accountNumber;
   }
+
+  static String formatMoney(int? amount) {
+    if (amount == null) {
+      return '0원';
+    }
+
+    return '${amount.toString().replaceAllMapped(
+          RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+          (Match m) => '${m[1]},',
+        )}원';
+  }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:kdkd_mobile/common/container/custom_container.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
@@ -6,8 +7,9 @@ import 'package:kdkd_mobile/core/theme/fonts.dart';
 import 'package:kdkd_mobile/core/theme/padding.dart';
 import 'package:kdkd_mobile/feature/child_loan/models/loan_status_response.dart';
 import 'package:kdkd_mobile/feature/parent_common/models/child_account_model.dart';
+import 'package:kdkd_mobile/feature/parent_loan/providers/loan_provider.dart';
 
-class CollectionLoan extends StatelessWidget {
+class CollectionLoan extends ConsumerWidget {
   final ChildAccountModel? selectedChild;
 
   const CollectionLoan({
@@ -16,8 +18,9 @@ class CollectionLoan extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final loanStatus = selectedChild?.loanStatus;
+    
 
     switch (loanStatus) {
       case LoanStatus.ACTIVE:
@@ -26,7 +29,7 @@ class CollectionLoan extends StatelessWidget {
         return SliverToBoxAdapter(
           child: Column(
             children: [
-              _buildWaitingApprovalInfo(),
+              _buildWaitingApprovalInfo(ref),
               SizedBox(
                 height: 16,
               ),
@@ -88,7 +91,9 @@ class CollectionLoan extends StatelessWidget {
     );
   }
 
-  Widget _buildWaitingApprovalInfo() {
+  Widget _buildWaitingApprovalInfo(WidgetRef ref) {
+
+
     return Padding(
       padding: EdgeInsetsGeometry.symmetric(horizontal: AppConst.padding),
       child: CustomContainer(
@@ -125,27 +130,41 @@ class CollectionLoan extends StatelessWidget {
                     ),
                     Row(
                       children: [
-                        Container(
-                          padding: EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(8),
-                            color: AppColors.redError,
-                          ),
-                          child: Text(
-                            "거절",
-                            style: AppFonts.titleSmall.copyWith(color: Colors.white),
+                        GestureDetector(
+                          onTap: () {
+                            if (selectedChild?.loanUuid != null) {
+                              ref.read(parentLoanProvider.notifier).rejectLoan(selectedChild!.loanUuid!);
+                            }
+                          },
+                          child: Container(
+                            padding: EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(8),
+                              color: AppColors.redError,
+                            ),
+                            child: Text(
+                              "거절",
+                              style: AppFonts.titleSmall.copyWith(color: Colors.white),
+                            ),
                           ),
                         ),
                         const SizedBox(width: 16),
-                        Container(
-                          padding: EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(8),
-                            color: AppColors.mint,
-                          ),
-                          child: Text(
-                            "수락",
-                            style: AppFonts.titleSmall.copyWith(color: Colors.black),
+                        GestureDetector(
+                          onTap: () {
+                            if (selectedChild?.loanUuid != null) {
+                              ref.read(parentLoanProvider.notifier).acceptLoan(selectedChild!.loanUuid!);
+                            }
+                          },
+                          child: Container(
+                            padding: EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(8),
+                              color: AppColors.mint,
+                            ),
+                            child: Text(
+                              "수락",
+                              style: AppFonts.titleSmall.copyWith(color: Colors.black),
+                            ),
                           ),
                         ),
                       ],

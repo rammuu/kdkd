@@ -16,6 +16,39 @@ class CollectionSpendingHistory extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final spendingHistoryState = ref.watch(paymentsProvider);
     final childUuid = ref.watch(selectedChildProvider)!.childUuid;
+    final selectChild = ref.watch(selectedChildProvider);
+
+    if (selectChild?.childAccountNumber == null) {
+      return SliverPadding(
+        padding: EdgeInsets.symmetric(horizontal: AppConst.padding),
+        sliver: SliverList(
+          delegate: SliverChildListDelegate([
+            Row(
+              children: [
+                Text(
+                  '지출 내역',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: -1,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Center(
+              child: Text(
+                '계좌가 등록되어있지 않습니다',
+                style: TextStyle(
+                  color: AppColors.grayMedium,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ]),
+        ),
+      );
+    }
 
     return SliverPadding(
       padding: EdgeInsets.symmetric(horizontal: AppConst.padding),
@@ -23,7 +56,7 @@ class CollectionSpendingHistory extends ConsumerWidget {
         delegate: SliverChildListDelegate([
           GestureDetector(
             onTap: () => context.push(
-              AppRoutes.parentCollectionHistory,
+              AppRoutes.parentMainHistory,
               extra: childUuid,
             ),
             child: Row(
@@ -33,6 +66,7 @@ class CollectionSpendingHistory extends ConsumerWidget {
                   style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
+                    letterSpacing: -1,
                   ),
                 ),
                 SvgPicture.asset(
