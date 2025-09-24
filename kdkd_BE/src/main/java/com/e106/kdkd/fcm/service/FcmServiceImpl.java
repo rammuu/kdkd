@@ -99,7 +99,7 @@ public class FcmServiceImpl implements FcmService {
             .setApnsConfig(apns)
             .build();
 
-        BatchResponse response = firebaseMessaging.sendMulticast(message);
+        BatchResponse response = firebaseMessaging.sendEachForMulticast(message);
 
         List<String> failed = new ArrayList<>();
         if (response.getFailureCount() > 0) {
