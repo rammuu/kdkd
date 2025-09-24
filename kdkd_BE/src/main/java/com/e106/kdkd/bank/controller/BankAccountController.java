@@ -21,6 +21,17 @@ public class BankAccountController {
 
     private final BankAccountService bankAccountService;
 
+    @GetMapping("/demand-deposit/account/balance-with-offsets")
+    @Operation(summary = "total_use_payment와 remain뺀값 ")
+    public ResponseEntity<BalanceWithOffsetsResponse> inquireBalanceWithOffsets(
+        @RequestParam String accountNo,
+        @AuthenticationPrincipal CustomPrincipal principal) {
+
+        String userUuid = principal.userUuid();
+        var res = bankAccountService.inquireDemandDepositAccountBalanceWithOffsets(accountNo, userUuid);
+        return ResponseEntity.ok(res);
+    }
+
     @GetMapping("/me")
     @Operation(
             summary = "내 계좌 조회 (JWT) — 소유자명/계좌번호/보정잔액",
