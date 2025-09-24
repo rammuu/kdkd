@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
+import 'package:kdkd_mobile/core/theme/padding.dart';
 import 'package:kdkd_mobile/feature/parent_common/models/child_account_model.dart';
 
 class CollectionLoan extends StatelessWidget {
@@ -19,7 +20,7 @@ class CollectionLoan extends StatelessWidget {
           : Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 36),
+                  padding: EdgeInsets.symmetric(horizontal: AppConst.padding),
                   child: Text(
                     "${selectedChild!.childName}님은 빌리기중이 아닙니다.",
                     style: AppFonts.thinbasic,

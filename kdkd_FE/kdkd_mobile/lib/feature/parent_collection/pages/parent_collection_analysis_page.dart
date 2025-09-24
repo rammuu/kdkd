@@ -24,7 +24,7 @@ class _ParentCollectionAnalysisPageState extends ConsumerState<ParentCollectionA
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final selectedChild = ref.read(selectedChildProvider);
       if (selectedChild?.childUuid != null) {
-        ref.read(spendingPatternDataProvider.notifier).fetchSpendingPattern(selectedChild!.childUuid);
+        ref.read(spendingPatternDataProvider.notifier).fetchSpendingPattern(selectedChild!.childUuid, '2025-09');
         ref.read(aiFeedbackProvider.notifier).fetchAiFeedback(selectedChild.childUuid);
       }
     });
@@ -56,7 +56,7 @@ class _ParentCollectionAnalysisPageState extends ConsumerState<ParentCollectionA
                   children: [
                     const SizedBox(height: 10),
                     Text(
-                      data.summary ?? '생활 필수형',
+                      data.summary ?? '',
                       style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 8),
@@ -69,8 +69,8 @@ class _ParentCollectionAnalysisPageState extends ConsumerState<ParentCollectionA
                     SpendingBarChart(
                       thisMonthColor: thisMonthColor,
                       lastMonthColor: lastMonthColor,
-                      thisData: data.thisData ?? [],
-                      lastData: data.lastData ?? [],
+                      thisData: data.thisData != null ? [data.thisData!] : [],
+                      lastData: data.lastData != null ? [data.lastData!] : [],
                     ),
                     const SizedBox(height: 30),
                     AnalysisSummary(aiFeedbackState: aiFeedbackState),
@@ -82,8 +82,8 @@ class _ParentCollectionAnalysisPageState extends ConsumerState<ParentCollectionA
                       style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 16),
-                    if (data.thisData != null && data.thisData!.isNotEmpty)
-                      _buildSpendingDetails(data.thisData!.first)
+                    if (data.thisData != null)
+                      _buildSpendingDetails(data.thisData!)
                     else
                       const Center(
                         child: Text(
@@ -108,7 +108,9 @@ class _ParentCollectionAnalysisPageState extends ConsumerState<ParentCollectionA
                 onPressed: () {
                   final selectedChild = ref.read(selectedChildProvider);
                   if (selectedChild?.childUuid != null) {
-                    ref.read(spendingPatternDataProvider.notifier).fetchSpendingPattern(selectedChild!.childUuid);
+                    ref
+                        .read(spendingPatternDataProvider.notifier)
+                        .fetchSpendingPattern(selectedChild!.childUuid, '2025-09');
                     ref.read(aiFeedbackProvider.notifier).fetchAiFeedback(selectedChild.childUuid);
                   }
                 },

@@ -54,7 +54,7 @@ class _ParentCollectionSpendDetailPageState extends ConsumerState<ParentCollecti
               child: _Map(
                 latitude: data.latitude,
                 longitude: data.longitude,
-                storeName: data.merchandName,
+                storeName: data.merchantName,
               ),
             ),
             SliverToBoxAdapter(
@@ -64,7 +64,7 @@ class _ParentCollectionSpendDetailPageState extends ConsumerState<ParentCollecti
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      data.merchandName,
+                      data.merchantName,
                       style: const TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w600,

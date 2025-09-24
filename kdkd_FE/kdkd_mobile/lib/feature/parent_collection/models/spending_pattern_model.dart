@@ -5,8 +5,8 @@ import 'package:kdkd_mobile/feature/parent_collection/models/spending_item.dart'
 
 class SpendingPatternModel {
   final String? summary;
-  final List<SpendingItem>? lastData;
-  final List<SpendingItem>? thisData;
+  final SpendingItem? lastData;
+  final SpendingItem? thisData;
 
   SpendingPatternModel({
     this.summary,
@@ -16,8 +16,8 @@ class SpendingPatternModel {
 
   SpendingPatternModel copyWith({
     String? summary,
-    List<SpendingItem>? lastData,
-    List<SpendingItem>? thisData,
+    SpendingItem? lastData,
+    SpendingItem? thisData,
   }) {
     return SpendingPatternModel(
       summary: summary ?? this.summary,
@@ -29,8 +29,8 @@ class SpendingPatternModel {
   Map<String, dynamic> toMap() {
     return <String, dynamic>{
       'summary': summary,
-      'lastData': lastData?.map((x) => x.toMap()).toList(),
-      'thisData': thisData?.map((x) => x.toMap()).toList(),
+      'lastData': lastData?.toMap(),
+      'thisData': thisData?.toMap(),
     };
   }
 
@@ -38,18 +38,10 @@ class SpendingPatternModel {
     return SpendingPatternModel(
       summary: map['summary'] as String?,
       lastData: map['lastData'] != null
-          ? List<SpendingItem>.from(
-              (map['lastData'] as List).map<SpendingItem>(
-                (x) => SpendingItem.fromMap(x as Map<String, dynamic>),
-              ),
-            )
+          ? SpendingItem.fromMap(map['lastData'] as Map<String, dynamic>)
           : null,
       thisData: map['thisData'] != null
-          ? List<SpendingItem>.from(
-              (map['thisData'] as List).map<SpendingItem>(
-                (x) => SpendingItem.fromMap(x as Map<String, dynamic>),
-              ),
-            )
+          ? SpendingItem.fromMap(map['thisData'] as Map<String, dynamic>)
           : null,
     );
   }
@@ -66,7 +58,7 @@ class SpendingPatternModel {
   bool operator ==(covariant SpendingPatternModel other) {
     if (identical(this, other)) return true;
 
-    return other.summary == summary && listEquals(other.lastData, lastData) && listEquals(other.thisData, thisData);
+    return other.summary == summary && other.lastData == lastData && other.thisData == thisData;
   }
 
   @override

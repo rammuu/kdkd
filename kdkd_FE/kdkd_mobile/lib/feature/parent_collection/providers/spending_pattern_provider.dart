@@ -17,11 +17,11 @@ class SpendingPatternController extends StateNotifier<UiState<SpendingPatternMod
 
   SpendingPatternController(this.ref) : super(const Idle());
 
-  Future<void> fetchSpendingPattern(String childUuid) async {
+  Future<void> fetchSpendingPattern(String childUuid, String yearMonth) async {
     state = const Loading();
     try {
       final api = ref.read(spendingPatternProvider);
-      final result = await api.getPattern(childUuid: childUuid);
+      final result = await api.getPattern(childUuid: childUuid, yearMonth: yearMonth);
 
       if (result != null) {
         state = Success(result);

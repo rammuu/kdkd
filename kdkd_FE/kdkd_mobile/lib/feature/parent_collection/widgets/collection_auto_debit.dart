@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
+import 'package:kdkd_mobile/core/theme/padding.dart';
 import 'package:kdkd_mobile/feature/parent_common/providers/selected_child_provider.dart';
 import 'package:kdkd_mobile/feature/parent_common/repositories/auto_debit_api.dart';
 import 'package:kdkd_mobile/routes/app_routes.dart';
@@ -109,7 +110,7 @@ class CollectionAutoDebit extends ConsumerWidget {
 
     return SliverToBoxAdapter(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(36, 0, 36, 16),
+        padding: EdgeInsets.fromLTRB(AppConst.padding, 0, AppConst.padding, 16),
         child: GestureDetector(
           onTap: () => context.push(AppRoutes.settingAutoDebit),
           child: Container(

@@ -6,6 +6,7 @@ import 'package:kdkd_mobile/common/appbar/custom_app_bar.dart';
 import 'package:kdkd_mobile/common/state/ui_state.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
+import 'package:kdkd_mobile/core/theme/padding.dart';
 import 'package:kdkd_mobile/feature/auth/models/profile_model.dart';
 import 'package:kdkd_mobile/feature/auth/providers/profile_provider.dart';
 import 'package:kdkd_mobile/feature/common/widgets/setting_logout.dart';
@@ -128,8 +129,8 @@ class _SettingCategory extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 36,
+      padding: EdgeInsets.symmetric(
+        horizontal: AppConst.padding,
         vertical: 12,
       ),
       child: Column(

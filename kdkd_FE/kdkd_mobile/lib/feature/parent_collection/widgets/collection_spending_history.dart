@@ -4,6 +4,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
+import 'package:kdkd_mobile/core/theme/padding.dart';
 import 'package:kdkd_mobile/feature/parent_common/providers/payments_provider.dart';
 import 'package:kdkd_mobile/feature/parent_common/providers/selected_child_provider.dart';
 import 'package:kdkd_mobile/routes/app_routes.dart';
@@ -17,7 +18,7 @@ class CollectionSpendingHistory extends ConsumerWidget {
     final childUuid = ref.watch(selectedChildProvider)!.childUuid;
 
     return SliverPadding(
-      padding: const EdgeInsets.symmetric(horizontal: 36.0),
+      padding: EdgeInsets.symmetric(horizontal: AppConst.padding),
       sliver: SliverList(
         delegate: SliverChildListDelegate([
           GestureDetector(

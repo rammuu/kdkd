@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kdkd_mobile/core/theme/padding.dart';
 import 'package:kdkd_mobile/feature/parent_main/widgets/child_card_section_widget.dart';
 import 'package:kdkd_mobile/feature/parent_main/widgets/monthly_and_expense_card_widget.dart';
 import 'package:kdkd_mobile/feature/parent_main/widgets/parent_account_card_widget.dart';
@@ -14,14 +15,14 @@ class ParentMainPage extends ConsumerWidget {
         slivers: [
           SliverToBoxAdapter(
             child: Padding(
-              padding: EdgeInsets.only(top: 36, left: 36, right: 36),
+              padding: EdgeInsets.only(top: 36, left: AppConst.padding, right: AppConst.padding),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // 세로 형 카드
                   ParentAccountCardWidget(),
                   SizedBox(width: 16),
-                  // 
+                  //
                   Expanded(
                     child: AspectRatio(
                       aspectRatio: 148 / 216,

@@ -8,10 +8,14 @@ class HistoryListWidget extends StatelessWidget {
     super.key,
     required this.appbarTitle,
     required this.data,
+    this.currentMonth,
+    this.onMonthChanged,
   });
 
   final String appbarTitle;
   final List<PaymentModel> data;
+  final int? currentMonth;
+  final Function(int)? onMonthChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +26,11 @@ class HistoryListWidget extends StatelessWidget {
       ),
       body: CustomScrollView(
         slivers: [
-          _HistoryAppBar(transactions: data),
+          _HistoryAppBar(
+            transactions: data,
+            currentMonth: currentMonth,
+            onMonthChanged: onMonthChanged,
+          ),
           const SliverToBoxAdapter(child: SizedBox(height: 20)),
           if (data.isEmpty) const _EmptyTransactionMessage() else _TransactionList(transactions: data),
         ],
@@ -32,9 +40,15 @@ class HistoryListWidget extends StatelessWidget {
 }
 
 class _HistoryAppBar extends StatelessWidget {
-  const _HistoryAppBar({required this.transactions});
+  const _HistoryAppBar({
+    required this.transactions,
+    this.currentMonth,
+    this.onMonthChanged,
+  });
 
   final List<PaymentModel> transactions;
+  final int? currentMonth;
+  final Function(int)? onMonthChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -58,12 +72,47 @@ class _HistoryAppBar extends StatelessWidget {
             ],
           ),
         ),
-        child: Text(
-          "9월",
-          style: TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.w700,
-          ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            if (onMonthChanged != null)
+              GestureDetector(
+                onTap: () {
+                  final month = currentMonth ?? DateTime.now().month;
+                  final newMonth = month == 1 ? 12 : month - 1;
+                  onMonthChanged!(newMonth);
+                },
+                child: const Icon(
+                  Icons.chevron_left,
+                  size: 28,
+                  color: Colors.black,
+                ),
+              )
+            else
+              const SizedBox(width: 28),
+            Text(
+              "${currentMonth ?? DateTime.now().month}월",
+              style: const TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            if (onMonthChanged != null)
+              GestureDetector(
+                onTap: () {
+                  final month = currentMonth ?? DateTime.now().month;
+                  final newMonth = month == 12 ? 1 : month + 1;
+                  onMonthChanged!(newMonth);
+                },
+                child: const Icon(
+                  Icons.chevron_right,
+                  size: 28,
+                  color: Colors.black,
+                ),
+              )
+            else
+              const SizedBox(width: 28),
+          ],
         ),
       ),
       bottom: PreferredSize(

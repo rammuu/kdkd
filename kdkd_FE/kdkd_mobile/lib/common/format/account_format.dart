@@ -5,7 +5,7 @@ class StringFormat {
     }
 
     if (accountNumber.length == 16) {
-      return '${accountNumber.substring(0, 4)}-${accountNumber.substring(4, 6)}-${accountNumber.substring(6)}';
+      return '${accountNumber.substring(0, 4)}-${accountNumber.substring(4, 8)}-${accountNumber.substring(8, 12)}-${accountNumber.substring(12, 16)}';
     }
 
     return accountNumber;

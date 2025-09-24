@@ -40,6 +40,18 @@ class NotificationController extends StateNotifier<UiState<NotificationListRespo
     }
   }
 
+  Future<void> deleteAllNotifications() async {
+    try {
+      final api = ref.read(notificationApiProvider);
+      await api.deleteNotificationList();
+
+      // 삭제 후 목록 새로고침
+      await fetchNotifications(isRefresh: true);
+    } catch (e) {
+      state = Failure(e, message: '알림 삭제에 실패했습니다');
+    }
+  }
+
   void refresh() {
     state = const Idle();
   }
