@@ -10,7 +10,7 @@ final notificationListProvider =
 
 class NotificationController extends StateNotifier<UiState<NotificationListResponse>> {
   final Ref ref;
-  int _currentPage = 1;
+  int _currentPage = 0;
   static const int _display = 20;
 
   NotificationController(this.ref) : super(const Idle());

@@ -57,17 +57,26 @@ class _NotificationPageState extends ConsumerState<NotificationPage> {
                         ),
                       ),
               ),
-              failure: (error, message) => Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text('오류가 발생했습니다: ${message ?? error.toString()}'),
-                    const SizedBox(height: 16),
-                    ElevatedButton(
-                      onPressed: () => ref.read(notificationListProvider.notifier).fetchNotifications(),
-                      child: const Text('다시 시도'),
+              failure: (error, message) => RefreshIndicator(
+                onRefresh: () => ref.read(notificationListProvider.notifier).fetchNotifications(isRefresh: true),
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  child: SizedBox(
+                    height: MediaQuery.of(context).size.height * 0.7,
+                    child: Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text('오류가 발생했습니다: ${message ?? error.toString()}'),
+                          const SizedBox(height: 16),
+                          ElevatedButton(
+                            onPressed: () => ref.read(notificationListProvider.notifier).fetchNotifications(),
+                            child: const Text('다시 시도'),
+                          ),
+                        ],
+                      ),
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -92,19 +101,28 @@ class _NotificationPageState extends ConsumerState<NotificationPage> {
   }
 
   Widget _buildEmptyState() {
-    return const Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(
-            '알림이 없습니다',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-              color: Colors.grey,
+    return RefreshIndicator(
+      onRefresh: () => ref.read(notificationListProvider.notifier).fetchNotifications(isRefresh: true),
+      child: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        child: SizedBox(
+          height: MediaQuery.of(context).size.height * 0.7,
+          child: const Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  '알림이 없습니다',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.grey,
+                  ),
+                ),
+              ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }

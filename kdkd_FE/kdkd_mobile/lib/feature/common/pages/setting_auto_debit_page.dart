@@ -115,9 +115,10 @@ class _SettingAutoDebitPageState extends ConsumerState<SettingAutoDebitPage> {
   }
 
   Widget _buildAutoDebitListView(List<AutoDebitInfo> autoDebits) {
-    return ListView.builder(
+    return ListView.separated(
       padding: EdgeInsets.symmetric(vertical: 24, horizontal: AppConst.padding),
       itemCount: autoDebits.length,
+      separatorBuilder: (context, index) => const SizedBox(height: 16),
       itemBuilder: (context, index) {
         final autoDebit = autoDebits[index];
         return _buildAutoDebitCard(autoDebit);
