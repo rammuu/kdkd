@@ -130,4 +130,18 @@ public class ChildrenSaveBoxController {
         return ResponseEntity.ok("모으기 상자 삭제 성공");
     }
 
+    @PostMapping("/{boxUuid}/saving")
+    @Operation(summary = "모으기 상자 저축 API")
+    public ResponseEntity<String> saveAmount(
+        @PathVariable String boxUuid,
+        @RequestParam Long savingAmount,
+        @AuthenticationPrincipal CustomPrincipal principal) {
+
+        String childUuid = principal.userUuid();
+        log.debug("childUuid : {}", childUuid);
+
+        saveBoxService.saveAmount(childUuid, boxUuid, savingAmount);
+        return ResponseEntity.ok("모으기 상자 저축 성공");
+    }
+
 }
