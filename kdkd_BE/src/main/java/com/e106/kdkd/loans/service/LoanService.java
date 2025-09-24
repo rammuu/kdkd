@@ -2,11 +2,10 @@ package com.e106.kdkd.loans.service;
 
 import com.e106.kdkd.loans.dto.response.RequestLoanInfo;
 import com.e106.kdkd.loans.dto.resquest.LoanInfo;
-import org.springframework.web.multipart.MultipartFile;
 
 public interface LoanService {
 
-    void createLoan(String childUuid, MultipartFile file, RequestLoanInfo requestLoanInfo);
+    void createLoan(String childUuid, RequestLoanInfo requestLoanInfo);
 
     void payBackLoan(String childUuid, String loanUuid);
 

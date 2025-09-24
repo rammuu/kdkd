@@ -67,7 +67,7 @@ public class Loan {
         this.loanUuid = UUID.randomUUID().toString();
         this.relation = relation;
         this.loanAmount = info.getLoanAmount();
-        this.loanDue = info.getLonaDue();
+        this.loanDue = info.getLoanDue();
         this.loanInterest = info.getLoanInterest();
         this.loanContent = info.getLoanContent();
         this.createdAt = LocalDateTime.now();

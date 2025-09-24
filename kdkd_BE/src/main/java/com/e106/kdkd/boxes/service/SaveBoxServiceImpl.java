@@ -49,6 +49,9 @@ public class SaveBoxServiceImpl implements SaveBoxService {
         User child = userRepository.findById(childUuid).orElseThrow(
             () -> new UserNotFoundException("존재하지 않는 child입니다."));
 
+        //자동 저축 금액과 목표 금액 검증
+        checkSavingExceedTarget(requestSaveBoxInfo.getSaving(), requestSaveBoxInfo.getTarget());
+
         SaveBox saveBox = new SaveBox(child, requestSaveBoxInfo);
         saveBoxRepository.save(saveBox);
 
@@ -73,6 +76,9 @@ public class SaveBoxServiceImpl implements SaveBoxService {
 
         //해당 save box의 child인지 확인
         checkSaveBoxAuthorizationByChildUuid(saveBox, childUuid);
+
+        //자동 저축 금액과 목표 금액 검증
+        checkSavingExceedTarget(requestSaveBoxInfo.getSaving(), requestSaveBoxInfo.getTarget());
 
         //saveBox Status가 IN_PROGRESS인지 체크
         checkSaveBoxStatusInProgress(saveBox);
@@ -147,6 +153,9 @@ public class SaveBoxServiceImpl implements SaveBoxService {
             SaveBox saveBox = saveBoxRepository.findById(item.getBoxUuid())
                 .orElseThrow(() -> new IllegalArgumentException("모으기 통장을 찾을 수 없습니다."));
 
+            //자동 저축 금액과 목표 금액 검증
+            checkSavingExceedTarget((long) item.getSaving(), saveBox.getTarget());
+
             saveBox.setSaving((long) item.getSaving());
 
             saveBoxRepository.save(saveBox);
@@ -195,6 +204,17 @@ public class SaveBoxServiceImpl implements SaveBoxService {
         saveBoxRepository.deleteById(boxUuid);
     }
 
+    @Override
+    public void saveAmount(String childUuid, String boxUuid, Long savingAmount) {
+//        SaveBox saveBox = saveBoxRepository.findById(boxUuid).orElseThrow(
+//            () -> new ResourceNotFoundException("해당 boxUuid가 존재하지 않습니다."));
+//
+//        if (!saveBox.getChildren().getUserUuid().equals(childUuid)) {
+//            throw new PermissionDeniedException("요청 사용자는 해당 모으기 상자에 대한 권한이 없습니다.");
+//        }
+
+    }
+
     private void checkSaveBoxStatusInProgress(SaveBox saveBox) {
         if (saveBox.getStatus() != BoxStatus.IN_PROGRESS) {
             throw new IllegalArgumentException("박스의 상태가 IN_PROGRESS일 때만 수정할 수 있습니다.");
@@ -204,6 +224,12 @@ public class SaveBoxServiceImpl implements SaveBoxService {
     private void checkSaveBoxAuthorizationByChildUuid(SaveBox saveBox, String childUuid) {
         if (!saveBox.getChildren().getUserUuid().equals(childUuid)) {
             throw new PermissionDeniedException("해당 save box에 접근할 수 없는 사용자입니다.");
+        }
+    }
+
+    private void checkSavingExceedTarget(Long saving, Long target) {
+        if (saving > target) {
+            throw new IllegalArgumentException("자동 저축 금액이 목표금액보다 클 수 없습니다.");
         }
     }
 

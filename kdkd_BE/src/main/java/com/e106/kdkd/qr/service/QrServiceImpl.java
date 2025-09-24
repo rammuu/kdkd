@@ -15,6 +15,7 @@ import com.e106.kdkd.users.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -27,6 +28,7 @@ public class QrServiceImpl implements QrService {
     private final ApiCardService apiCardService;
     private final AccountItemRepository accountItemRepository;
 
+    @Transactional
     @Override
     public void processQrPayment(Long merchantId, RequestPayInfo requestPayInfo) {
         User user = userRepository.findById(requestPayInfo.getUserUuid()).orElseThrow(
@@ -54,5 +56,7 @@ public class QrServiceImpl implements QrService {
         accountItem.setLongitude(requestPayInfo.getLongitude());
         accountItemRepository.save(accountItem);
 
+        account.setTotalUsePayment(account.getTotalUsePayment() +
+            requestPayInfo.getPayAmount().intValue());
     }
 }

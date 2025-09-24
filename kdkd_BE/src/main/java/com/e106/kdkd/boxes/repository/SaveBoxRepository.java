@@ -25,4 +25,5 @@ public interface SaveBoxRepository extends JpaRepository<SaveBox, String> {
         """)
     List<SaveBox> findAllInProgressForChildForUpdate(@Param("childUuid") String childUuid);
 
+    List<SaveBox> findAllByChildren_UserUuid(String userUuid);
 }
