@@ -14,4 +14,6 @@ public interface AutoTransferService {
     void update(String parentUuid, AutoTransferUpdateRequest request);
 
     void delete(String parentUuid, AutoTransferDeleteRequest request);
+
+    Long queryChildAutoTransferAmount(String childUuid);
 }

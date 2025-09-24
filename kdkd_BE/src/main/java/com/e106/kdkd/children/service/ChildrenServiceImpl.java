@@ -18,6 +18,7 @@ import com.e106.kdkd.global.common.entity.User;
 import com.e106.kdkd.global.common.entity.UserCharacter;
 import com.e106.kdkd.global.common.enums.FileCategory;
 import com.e106.kdkd.global.common.enums.RelatedType;
+import com.e106.kdkd.global.exception.ResourceNotFoundException;
 import com.e106.kdkd.parents.repository.ParentRelationRepository;
 import com.e106.kdkd.s3.service.S3Service;
 import com.e106.kdkd.users.repository.UserRepository;
@@ -97,9 +98,11 @@ public class ChildrenServiceImpl implements ChildrenService {
 
     @Override
     public CharactersResponse getCharacters(String childUuid) {
-        UserCharacter userCharacter = userCharacterRepository.findById(childUuid)
-            .orElseThrow(() -> new IllegalArgumentException("사용자 캐릭터 정보를 찾을 수 없습니다."));
-
+        UserCharacter userCharacter = userCharacterRepository.findUserCharacterByUser_UserUuid(
+            childUuid);
+        if (userCharacter == null) {
+            throw new ResourceNotFoundException("해당 사용자의 캐릭터가 존재하지 않습니다.");
+        }
         CharacterList characterList = userCharacter.getCharacter();
 
         log.debug("파일 조회 시작");
