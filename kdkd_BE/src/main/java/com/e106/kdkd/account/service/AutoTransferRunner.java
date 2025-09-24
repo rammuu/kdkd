@@ -59,7 +59,7 @@ public class AutoTransferRunner {
         // 6) 이체 수행 (잔액 부족/은행 오류는 예외로 전파)
         String memo = "Auto allowance";
         try {
-            apiAccountService.CustomAccountTransfer(
+            apiAccountService.customAccountTransfer(
                 withdrawal,      // 출금(부모)
                 deposit,         // 입금(자녀)
                 amount,

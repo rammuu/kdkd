@@ -1,6 +1,11 @@
 package com.e106.kdkd.ssafy.service.backend;
 
+import com.e106.kdkd.boxes.repository.SaveBoxRepository;
 import com.e106.kdkd.global.common.entity.Account;
+import com.e106.kdkd.global.common.entity.SaveBox;
+import com.e106.kdkd.global.common.entity.User;
+import com.e106.kdkd.global.common.enums.BoxStatus;
+import com.e106.kdkd.global.common.enums.Role;
 import com.e106.kdkd.global.exception.InsufficientFundsException;
 import com.e106.kdkd.ssafy.dto.DemandDepositAccountBalance;
 import com.e106.kdkd.ssafy.dto.DemandDepositAccountTransferItem;
@@ -28,6 +33,7 @@ public class ApiAccountServiceImpl implements ApiAccountService {
 
     private final WebClient bankWebClient;
     private final ObjectMapper objectMapper;
+    private final SaveBoxRepository saveBoxRepository;
 
     @Value("${SSAFY_DEMAND_DEPOSIT_ACCOUNT_BALANCE_PATH}")
     private String accountBalancePath;
@@ -165,9 +171,42 @@ public class ApiAccountServiceImpl implements ApiAccountService {
         }
     }
 
+    @Override
+    public void checkUserCanTransfer(User user, Account account, Long amount) {
+        String ssafyRemain = inquireDemandDepositAccountBalance(
+            user.getSsafyUserKey(), account.getAccountNumber()).getAccountBalance();
+
+        Long actualRemain = subtractSafe(ssafyRemain, account.getTotalUsePayment().toString());
+        if (user.getRole() == Role.CHILD) {
+            List<SaveBox> saveBoxes = saveBoxRepository.findAllByChildren_UserUuidAndStatusOrderByCreatedAtDesc(
+                user.getUserUuid(), BoxStatus.IN_PROGRESS);
+
+            for (SaveBox box : saveBoxes) {
+                actualRemain -= box.getRemain();
+            }
+        }
+        if (actualRemain < amount) {
+            throw new IllegalArgumentException("잔액이 부족하여 해당 금액을 결제 or 이체 할 수 없습니다.");
+        }
+    }
+
+
+    @Override
+    public void customChildAccountTransfer(Account withdrawalAccount, Account depositAccount,
+        Long amount, User user, String depositTransactionSummary,
+        String withdrawalTransactionSummary) {
+        log.debug("이체 전 잔액 검증");
+        checkUserCanTransfer(user, withdrawalAccount, amount);
+
+        log.debug("계좌 이체");
+        updateDemandDepositAccountTransfer(depositAccount.getAccountNumber()
+            , depositTransactionSummary, amount.toString(), withdrawalAccount.getAccountNumber()
+            , withdrawalTransactionSummary, user.getSsafyUserKey());
+    }
+
     @Transactional
     @Override
-    public void CustomAccountTransfer(Account withdrawalAccount,
+    public void customAccountTransfer(Account withdrawalAccount,
         Account depositAccount, Long amount, String userKey,
         String depositTransactionSummary, String withdrawalTransactionSummary) {
         log.debug("계좌 잔액 조회");
@@ -192,6 +231,7 @@ public class ApiAccountServiceImpl implements ApiAccountService {
 
     }
 
+    // 문자열 타입 long 숫자 뺴기
     public static Long subtractSafe(String x, String y) {
         if (x == null || y == null) {
             throw new IllegalArgumentException("null 불가");

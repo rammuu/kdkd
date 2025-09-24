@@ -1,5 +1,6 @@
 package com.e106.kdkd.boxes.service;
 
+import com.e106.kdkd.account.repository.AccountRepository;
 import com.e106.kdkd.boxes.dto.request.RequestSaveBoxInfo;
 import com.e106.kdkd.boxes.dto.response.SaveBoxDetail;
 import com.e106.kdkd.boxes.dto.response.SaveBoxInfo;
@@ -9,6 +10,7 @@ import com.e106.kdkd.boxes.repository.SaveBoxRepository;
 import com.e106.kdkd.character.service.CharacterService;
 import com.e106.kdkd.children.dto.request.AutoDistributionRequest;
 import com.e106.kdkd.children.dto.request.AutoDistributionRequestItem;
+import com.e106.kdkd.global.common.entity.Account;
 import com.e106.kdkd.global.common.entity.SaveBox;
 import com.e106.kdkd.global.common.entity.SaveBoxItem;
 import com.e106.kdkd.global.common.entity.User;
@@ -20,6 +22,7 @@ import com.e106.kdkd.global.exception.ResourceNotFoundException;
 import com.e106.kdkd.global.exception.UserNotFoundException;
 import com.e106.kdkd.s3.exception.FileUploadFailureException;
 import com.e106.kdkd.s3.service.S3Service;
+import com.e106.kdkd.ssafy.service.backend.ApiAccountService;
 import com.e106.kdkd.users.repository.UserRepository;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -41,6 +44,8 @@ public class SaveBoxServiceImpl implements SaveBoxService {
     private final SaveBoxRepository saveBoxRepository;
     private final S3Service s3Service;
     private final SaveBoxItemRepository saveBoxItemRepository;
+    private final ApiAccountService apiAccountService;
+    private final AccountRepository accountRepository;
 
     @Transactional
     @Override
@@ -204,15 +209,31 @@ public class SaveBoxServiceImpl implements SaveBoxService {
         saveBoxRepository.deleteById(boxUuid);
     }
 
+    @Transactional
     @Override
     public void saveAmount(String childUuid, String boxUuid, Long savingAmount) {
-//        SaveBox saveBox = saveBoxRepository.findById(boxUuid).orElseThrow(
-//            () -> new ResourceNotFoundException("해당 boxUuid가 존재하지 않습니다."));
-//
-//        if (!saveBox.getChildren().getUserUuid().equals(childUuid)) {
-//            throw new PermissionDeniedException("요청 사용자는 해당 모으기 상자에 대한 권한이 없습니다.");
-//        }
+        SaveBox saveBox = saveBoxRepository.findById(boxUuid).orElseThrow(
+            () -> new ResourceNotFoundException("해당 boxUuid가 존재하지 않습니다."));
 
+        if (!saveBox.getChildren().getUserUuid().equals(childUuid)) {
+            throw new PermissionDeniedException("요청 사용자는 해당 모으기 상자에 대한 권한이 없습니다.");
+        }
+
+        User child = userRepository.findById(childUuid).orElseThrow(
+            () -> new UserNotFoundException("존재하지 않는 childUuid 입니다."));
+
+        Account account = accountRepository.findByUser_UserUuid(childUuid);
+
+        if (account == null) {
+            throw new ResourceNotFoundException("해당 자녀의 계좌가 존재하지 않습니다.");
+        }
+
+        log.debug("계좌에서 저축할 금액이 있는지 확인 및 계좌이체");
+        apiAccountService.checkUserCanTransfer(child, account,
+            savingAmount);
+
+        log.debug("더티 체크 업데이트");
+        saveBox.setSaving(saveBox.getSaving() + savingAmount);
     }
 
     private void checkSaveBoxStatusInProgress(SaveBox saveBox) {

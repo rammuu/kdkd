@@ -98,8 +98,9 @@ public class LoanServiceImpl implements LoanService {
         Account childAccount = accountRepository.findByUser(child);
 
         log.debug("대출금+이자 계좌 이체");
-        apiAccountService.CustomAccountTransfer(parentAccount, childAccount, loan.getLoanAmount(),
-            parent.getSsafyUserKey(), "(수시입출금) : 입금(원리금 이체)",
+        apiAccountService.customChildAccountTransfer(childAccount, parentAccount,
+            loan.getLoanAmount(),
+            child, "(수시입출금) : 입금(원리금 이체)",
             "(수시입출금) : 출금(원리금 이체)");
 
 
@@ -161,7 +162,7 @@ public class LoanServiceImpl implements LoanService {
         Account childAccount = accountRepository.findByUser(child);
 
         log.debug("대출금 계좌 이체");
-        apiAccountService.CustomAccountTransfer(parentAccount, childAccount, loan.getLoanAmount(),
+        apiAccountService.customAccountTransfer(parentAccount, childAccount, loan.getLoanAmount(),
             parent.getSsafyUserKey(), "(수시입출금) : 입금(대출 금액 이체)",
             "(수시입출금) : 출금(대출 금액 이체)");
 

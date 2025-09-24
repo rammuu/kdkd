@@ -33,7 +33,7 @@ public class TaggingServiceImpl implements TaggingService {
 
         String depositTransactionSummary = "태깅 입금(이체)";
         String withdrawalTransactionSummary = "태깅 송금(이체)";
-        apiAccountService.CustomAccountTransfer(parentAccount, childAccount, amount, parentUserKey,
+        apiAccountService.customAccountTransfer(parentAccount, childAccount, amount, parentUserKey,
             depositTransactionSummary, withdrawalTransactionSummary);
     }
 }
