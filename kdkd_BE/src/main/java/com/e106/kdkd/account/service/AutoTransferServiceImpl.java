@@ -11,6 +11,7 @@ import com.e106.kdkd.account.repository.AutoTransferRepository;
 import com.e106.kdkd.account.repository.AutoTransferView;
 import com.e106.kdkd.global.common.entity.AutoTransfer;
 import com.e106.kdkd.global.common.entity.ParentRelation;
+import com.e106.kdkd.global.exception.ResourceNotFoundException;
 import jakarta.transaction.Transactional;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -48,6 +49,19 @@ public class AutoTransferServiceImpl implements AutoTransferService {
 
         // 3) 삭제
         autoTransferRepository.delete(at);
+    }
+
+    @Override
+    public Long queryChildAutoTransferAmount(String childUuid) {
+        ParentRelation relation = parentRelationRepository.findByChild_UserUuid(childUuid);
+        if (relation == null) {
+            throw new ResourceNotFoundException("해당 자녀와 연결된 부모가 없습니다.");
+        }
+        AutoTransfer autoTransfer = autoTransferRepository.findByRelation(relation);
+        if (autoTransfer == null) {
+            throw new ResourceNotFoundException("해당 자녀의 자동이체 데이터가 없습니다.");
+        }
+        return autoTransfer.getAmount();
     }
 
     @Transactional

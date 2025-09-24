@@ -65,4 +65,14 @@ public class AutoTransferController {
 
         return ResponseEntity.ok(autoTransferService.create(parentUuid, request));
     }
+
+    @GetMapping("/children")
+    @Operation(summary = "자녀의 자동이체 금액 조회")
+    public ResponseEntity<?> queryChildAutoTransferAmount(
+        @AuthenticationPrincipal CustomPrincipal principal
+    ) {
+        String childUuid = principal.userUuid();
+        Long amount = autoTransferService.queryChildAutoTransferAmount(childUuid);
+        return ResponseEntity.ok(amount);
+    }
 }

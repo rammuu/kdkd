@@ -10,5 +10,8 @@ import org.springframework.stereotype.Repository;
 public interface AccountParentRelationRepository extends JpaRepository<ParentRelation, String> {
 
     // ParentRelation.parent.userUuid, ParentRelation.child.userUuid 로 탐색
-    Optional<ParentRelation> findByParent_UserUuidAndChild_UserUuid(String parentUuid, String childUuid);
+    Optional<ParentRelation> findByParent_UserUuidAndChild_UserUuid(String parentUuid,
+        String childUuid);
+
+    ParentRelation findByChild_UserUuid(String childUuid);
 }
