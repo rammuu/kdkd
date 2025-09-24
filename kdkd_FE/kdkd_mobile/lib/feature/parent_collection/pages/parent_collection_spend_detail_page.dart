@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_naver_map/flutter_naver_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geocoding/geocoding.dart';
 import 'package:intl/intl.dart';
 import 'package:kdkd_mobile/common/appbar/custom_app_bar.dart';
 import 'package:kdkd_mobile/common/state/ui_state.dart';
@@ -23,6 +24,8 @@ class ParentCollectionSpendDetailPage extends ConsumerStatefulWidget {
 }
 
 class _ParentCollectionSpendDetailPageState extends ConsumerState<ParentCollectionSpendDetailPage> {
+  String? address;
+
   @override
   void initState() {
     super.initState();
@@ -34,6 +37,54 @@ class _ParentCollectionSpendDetailPageState extends ConsumerState<ParentCollecti
             widget.accountItemSeq,
           );
     });
+  }
+
+  Future<void> _getAddressFromCoordinates(double latitude, double longitude) async {
+    try {
+      // 한국어 설정
+      await setLocaleIdentifier('ko_KR');
+
+      List<Placemark> placemarks = await placemarkFromCoordinates(latitude, longitude);
+
+      if (placemarks.isNotEmpty) {
+        Placemark place = placemarks.first;
+
+        // 더 상세한 주소 구성
+        List<String> addressParts = [];
+
+        if (place.administrativeArea?.isNotEmpty == true) {
+          addressParts.add(place.administrativeArea!);
+        }
+        if (place.locality?.isNotEmpty == true) {
+          addressParts.add(place.locality!);
+        }
+        if (place.subLocality?.isNotEmpty == true) {
+          addressParts.add(place.subLocality!);
+        }
+        if (place.thoroughfare?.isNotEmpty == true) {
+          addressParts.add(place.thoroughfare!);
+        }
+        if (place.subThoroughfare?.isNotEmpty == true) {
+          addressParts.add(place.subThoroughfare!);
+        }
+
+        String finalAddress = addressParts.isNotEmpty
+            ? addressParts.join(' ')
+            : '${place.name ?? ''} ${place.street ?? ''}'.trim();
+
+        setState(() {
+          address = finalAddress.isNotEmpty ? finalAddress : '상세 주소를 확인할 수 없습니다';
+        });
+      } else {
+        setState(() {
+          address = '주소를 찾을 수 없습니다';
+        });
+      }
+    } catch (e) {
+      setState(() {
+        address = '주소를 찾을 수 없습니다';
+      });
+    }
   }
 
   @override
@@ -48,63 +99,80 @@ class _ParentCollectionSpendDetailPageState extends ConsumerState<ParentCollecti
       body: detailState.when(
         idle: () => const Center(child: Text('Loading...')),
         loading: () => const Center(child: CircularProgressIndicator()),
-        success: (data, isFallback, fromCache) => CustomScrollView(
-          slivers: [
-            SliverToBoxAdapter(
-              child: _Map(
-                latitude: data.latitude,
-                longitude: data.longitude,
-                storeName: data.merchandName,
-              ),
-            ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 36),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      data.merchandName,
-                      style: const TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: -.5,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      "주소",
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w400,
-                        letterSpacing: -.5,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      DateFormat('yyyy.MM.dd HH시 mm분').format(data.transactedAt),
-                      style: const TextStyle(
-                        color: AppColors.grayMedium,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w400,
-                        letterSpacing: -.5,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      '${NumberFormat('#,###').format(data.paymentBalance)}원',
-                      style: const TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: -.5,
-                      ),
-                    ),
-                  ],
+        success: (data, isFallback, fromCache) {
+          // 주소 정보가 없으면 역지오코딩 실행
+          if (address == null) {
+            _getAddressFromCoordinates(data.latitude, data.longitude);
+          }
+
+          return CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(
+                child: _Map(
+                  latitude: data.latitude,
+                  longitude: data.longitude,
+                  storeName: data.merchantName,
                 ),
               ),
-            ),
-          ],
-        ),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 36),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        data.merchantName,
+                        style: const TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: -.5,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        "주소",
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                          letterSpacing: -.5,
+                          color: AppColors.grayMedium,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        address ?? '주소를 불러오는 중...',
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w400,
+                          letterSpacing: -.5,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        DateFormat('yyyy.MM.dd HH시 mm분').format(data.transactedAt),
+                        style: const TextStyle(
+                          color: AppColors.grayMedium,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w400,
+                          letterSpacing: -.5,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        '${NumberFormat('#,###').format(data.paymentBalance)}원',
+                        style: const TextStyle(
+                          fontSize: 28,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: -.5,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
         failure: (error, message) => Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,

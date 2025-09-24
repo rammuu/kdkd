@@ -9,6 +9,19 @@ class AutoDebitApi {
 
   AutoDebitApi(this._dio);
 
+  /// 자녀에게 주는 모든 용돈 조회
+  Future<int?> getTotalAutoDebitAmount() async {
+    try {
+      final res = await _dio.get(
+        '/parents/auto-transfer',
+      );
+
+      return res.data['totalAmount'];
+    } catch (e) {
+      return null;
+    }
+  }
+
   /// 자녀 자동이체 규칙 등록
   Future<void> registerAutoDebit(AutoDebitRegisterRequest request) async {
     try {

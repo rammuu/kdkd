@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kdkd_mobile/common/dropdown/custom_dropdown.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
+import 'package:kdkd_mobile/core/theme/padding.dart';
 import 'package:kdkd_mobile/feature/parent_common/providers/child_accounts_provider.dart';
 import 'package:kdkd_mobile/feature/parent_common/providers/selected_child_provider.dart';
 
@@ -22,7 +23,7 @@ class CollectionAppBar extends ConsumerWidget {
       elevation: 0,
       centerTitle: false,
       title: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 36.0),
+        padding: EdgeInsets.symmetric(horizontal: AppConst.padding),
         child: Row(
           children: [
             CustomDropdown<String>(

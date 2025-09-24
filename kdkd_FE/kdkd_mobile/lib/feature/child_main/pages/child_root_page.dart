@@ -64,14 +64,11 @@ class _ChildRootPageState extends State<ChildRootPage> {
     return Scaffold(
       appBar: CustomAppBar(
         isLogo: _selectedIndex == 0,
-        title: (_selectedIndex == 0 || _selectedIndex == 2)
-            ? null
-            : _appBarTitles[pageIndex],
-        actionType: _selectedIndex == 4
-            ? AppBarActionType.setting
-            : AppBarActionType.notification,
+        title: (_selectedIndex == 0 || _selectedIndex == 2) ? null : _appBarTitles[pageIndex],
+        actionType: _selectedIndex == 4 ? AppBarActionType.setting : AppBarActionType.notification,
       ),
       body: PageView(
+        physics: NeverScrollableScrollPhysics(),
         controller: _pageController,
         onPageChanged: (pageIndex) {
           int navIndex = pageIndex >= 2 ? pageIndex + 1 : pageIndex;

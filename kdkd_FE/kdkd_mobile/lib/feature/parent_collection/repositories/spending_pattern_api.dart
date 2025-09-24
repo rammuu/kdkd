@@ -1,7 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kdkd_mobile/core/network/dio_client.dart';
-import 'package:kdkd_mobile/feature/parent_collection/data/spending_pattern_data.dart';
 import 'package:kdkd_mobile/feature/parent_collection/models/spending_pattern_model.dart';
 
 class SpendingPattern {
@@ -10,23 +9,22 @@ class SpendingPattern {
   SpendingPattern(this.dio);
 
   /// 자녀 소비 패턴 조회
-  Future<SpendingPatternModel?> getPattern({required String childUuid}) async {
+  Future<SpendingPatternModel?> getPattern({required String childUuid, required String yearMonth}) async {
     try {
       final response = await dio.get(
         '/parents/$childUuid/pattern',
+        queryParameters: {
+          "yearMonth": yearMonth,
+        },
       );
+
       final data = Map<String, dynamic>.from(response.data);
 
       return SpendingPatternModel.fromMap(data);
     } catch (e) {
       print('자녀 소비 패턴 조회 에러: $e');
-      // mockData를 올바른 형식으로 변환
-      final convertedMockData = {
-        'summary': mockPatternData2['summary'],
-        'lastData': [mockPatternData2['lastData']],
-        'thisData': [mockPatternData2['thisData']],
-      };
-      return SpendingPatternModel.fromMap(convertedMockData);
+
+      return null;
     }
   }
 

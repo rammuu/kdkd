@@ -49,6 +49,7 @@ class SignUpController extends StateNotifier<SignUpModel> {
     }
 
     return state.name != null &&
+           state.phone != null &&
            state.birthDate != null &&
            state.userRole != null &&
            hasNewUserAuth;

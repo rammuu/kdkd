@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
-import 'package:kdkd_mobile/feature/child_main/models/account_balance.dart';
 import 'package:kdkd_mobile/feature/child_main/models/transaction.dart';
 import 'package:kdkd_mobile/feature/child_main/models/transaction_history.dart';
 
@@ -11,11 +11,19 @@ class MonthlyAndExpenseCardWidget extends StatelessWidget {
     this.accountBalance,
     this.transactionHistory,
     this.recentTransactions,
+    required this.hasAccountNumber,
   });
 
-  final AccountBalance? accountBalance;
+  final bool hasAccountNumber;
+  final int? accountBalance;
   final TransactionHistory? transactionHistory;
   final List<Transaction>? recentTransactions;
+
+  String _formatBalance(int? balance) {
+    if (balance == null) return '잔액 조회중...';
+    final formatter = NumberFormat('#,###');
+    return '${formatter.format(balance)}원';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -52,12 +60,13 @@ class MonthlyAndExpenseCardWidget extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  accountBalance?.balance != null ? '${accountBalance!.balance}원' : '잔액 조회중...',
+                  hasAccountNumber ? _formatBalance(accountBalance) : '계좌 미등록',
                   style: const TextStyle(
                     fontFamily: 'Pretendard',
                     fontWeight: FontWeight.w700,
                     fontSize: 20,
                     color: Colors.white,
+                    letterSpacing: -1,
                   ),
                   textAlign: TextAlign.end,
                 ),

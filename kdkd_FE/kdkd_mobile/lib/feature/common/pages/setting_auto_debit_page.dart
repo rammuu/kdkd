@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:kdkd_mobile/common/appbar/custom_app_bar.dart';
 import 'package:kdkd_mobile/common/button/custom_button_add.dart';
 import 'package:kdkd_mobile/common/container/custom_container.dart';
 import 'package:kdkd_mobile/common/modal/custom_bottom_modal.dart';
 import 'package:kdkd_mobile/common/state/ui_state.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
+import 'package:kdkd_mobile/core/theme/padding.dart';
 import 'package:kdkd_mobile/feature/common/widgets/auto_debit_modal_content.dart';
 import 'package:kdkd_mobile/feature/parent_common/models/auto_debit_model.dart';
 import 'package:kdkd_mobile/feature/parent_common/providers/auto_debit_provider.dart';
@@ -114,7 +116,7 @@ class _SettingAutoDebitPageState extends ConsumerState<SettingAutoDebitPage> {
 
   Widget _buildAutoDebitListView(List<AutoDebitInfo> autoDebits) {
     return ListView.builder(
-      padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 36),
+      padding: EdgeInsets.symmetric(vertical: 24, horizontal: AppConst.padding),
       itemCount: autoDebits.length,
       itemBuilder: (context, index) {
         final autoDebit = autoDebits[index];
@@ -162,16 +164,24 @@ class _SettingAutoDebitPageState extends ConsumerState<SettingAutoDebitPage> {
                 ),
                 Row(
                   children: [
-                    IconButton(
-                      onPressed: () => _showEditAutoDebitModal(autoDebit),
-                      icon: const Icon(Icons.edit_outlined),
-                      iconSize: 20,
+                    GestureDetector(
+                      onTap: () => _showEditAutoDebitModal(autoDebit),
+                      child: SvgPicture.asset(
+                        'assets/svgs/edit.svg',
+                        height: 20,
+                        width: 20,
+                      ),
                     ),
-                    IconButton(
-                      onPressed: () => _showDeleteConfirmDialog(autoDebit),
-                      icon: const Icon(Icons.delete_outline),
-                      iconSize: 20,
-                      color: Colors.red,
+                    SizedBox(
+                      width: 16,
+                    ),
+                    GestureDetector(
+                      onTap: () => _showDeleteConfirmDialog(autoDebit),
+                      child: SvgPicture.asset(
+                        'assets/svgs/delete.svg',
+                        height: 20,
+                        width: 20,
+                      ),
                     ),
                   ],
                 ),

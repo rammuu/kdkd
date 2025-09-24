@@ -1,65 +1,47 @@
 import 'dart:convert';
 
 class NotificationItem {
-  final String alertId;
-  final String title;
-  final String message;
-  final String type;
-  final bool isRead;
+  final String alertUuid;
+  final String content;
   final DateTime createdAt;
-  final Map<String, dynamic>? metadata;
+  final String senderName;
 
   NotificationItem({
-    required this.alertId,
-    required this.title,
-    required this.message,
-    required this.type,
-    required this.isRead,
+    required this.alertUuid,
+    required this.content,
     required this.createdAt,
-    this.metadata,
+    required this.senderName,
   });
 
   NotificationItem copyWith({
-    String? alertId,
-    String? title,
-    String? message,
-    String? type,
-    bool? isRead,
+    String? alertUuid,
+    String? content,
     DateTime? createdAt,
-    Map<String, dynamic>? metadata,
+    String? senderName,
   }) {
     return NotificationItem(
-      alertId: alertId ?? this.alertId,
-      title: title ?? this.title,
-      message: message ?? this.message,
-      type: type ?? this.type,
-      isRead: isRead ?? this.isRead,
+      alertUuid: alertUuid ?? this.alertUuid,
+      content: content ?? this.content,
       createdAt: createdAt ?? this.createdAt,
-      metadata: metadata ?? this.metadata,
+      senderName: senderName ?? this.senderName,
     );
   }
 
   Map<String, dynamic> toMap() {
     return <String, dynamic>{
-      'alertId': alertId,
-      'title': title,
-      'message': message,
-      'type': type,
-      'isRead': isRead,
-      'createdAt': createdAt.millisecondsSinceEpoch,
-      'metadata': metadata,
+      'alertUuid': alertUuid,
+      'content': content,
+      'createdAt': createdAt.toIso8601String(),
+      'senderName': senderName,
     };
   }
 
   factory NotificationItem.fromMap(Map<String, dynamic> map) {
     return NotificationItem(
-      alertId: map['alertId'] as String,
-      title: map['title'] as String,
-      message: map['message'] as String,
-      type: map['type'] as String,
-      isRead: map['isRead'] as bool,
-      createdAt: DateTime.fromMillisecondsSinceEpoch(map['createdAt'] as int),
-      metadata: map['metadata'] != null ? Map<String, dynamic>.from(map['metadata'] as Map) : null,
+      alertUuid: map['alertUuid'] as String,
+      content: map['content'] as String,
+      createdAt: DateTime.parse(map['createdAt'] as String),
+      senderName: map['senderName'] as String,
     );
   }
 
@@ -70,86 +52,62 @@ class NotificationItem {
 
   @override
   String toString() {
-    return 'NotificationItem(alertId: $alertId, title: $title, message: $message, type: $type, isRead: $isRead, createdAt: $createdAt, metadata: $metadata)';
+    return 'NotificationItem(alertUuid: $alertUuid, content: $content, createdAt: $createdAt, senderName: $senderName)';
   }
 
   @override
   bool operator ==(covariant NotificationItem other) {
     if (identical(this, other)) return true;
 
-    return other.alertId == alertId &&
-        other.title == title &&
-        other.message == message &&
-        other.type == type &&
-        other.isRead == isRead &&
+    return other.alertUuid == alertUuid &&
+        other.content == content &&
         other.createdAt == createdAt &&
-        other.metadata == metadata;
+        other.senderName == senderName;
   }
 
   @override
   int get hashCode {
-    return alertId.hashCode ^
-        title.hashCode ^
-        message.hashCode ^
-        type.hashCode ^
-        isRead.hashCode ^
+    return alertUuid.hashCode ^
+        content.hashCode ^
         createdAt.hashCode ^
-        metadata.hashCode;
+        senderName.hashCode;
   }
 }
 
 class NotificationListResponse {
-  final List<NotificationItem> notifications;
-  final int totalCount;
-  final int currentPage;
+  final List<NotificationItem> alerts;
   final int totalPages;
-  final bool hasNext;
 
   NotificationListResponse({
-    required this.notifications,
-    required this.totalCount,
-    required this.currentPage,
+    required this.alerts,
     required this.totalPages,
-    required this.hasNext,
   });
 
   NotificationListResponse copyWith({
-    List<NotificationItem>? notifications,
-    int? totalCount,
-    int? currentPage,
+    List<NotificationItem>? alerts,
     int? totalPages,
-    bool? hasNext,
   }) {
     return NotificationListResponse(
-      notifications: notifications ?? this.notifications,
-      totalCount: totalCount ?? this.totalCount,
-      currentPage: currentPage ?? this.currentPage,
+      alerts: alerts ?? this.alerts,
       totalPages: totalPages ?? this.totalPages,
-      hasNext: hasNext ?? this.hasNext,
     );
   }
 
   Map<String, dynamic> toMap() {
     return <String, dynamic>{
-      'notifications': notifications.map((x) => x.toMap()).toList(),
-      'totalCount': totalCount,
-      'currentPage': currentPage,
+      'alerts': alerts.map((x) => x.toMap()).toList(),
       'totalPages': totalPages,
-      'hasNext': hasNext,
     };
   }
 
   factory NotificationListResponse.fromMap(Map<String, dynamic> map) {
     return NotificationListResponse(
-      notifications: List<NotificationItem>.from(
-        (map['notifications'] as List).map<NotificationItem>(
+      alerts: List<NotificationItem>.from(
+        (map['alerts'] as List).map<NotificationItem>(
           (x) => NotificationItem.fromMap(x as Map<String, dynamic>),
         ),
       ),
-      totalCount: map['totalCount'] as int,
-      currentPage: map['currentPage'] as int,
       totalPages: map['totalPages'] as int,
-      hasNext: map['hasNext'] as bool,
     );
   }
 
@@ -160,22 +118,19 @@ class NotificationListResponse {
 
   @override
   String toString() {
-    return 'NotificationListResponse(notifications: $notifications, totalCount: $totalCount, currentPage: $currentPage, totalPages: $totalPages, hasNext: $hasNext)';
+    return 'NotificationListResponse(alerts: $alerts, totalPages: $totalPages)';
   }
 
   @override
   bool operator ==(covariant NotificationListResponse other) {
     if (identical(this, other)) return true;
 
-    return other.notifications == notifications &&
-        other.totalCount == totalCount &&
-        other.currentPage == currentPage &&
-        other.totalPages == totalPages &&
-        other.hasNext == hasNext;
+    return other.alerts == alerts &&
+        other.totalPages == totalPages;
   }
 
   @override
   int get hashCode {
-    return notifications.hashCode ^ totalCount.hashCode ^ currentPage.hashCode ^ totalPages.hashCode ^ hasNext.hashCode;
+    return alerts.hashCode ^ totalPages.hashCode;
   }
 }

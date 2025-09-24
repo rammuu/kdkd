@@ -32,13 +32,17 @@ class PayApi {
   Future<bool> postPay({
     required String childUuid,
     required int amount,
+    double? latitude,
+    double? longitude,
   }) async {
     try {
       await _dio.post(
-        '결제 url',
+        '/qr',
         data: {
-          'childUuid': childUuid,
-          'amount': amount,
+          'userUuid': childUuid,
+          'payAmount': amount,
+          "latitude": latitude ?? 0,
+          "longitude": longitude ?? 0,
         },
       );
       return true;

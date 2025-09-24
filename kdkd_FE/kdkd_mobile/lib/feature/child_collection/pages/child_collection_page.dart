@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kdkd_mobile/common/button/custom_button_add.dart';
 import 'package:kdkd_mobile/common/modal/custom_bottom_modal.dart';
@@ -21,8 +22,7 @@ class ChildCollectionPage extends ConsumerStatefulWidget {
   const ChildCollectionPage({super.key});
 
   @override
-  ConsumerState<ChildCollectionPage> createState() =>
-      _ChildCollectionPageState();
+  ConsumerState<ChildCollectionPage> createState() => _ChildCollectionPageState();
 }
 
 class _ChildCollectionPageState extends ConsumerState<ChildCollectionPage> {
@@ -136,11 +136,10 @@ class _ChildCollectionPageState extends ConsumerState<ChildCollectionPage> {
           );
 
           // API 호출
-          final result =
-              await ref.read(collectionProvider.notifier).createCollection(
-                    request: request,
-                    imageFilePath: _imageFilePath,
-                  );
+          final result = await ref.read(collectionProvider.notifier).createCollection(
+                request: request,
+                imageFilePath: _imageFilePath,
+              );
 
           if (result != null) {
             // 성공 시 메시지 표시 및 데이터 초기화
@@ -240,8 +239,7 @@ class _ChildCollectionPageState extends ConsumerState<ChildCollectionPage> {
                           name: collection.boxName,
                           price: collection.target,
                           saved: collection.savedAmount,
-                          image: collection.imageUrl ??
-                              'assets/images/collection.png',
+                          image: collection.imageUrl ?? 'assets/images/collection.png',
                           isHorizontal: false,
                           showProgress: true,
                           remain: collection.remain,
@@ -249,8 +247,7 @@ class _ChildCollectionPageState extends ConsumerState<ChildCollectionPage> {
                       }
                       return const SizedBox(height: 16); // Separator
                     },
-                    childCount:
-                        collections.isEmpty ? 0 : collections.length * 2 - 1,
+                    childCount: collections.isEmpty ? 0 : collections.length * 2 - 1,
                   ),
                 );
               },
@@ -300,9 +297,10 @@ class _ChildCollectionPageState extends ConsumerState<ChildCollectionPage> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                Icons.savings,
-                size: 80,
+              SvgPicture.asset(
+                'assets/svgs/box.svg',
+                height: 80,
+                width: 80,
                 color: AppColors.grayMedium,
               ),
               const SizedBox(height: 24),
@@ -353,8 +351,7 @@ class _AccountAddForm1State extends State<AccountAddForm1> {
   void initState() {
     super.initState();
     _boxNameController = TextEditingController(text: widget.initialBoxName);
-    _targetAmountController =
-        TextEditingController(text: widget.initialTargetAmount);
+    _targetAmountController = TextEditingController(text: widget.initialTargetAmount);
 
     // 초기값 콜백 호출
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -425,8 +422,7 @@ class _AccountAddForm2State extends State<AccountAddForm2> {
   @override
   void initState() {
     super.initState();
-    _savingAmountController =
-        TextEditingController(text: widget.initialSavingAmount);
+    _savingAmountController = TextEditingController(text: widget.initialSavingAmount);
 
     // 초기값 콜백 호출
     WidgetsBinding.instance.addPostFrameCallback((_) {

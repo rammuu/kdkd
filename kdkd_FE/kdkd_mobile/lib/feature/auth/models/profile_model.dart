@@ -32,8 +32,7 @@ class Profile {
       name: json['name'],
       profileImageUrl: json['profileImageUrl'],
       age: json['age'],
-      birthdate:
-          json['birthdate'] != null ? DateTime.parse(json['birthdate']) : null,
+      birthdate: json['birthdate'] != null ? DateTime.parse(json['birthdate']) : null,
       isConnected: json['isConnected'],
     );
   }

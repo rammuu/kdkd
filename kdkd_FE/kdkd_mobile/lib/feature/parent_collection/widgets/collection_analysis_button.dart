@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
+import 'package:kdkd_mobile/core/theme/padding.dart';
 import 'package:kdkd_mobile/routes/app_routes.dart';
 
 class CollectionAnalysisButton extends StatelessWidget {
@@ -14,7 +15,7 @@ class CollectionAnalysisButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       height: buttonAreaHeight,
-      padding: const EdgeInsets.symmetric(horizontal: 36),
+      padding: EdgeInsets.symmetric(horizontal: AppConst.padding),
       margin: EdgeInsets.only(bottom: buttonAreaMargin),
       color: AppColors.grayBG,
       child: ElevatedButton(

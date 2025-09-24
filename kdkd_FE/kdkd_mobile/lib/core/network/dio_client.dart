@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:kdkd_mobile/core/config/app_config.dart';
 import 'package:kdkd_mobile/core/storage/local_storage_service.dart';
+
 import 'auth_interceptor.dart';
 
 final dioProvider = Provider<Dio>((ref) {
@@ -18,10 +18,14 @@ final dioProvider = Provider<Dio>((ref) {
     ),
   );
 
-  dio.interceptors.add(AuthInterceptor(loadAccessToken: () async {
-    await localStorage.initialize();
-    return localStorage.getAccessToken();
-  }));
+  dio.interceptors.add(
+    AuthInterceptor(
+      loadAccessToken: () async {
+        await localStorage.initialize();
+        return localStorage.getAccessToken();
+      },
+    ),
+  );
 
   if (cfg.enableLog) {
     dio.interceptors.add(LogInterceptor(requestBody: true, responseBody: true));

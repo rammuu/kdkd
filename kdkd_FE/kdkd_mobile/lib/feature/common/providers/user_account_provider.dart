@@ -44,6 +44,13 @@ class UserAccountNotifier extends StateNotifier<UiState<UserAccountModel>> {
       state = Failure(e);
     }
   }
+
+  int? get money => state.when(
+        idle: () => null,
+        loading: () => null,
+        success: (data, isFallback, fromCache) => data.balance,
+        failure: (e, msg) => null,
+      );
 }
 
 // 사용자 계좌 Provider

@@ -13,6 +13,8 @@ class ParentMainHistoryPage extends ConsumerStatefulWidget {
 }
 
 class _ParentMainHistoryPageState extends ConsumerState<ParentMainHistoryPage> {
+  int currentMonth = DateTime.now().month;
+
   @override
   void initState() {
     super.initState();
@@ -59,6 +61,20 @@ class _ParentMainHistoryPageState extends ConsumerState<ParentMainHistoryPage> {
     return HistoryListWidget(
       appbarTitle: "소비 내역",
       data: paymentsState.data,
+      currentMonth: currentMonth,
+      onMonthChanged: (int newMonth) {
+        setState(() {
+          currentMonth = newMonth;
+        });
+
+        // 월 형식을 YYYY-MM으로 변환
+        final now = DateTime.now();
+        final targetMonth = DateTime(now.year, newMonth);
+        final monthString = "${targetMonth.year}-${targetMonth.month.toString().padLeft(2, '0')}";
+
+        // PaymentsProvider의 changeMonth 메서드 사용
+        ref.read(paymentsProvider.notifier).changeMonth(monthString);
+      },
     );
   }
 }

@@ -52,7 +52,7 @@ class SmallVerticalCardWidget extends StatelessWidget {
                 : Stack(
                     children: [
                       Padding(
-                        padding: EdgeInsets.all(24.0),
+                        padding: EdgeInsets.all(16),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [

@@ -46,7 +46,7 @@ class ChildAccountsApi {
   }) async {
     try {
       final response = await dio.get(
-        '/parents/parents/$childUuid/payments',
+        '/parents/$childUuid/payments',
         queryParameters: {
           'month': month,
           'pageNum': pageNum,
@@ -86,14 +86,13 @@ class ChildAccountsApi {
 
   Future<PaymentDetailModel?> getPaymentDetail(String childUuid, int accountItemSeq) async {
     try {
-      final response = await dio.post(
-        '/parents/parents/$childUuid/payments/$accountItemSeq',
-        data: {'accountItemSeq': accountItemSeq},
+      final response = await dio.get(
+        '/parents/$childUuid/payments/$accountItemSeq',
       );
-      final data = Map<String, dynamic>.from(response.data);
 
-      return PaymentDetailModel.fromJson(data);
+      return PaymentDetailModel.fromMap(response.data as Map<String, dynamic>);
     } catch (e) {
+      print(e);
       return null;
     }
   }

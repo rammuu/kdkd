@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kdkd_mobile/common/state/ui_state.dart';
+import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/feature/auth/models/auth_model.dart';
+import 'package:kdkd_mobile/feature/auth/models/profile_model.dart';
 import 'package:kdkd_mobile/feature/auth/providers/auth_provider.dart';
+import 'package:kdkd_mobile/feature/auth/providers/profile_provider.dart';
 import 'package:pretty_qr_code/pretty_qr_code.dart';
 
 class Payment extends ConsumerStatefulWidget {
@@ -49,16 +52,33 @@ class _PaymentState extends ConsumerState<Payment> {
 
   @override
   Widget build(BuildContext context) {
+    final profileState = ref.watch(profileProvider);
+
+    // 부모/자녀 역할 판별
+    bool isParent = profileState.when(
+      idle: () => true,
+      loading: () => true,
+      success: (profile, isFallback, fromCache) {
+        return profile.r == role.PARENT;
+      },
+      failure: (error, message) => true,
+      refreshing: (prev) => true,
+    );
+
+    // 역할에 따른 배경색 설정
+    Color backgroundColor = isParent ? AppColors.primary : const Color.fromARGB(255, 255, 243, 135);
+    Color textColor = isParent ? AppColors.white : AppColors.primary;
+
     return Center(
       child: SizedBox(
         width: 280,
         height: 280,
         child: PrettyQrView(
           qrImage: qrImage,
-          decoration: const PrettyQrDecoration(
+          decoration: PrettyQrDecoration(
             // 둥글둥글한 심볼 스타일
             shape: PrettyQrSmoothSymbol(
-              color: Color.fromARGB(255, 255, 255, 255), // 파스텔 블루톤
+              color: textColor,
               roundFactor: 1, // 최대 둥글게
             ),
             // 로고 이미지 삽입

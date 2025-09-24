@@ -6,12 +6,12 @@ import 'package:kdkd_mobile/feature/parent_mission/models/mission_model.dart';
 
 class MissionListItem extends StatelessWidget {
   final MissionModel mission;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   const MissionListItem({
     super.key,
     required this.mission,
-    required this.onTap,
+    this.onTap,
   });
 
   @override

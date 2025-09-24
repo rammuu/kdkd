@@ -1,4 +1,3 @@
-
 class LoginRequest {
   final String email, password;
   const LoginRequest({required this.email, required this.password});

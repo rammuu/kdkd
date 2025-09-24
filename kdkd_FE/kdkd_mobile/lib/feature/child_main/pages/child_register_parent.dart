@@ -14,8 +14,7 @@ class ChildRegisterParent extends ConsumerStatefulWidget {
   const ChildRegisterParent({super.key});
 
   @override
-  ConsumerState<ChildRegisterParent> createState() =>
-      _ChildRegisterParentState();
+  ConsumerState<ChildRegisterParent> createState() => _ChildRegisterParentState();
 }
 
 class _ChildRegisterParentState extends ConsumerState<ChildRegisterParent> {
@@ -97,81 +96,84 @@ class _ChildRegisterParentState extends ConsumerState<ChildRegisterParent> {
         ),
         centerTitle: true,
       ),
-      body: Padding(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(24.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: 40),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: MediaQuery.of(context).size.height - MediaQuery.of(context).padding.top - kToolbarHeight - 48.0,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(height: 40),
 
-            // 안내 텍스트
-            Center(
-              child: Column(
-                children: [
-                  Icon(
-                    Icons.family_restroom,
-                    size: 80,
-                    color: AppColors.primary,
-                  ),
-                  const SizedBox(height: 24),
-                  Text(
-                    '부모님과 연결하기',
-                    style: AppFonts.headlineMedium.copyWith(
-                      color: AppColors.black,
-                      fontWeight: FontWeight.bold,
+              // 안내 텍스트
+              Center(
+                child: Column(
+                  children: [
+                    Icon(
+                      Icons.family_restroom,
+                      size: 80,
+                      color: AppColors.primary,
                     ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    '부모님이 생성해 주신\n초대 코드를 입력해주세요',
-                    style: AppFonts.bodyLarge.copyWith(
-                      color: AppColors.grayMedium,
+                    const SizedBox(height: 24),
+                    Text(
+                      '부모님과 연결하기',
+                      style: AppFonts.headlineMedium.copyWith(
+                        color: AppColors.black,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      textAlign: TextAlign.center,
                     ),
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 60),
-
-            // 코드 입력 필드
-            CustomTextFieldWithLabel(
-              title: '초대 코드',
-              controller: _codeController,
-              onChanged: _onCodeChanged,
-              keyboardType: TextInputType.text,
-            ),
-
-            const SizedBox(height: 8),
-            Text(
-              '부모님께서 생성한 6자리 코드를 입력하세요',
-              style: AppFonts.bodySmall.copyWith(
-                color: AppColors.grayMedium,
-              ),
-            ),
-
-            const Spacer(),
-
-            // 연결 버튼
-            Center(
-              child: CustomButtonLarge(
-                text: '부모님과 연결하기',
-                onPressed: inviteState.when(
-                  idle: () => _connectWithParent,
-                  loading: () => null,
-                  success: (data, isFallback, fromCache) => _connectWithParent,
-                  failure: (error, message) => _connectWithParent,
+                    const SizedBox(height: 16),
+                    Text(
+                      '부모님이 생성해 주신\n초대 코드를 입력해주세요',
+                      style: AppFonts.bodyLarge.copyWith(
+                        color: AppColors.grayMedium,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
                 ),
-                color: _code.trim().isNotEmpty
-                    ? AppColors.primary
-                    : AppColors.grayLight,
               ),
-            ),
 
-            const SizedBox(height: 40),
-          ],
+              const SizedBox(height: 60),
+
+              // 코드 입력 필드
+              CustomTextFieldWithLabel(
+                title: '초대 코드',
+                controller: _codeController,
+                onChanged: _onCodeChanged,
+                keyboardType: TextInputType.text,
+              ),
+
+              const SizedBox(height: 8),
+              Text(
+                '부모님께서 생성한 6자리 코드를 입력하세요',
+                style: AppFonts.bodySmall.copyWith(
+                  color: AppColors.grayMedium,
+                ),
+              ),
+
+              const SizedBox(height: 80),
+
+              // 연결 버튼
+              Center(
+                child: CustomButtonLarge(
+                  text: '부모님과 연결하기',
+                  onPressed: inviteState.when(
+                    idle: () => _connectWithParent,
+                    loading: () => null,
+                    success: (data, isFallback, fromCache) => _connectWithParent,
+                    failure: (error, message) => _connectWithParent,
+                  ),
+                  color: _code.trim().isNotEmpty ? AppColors.primary : AppColors.grayLight,
+                ),
+              ),
+
+              const SizedBox(height: 40),
+            ],
+          ),
         ),
       ),
     );

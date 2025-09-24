@@ -6,12 +6,10 @@ import './mission_list_item.dart';
 
 class MissionList extends StatelessWidget {
   final int filter;
-  final Function(MissionModel) onItemTap;
   final List<MissionModel> missions;
 
   const MissionList({
     super.key,
-    required this.onItemTap,
     required this.missions,
     required this.filter,
   });
@@ -38,7 +36,6 @@ class MissionList extends StatelessWidget {
       itemBuilder: (context, index) {
         return MissionListItem(
           mission: missions[index],
-          onTap: () => onItemTap(missions[index]),
         );
       },
     );

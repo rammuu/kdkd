@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:kdkd_mobile/common/format/date_format.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 
@@ -24,7 +25,7 @@ class MissionDetailPopup extends StatelessWidget {
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, letterSpacing: -1),
               ),
               Text(
-                '+${mission.reward.toString()}원',
+                '+${NumberFormat('#,###').format(mission.reward)}원',
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, letterSpacing: -1),
               ),
             ],
