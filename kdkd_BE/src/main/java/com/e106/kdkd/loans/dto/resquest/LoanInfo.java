@@ -22,7 +22,7 @@ public class LoanInfo {
     String loanContent;
     LocalDateTime createdAt;
     LocalDate loanDue;
-    String signImageUrl;
+//    String signImageUrl;
 
 
     LocalDate loanDate;

@@ -13,10 +13,9 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.multipart.MultipartFile;
 
 @Tag(name = "빌리기(자녀) API", description = "빌리기(자녀) API 엔드포인트")
 @RestController
@@ -30,12 +29,11 @@ public class ChildrenLoanController {
     @PostMapping("")
     @Operation(summary = "빌리기 신청 API")
     public ResponseEntity<String> createLoan(
-        @RequestPart MultipartFile file,
-        @RequestPart RequestLoanInfo requestLoanInfo,
+        @RequestBody RequestLoanInfo requestLoanInfo,
         @AuthenticationPrincipal CustomPrincipal principal) {
 
         String childUuid = principal.userUuid();
-        loanService.createLoan(childUuid, file, requestLoanInfo);
+        loanService.createLoan(childUuid, requestLoanInfo);
         return ResponseEntity.ok("빌리기 신청 성공");
     }
 
