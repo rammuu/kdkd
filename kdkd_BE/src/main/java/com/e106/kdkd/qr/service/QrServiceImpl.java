@@ -40,8 +40,8 @@ public class QrServiceImpl implements QrService {
         }
 
         log.debug("거래 가능한지 계좌 잔액 조회");
-        apiAccountService.checkCanTransfer(user.getSsafyUserKey(),
-            account.getAccountNumber(), requestPayInfo.getPayAmount());
+        apiAccountService.checkUserCanTransfer(user,
+            account, requestPayInfo.getPayAmount());
 
         log.debug("카드 결제");
         CreateCreditCardTransactionRec rec = apiCardService.createCreditCardTransaction(

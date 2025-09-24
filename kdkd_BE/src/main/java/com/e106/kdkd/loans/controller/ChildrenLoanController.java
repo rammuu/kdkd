@@ -6,6 +6,7 @@ import com.e106.kdkd.loans.dto.resquest.LoanInfo;
 import com.e106.kdkd.loans.service.LoanService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -29,7 +30,7 @@ public class ChildrenLoanController {
     @PostMapping("")
     @Operation(summary = "빌리기 신청 API")
     public ResponseEntity<String> createLoan(
-        @RequestBody RequestLoanInfo requestLoanInfo,
+        @Valid @RequestBody RequestLoanInfo requestLoanInfo,
         @AuthenticationPrincipal CustomPrincipal principal) {
 
         String childUuid = principal.userUuid();
