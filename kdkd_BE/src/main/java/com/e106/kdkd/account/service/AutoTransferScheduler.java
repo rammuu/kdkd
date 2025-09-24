@@ -18,6 +18,7 @@ public class AutoTransferScheduler {
 
     private final AutoTransferRepository autoTransferRepository;
     private final AutoTransferRunner autoTransferRunner;
+    private final AutoTransferLockService lockService;
 
     @Scheduled(cron = "0 * * * * *", zone = "Asia/Seoul")
     public void runDueRules() {
@@ -35,17 +36,14 @@ public class AutoTransferScheduler {
             }
 
             // 3) 같은 분 선점 시도(원자적)
-            int touched = autoTransferRepository.touchIfNotExecutedWithin1min(
-                rule.getAutoTransferUuid());
-            if (touched == 0) {
-                log.info("[AutoTransfer] skip duplicated in same minute: {}",
-                    rule.getAutoTransferUuid());
-                continue;
+            boolean acquired = lockService.tryAcquireMinuteLock(rule.getAutoTransferUuid());
+            if (!acquired) {
+                log.info("skip duplicated in same minute: {}", rule.getAutoTransferUuid());
+                continue; // 이미 누가 선점함 → 중복 실행 방지
             }
 
-            // 4) 선점 성공 시 실행
             try {
-                autoTransferRunner.execute(rule, today);
+                autoTransferRunner.executeById(rule.getAutoTransferUuid(), today);
             } catch (Exception e) {
                 // 같은 분 재시도는 막힌 상태(정책적으로 OK)
                 log.error("[AutoTransfer] execution failed. rule={}", rule.getAutoTransferUuid(),

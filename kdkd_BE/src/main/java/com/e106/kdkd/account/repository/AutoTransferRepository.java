@@ -19,7 +19,7 @@ public interface AutoTransferRepository extends JpaRepository<AutoTransfer, Stri
     Optional<AutoTransfer> findByRelation_RelationUuid(String relationUuid);
 
     // 같은 '분'에 한 번만 실행되도록 원자적 선점
-    @Modifying(clearAutomatically = false, flushAutomatically = true)
+    @Modifying
     @Query(value = """
         UPDATE auto_transfer
            SET updated_at = NOW(3)

@@ -2,6 +2,7 @@ package com.e106.kdkd.auth.controller;
 
 
 import com.e106.kdkd.auth.dto.internal.TempSignupData;
+import com.e106.kdkd.auth.dto.request.DevUuidRequest;
 import com.e106.kdkd.auth.dto.request.GoogleLoginRequest;
 import com.e106.kdkd.auth.dto.request.OnboardRequest;
 import com.e106.kdkd.auth.dto.request.RefreshRequest;
@@ -242,5 +243,45 @@ public class AuthController {
         refreshTokenService.deleteByRawToken(rawRefresh, principal.userUuid());
 
         return ResponseEntity.ok(Map.of("msg", "logged_out"));
+    }
+
+    @Operation(
+        summary = "유저 UUID로 JWT 발급(간단형)",
+        description = "userUuid 하나만 받아 accessToken과 refreshToken을 발급합니다."
+    )
+    @PostMapping("/issue-by-uuid")
+    public ResponseEntity<?> issueByUuid(@Valid @RequestBody DevUuidRequest req) {
+        String userUuid = req.getUserUuid().trim();
+
+        // 존재 사용자 확인
+        User user = userRepository.findById(userUuid).orElse(null);
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Map.of("error", "user_not_found", "userUuid", userUuid));
+        }
+
+        // (선택) UUID 포맷 체크 — PK가 문자열이라도 포맷 점검하고 싶을 때
+        try {
+            java.util.UUID.fromString(userUuid);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest()
+                .body(Map.of("error", "invalid_uuid_format", "userUuid", userUuid));
+        }
+
+        // 토큰 발급
+        String access = jwtService.createAccessToken(user);
+        String refresh = refreshTokenService.createAndSave(user.getUserUuid());
+
+        long expiresInSec = (jwtService.parseToken(access).getBody().getExpiration().getTime()
+            - System.currentTimeMillis()) / 1000L;
+
+        AuthResponse resp = AuthResponse.builder()
+            .accessToken(access)
+            .refreshToken(refresh)
+            .userUuid(user.getUserUuid())
+            .expiresIn(expiresInSec)
+            .build();
+
+        return ResponseEntity.ok(resp);
     }
 }

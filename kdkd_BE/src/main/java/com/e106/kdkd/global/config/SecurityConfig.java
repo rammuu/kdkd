@@ -52,6 +52,9 @@ public class SecurityConfig {
                         "/swagger-ui/**",
                         "/v3/api-docs/**",
                         "/swagger-ui.html",
+                        "/actuator/health",
+                        "/actuator/info",
+                        "/actuator/scheduledtasks",
                         "/api/ssafy/**"          // ← Swagger로 테스트할 프록시 API 오픈
 
                     ).permitAll()
