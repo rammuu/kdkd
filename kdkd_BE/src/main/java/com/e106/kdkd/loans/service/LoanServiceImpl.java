@@ -7,9 +7,7 @@ import com.e106.kdkd.global.common.entity.Account;
 import com.e106.kdkd.global.common.entity.Loan;
 import com.e106.kdkd.global.common.entity.ParentRelation;
 import com.e106.kdkd.global.common.entity.User;
-import com.e106.kdkd.global.common.enums.FileCategory;
 import com.e106.kdkd.global.common.enums.LoanStatus;
-import com.e106.kdkd.global.common.enums.RelatedType;
 import com.e106.kdkd.global.exception.PermissionDeniedException;
 import com.e106.kdkd.global.exception.ResourceNotFoundException;
 import com.e106.kdkd.global.exception.UserNotFoundException;
@@ -17,7 +15,6 @@ import com.e106.kdkd.global.repository.LoanRepository;
 import com.e106.kdkd.loans.dto.response.RequestLoanInfo;
 import com.e106.kdkd.loans.dto.resquest.LoanInfo;
 import com.e106.kdkd.parents.repository.ParentRelationRepository;
-import com.e106.kdkd.s3.exception.FileUploadFailureException;
 import com.e106.kdkd.s3.service.S3Service;
 import com.e106.kdkd.ssafy.service.backend.ApiAccountService;
 import com.e106.kdkd.users.repository.UserRepository;
@@ -28,7 +25,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
 
 @RequiredArgsConstructor
 @Service
@@ -46,7 +42,7 @@ public class LoanServiceImpl implements LoanService {
 
     @Transactional
     @Override
-    public void createLoan(String childUuid, MultipartFile file, RequestLoanInfo requestLoanInfo) {
+    public void createLoan(String childUuid, RequestLoanInfo requestLoanInfo) {
         log.debug("부모 자녀 연결 관계 확인");
         ParentRelation parentRelation = parentRelationRepository.findByChild_UserUuid(childUuid);
         if (parentRelation == null) {
@@ -62,28 +58,18 @@ public class LoanServiceImpl implements LoanService {
         Loan loan = new Loan(parentRelation, requestLoanInfo);
         loanRepository.save(loan);
 
-        log.debug("파일 업로드 시작");
-        if (file != null && !file.isEmpty()) {
-            try {
-                s3Service.uploadFile(file, FileCategory.IMAGES, RelatedType.SIGN,
-                    loan.getLoanUuid(), 1);
-            } catch (Exception e) {
-                throw new FileUploadFailureException("스토리지에 파일 업로드 중 에러 발생");
-            }
-        }
-
         User child = userRepository.findById(childUuid).orElseThrow(
             () -> new UserNotFoundException("존재하지 않는 user입니다."));
         String parentUuid = parentRelation.getParent().getUserUuid();
 
         log.debug("알림 전송");
-        String message = String.format("자녀 %s(이)가 등록되었습니다.", child.getName());
+        String message = String.format("자녀 %s(이)가 빌리기 신청하였습니다.", child.getName());
         try {
             fcmService.sendToUser(parentUuid, "빌리기 신청",
                 message);
 
         } catch (FirebaseMessagingException e) {
-            log.warn("[FCM] 자녀 등록 알림 전송 실패: parentUuid={}, err={}", parentUuid, e.getMessage());
+            log.warn("[FCM] 자녀 빌리기 알림 전송 실패: parentUuid={}, err={}", parentUuid, e.getMessage());
         }
 
         // 알림 DB에 저장
@@ -97,7 +83,7 @@ public class LoanServiceImpl implements LoanService {
         Loan loan = loanRepository.findById(loanUuid).orElseThrow(
             () -> new ResourceNotFoundException("존재하지 않는 missionUuid 입니다."));
 
-        Long totalPayBackAmount = loan.getLoanAmount() + calculateInterestAmoount(loan);
+        Long totalPayBackAmount = loan.getLoanAmount() + calculateInterestAmount(loan);
         log.debug("갚을 총 금액 : {}", totalPayBackAmount);
 
         //loan 데이터 삭제
@@ -136,23 +122,13 @@ public class LoanServiceImpl implements LoanService {
             return loanInfo;
         }
 
-        log.debug("파일 조회 시작");
-        String signImageUrl = null;
-        try {
-            signImageUrl = s3Service.getPresignUrl(FileCategory.IMAGES, RelatedType.SIGN,
-                loan.getLoanUuid(), 1);
-        } catch (Exception e) {
-            log.debug("파일 조회 중 예외 발생 {}", e.getMessage());
-        }
-
         log.debug("WAITING_APPROVAL, ACTIVE 중복 loanInfo 데이터 설정");
         loanInfo.applyLoanInfo(loan);
-        loanInfo.setSignImageUrl(signImageUrl);
 
         log.debug("WAITING_APPROVAL, ACTIVE 구별 데이터 적용");
         if (loan.isLoaned()) {
             loanInfo.setLoanStatus(LoanStatus.ACTIVE);
-            loanInfo.setCurrentInterestAmount(calculateInterestAmoount(loan));
+            loanInfo.setCurrentInterestAmount(calculateInterestAmount(loan));
         } else {
             loanInfo.setLoanStatus(LoanStatus.WAITING_APPROVAL);
         }
@@ -206,13 +182,6 @@ public class LoanServiceImpl implements LoanService {
         log.debug("빌리기 삭제");
         loanRepository.deleteById(loanUuid);
 
-        log.debug("빌리기 이미지 삭제");
-        try {
-            s3Service.deleteFile(FileCategory.IMAGES, RelatedType.SIGN, loanUuid, 1);
-        } catch (Exception e) {
-            log.debug("파일 삭제 중 예외 발생 {}", e.getMessage());
-        }
-
     }
 
     @Transactional
@@ -229,16 +198,9 @@ public class LoanServiceImpl implements LoanService {
 
         log.debug("빌리기 삭제");
         loanRepository.deleteById(loanUuid);
-
-        log.debug("빌리기 이미지 삭제");
-        try {
-            s3Service.deleteFile(FileCategory.IMAGES, RelatedType.SIGN, loanUuid, 1);
-        } catch (Exception e) {
-            log.debug("파일 삭제 중 예외 발생 {}", e.getMessage());
-        }
     }
 
-    private Long calculateInterestAmoount(Loan loan) {
+    private Long calculateInterestAmount(Loan loan) {
         double rate = loan.getLoanInterest() / 100.0; // 2 -> 0.02
         long days = ChronoUnit.DAYS.between(loan.getLoanDate(), LocalDate.now());
 

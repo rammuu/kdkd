@@ -16,4 +16,9 @@ public interface AccountRepository extends JpaRepository<Account, Long> {
     Account findByUser_UserUuid(String userUuid);
 
     Account findByUser(User userUuid);
+
+    default Optional<Account> findPrimaryByUserUuid(String userUuid) {
+        return Optional.ofNullable(findByUser_UserUuid(userUuid));
+    }
+
 }
