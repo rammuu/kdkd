@@ -1,30 +1,48 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kdkd_mobile/common/state/ui_state.dart';
+import 'package:kdkd_mobile/feature/auth/models/auth_model.dart';
+import 'package:kdkd_mobile/feature/auth/providers/auth_provider.dart';
 import 'package:pretty_qr_code/pretty_qr_code.dart';
-import 'package:uuid/uuid.dart';
 
-class Payment extends StatefulWidget {
+class Payment extends ConsumerStatefulWidget {
   const Payment({super.key});
 
   @override
-  State<Payment> createState() => _PaymentState();
+  ConsumerState<Payment> createState() => _PaymentState();
 }
 
-class _PaymentState extends State<Payment> {
+class _PaymentState extends ConsumerState<Payment> {
   late QrImage qrImage;
 
   @override
   void initState() {
     super.initState();
+    _initializeQR();
+  }
 
-    // v4 UUID 생성
-    const uuid = Uuid();
-    final String transactionId = uuid.v4();
-    print('생성된 QR 데이터 (UUID): $transactionId');
+  void _initializeQR() {
+    // authStateProvider에서 사용자 UUID 가져오기
+    final authState = ref.read(authStateProvider);
+
+    String userUuid = '';
+    authState.when(
+      idle: () => userUuid = '',
+      loading: () => userUuid = '',
+      success: (authModel, isFallback, fromCache) {
+        if (authModel is ExistingUserAuth) {
+          userUuid = authModel.userUuid;
+        }
+      },
+      failure: (error, message) => userUuid = '',
+    );
+
+    print('QR 데이터 (사용자 UUID): $userUuid');
 
     final qrCode = QrCode(
       8,
       QrErrorCorrectLevel.H,
-    )..addData(transactionId); // 생성된 UUID를 데이터로 사용
+    )..addData(userUuid); // 사용자 UUID를 데이터로 사용
 
     qrImage = QrImage(qrCode);
   }

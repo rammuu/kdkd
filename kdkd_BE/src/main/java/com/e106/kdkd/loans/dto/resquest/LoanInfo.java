@@ -26,7 +26,7 @@ public class LoanInfo {
 
 
     LocalDate loanDate;
-    Long currentInterestAmout;
+    Long currentInterestAmount;
 
     public void applyLoanInfo(Loan loan) {
         this.loanUuid = loan.getLoanUuid();

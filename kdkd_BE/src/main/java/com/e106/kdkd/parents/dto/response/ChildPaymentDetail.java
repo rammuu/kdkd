@@ -16,7 +16,7 @@ public class ChildPaymentDetail {
     Double latitude;
     Double longitude;
     String categoryName;
-    String merchandName;
+    String merchantName;
     LocalDateTime transactedAt;
     Long paymentBalance;
 
@@ -24,7 +24,7 @@ public class ChildPaymentDetail {
         this.latitude = item.getLatitude();
         this.longitude = item.getLongitude();
         this.categoryName = item.getCategoryName();
-        this.merchandName = item.getMerchantName();
+        this.merchantName = item.getMerchantName();
         this.transactedAt = item.getTransactedAt();
         this.paymentBalance = item.getPaymentBalance();
     }

@@ -15,4 +15,6 @@ public interface ApiAccountService {
     void updateDemandDepositAccountTransfer(
         String depositAccountNo, String depositTransactionSummary, String transactionBalance,
         String withdrawalAccountNo, String withdrawalTransactionSummary, String userKey);
+
+    void checkCanTransfer(String userKey, String accountNo, Long amount);
 }

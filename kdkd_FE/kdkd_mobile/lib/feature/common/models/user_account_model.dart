@@ -29,7 +29,6 @@ class UserAccountModel {
     String? accountNumber,
     String? bankName,
     int? balance,
-    String? accountName,
   }) {
     return UserAccountModel(
       accountNumber: accountNumber ?? this.accountNumber,

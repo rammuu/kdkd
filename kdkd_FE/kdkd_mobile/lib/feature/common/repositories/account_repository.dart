@@ -15,7 +15,7 @@ class AccountRepository {
   // 🔹 API endpoints
   static const String _accountFirstPath = "/accounts/account-first";
   static const String _accountSecondPath = "/accounts/account-second";
-  static const String _userAccountPath = "/users/me/account";
+  static const String _userAccountPath = "/accounts/me";
   static const String _accountHolderPath = "/api/banks/demand-deposit/account/holder";
 
   /// 아이 계좌 등록 (POST /accounts/account-first)
@@ -89,29 +89,19 @@ class AccountRepository {
     }
   }
 
-  /// 사용자 계좌 정보 조회 (GET /users/me/account)
+  /// 사용자 계좌 정보 조회 (GET /accounts/me)
   Future<UserAccountModel?> getUserAccount() async {
     try {
       final response = await _dio.get(_userAccountPath);
       final data = Map<String, dynamic>.from(response.data);
 
-      return UserAccountModel.fromJson(data);
+      return UserAccountModel(
+        accountNumber: data['accountNumber'],
+        balance: data['balance'],
+        bankName: "싸피은행",
+      );
     } on DioException catch (e) {
       throw _handleDioException(e, "사용자 계좌 조회");
-    } catch (e) {
-      return null;
-    }
-  }
-
-  /// 사용자 계좌 잔액 조회 (GET /users/me/account/balance)
-  Future<int?> getUserAccountBalance() async {
-    try {
-      final response = await _dio.get('$_userAccountPath/balance');
-      final data = Map<String, dynamic>.from(response.data);
-
-      return data['balance'] as int?;
-    } on DioException catch (e) {
-      throw _handleDioException(e, "사용자 계좌 잔액 조회");
     } catch (e) {
       return null;
     }
@@ -132,10 +122,11 @@ class AccountRepository {
   }
 
   /// 1원 송금 인증
+  /// !! TODO 인증 확인 해야함 자동으로 되게
   Future<void> oneWonSendVerification(String accountNo, String authCode) async {
     try {
       await _dio.post(
-        'accounts/one-won-send',
+        'accounts/one-won-verification',
         queryParameters: {
           "accountNo": accountNo,
           "authCode": authCode,

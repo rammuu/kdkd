@@ -4,11 +4,7 @@ import com.e106.kdkd.ssafy.dto.CardIssuerCodeItem;
 import com.e106.kdkd.ssafy.dto.RequestEnvelope;
 import com.e106.kdkd.ssafy.dto.RequestHeader;
 import com.e106.kdkd.ssafy.dto.ResponseEnvelope;
-import com.e106.kdkd.ssafy.dto.card.CreateCreditCardProductRec;
-import com.e106.kdkd.ssafy.dto.card.CreateCreditCardProductRequest;
-import com.e106.kdkd.ssafy.dto.card.CreateCreditCardRec;
-import com.e106.kdkd.ssafy.dto.card.CreateCreditCardRequest;
-import com.e106.kdkd.ssafy.dto.card.SignUpCreditCardRec;
+import com.e106.kdkd.ssafy.dto.card.*;
 import com.e106.kdkd.ssafy.jpa.SsafyUserRepository;
 import com.e106.kdkd.ssafy.util.BankApiException;
 import com.e106.kdkd.ssafy.util.HeaderFactory;
@@ -54,9 +50,66 @@ public class CreditCardServiceImpl implements CreditCardService {
     @Value("${SSAFY_CREDIT_CARD_SIGNUP_LIST_PATH}")
     private String signUpListPath;
 
+    @Value("${SSAFY_CREDIT_CARD_TRANSACTION_LIST}")
+    private String transactionListPath;
+
     private String getSsafyUserKeyOrThrow(String userUuid) {
         return ssafyUserRepository.findSsafyUserKeyByUserUuid(userUuid)
             .orElseThrow(() -> new IllegalArgumentException("ssafy_user_key not found for userUuid=" + userUuid));
+    }
+
+    @Override
+    public ResponseEnvelope<InquireCreditCardTransactionListRec> inquireCreditCardTransactionList(
+            InquireCreditCardTransactionListRequest request, String userUuid) {
+
+        String ssafyUserKey = getSsafyUserKeyOrThrow(userUuid);
+        RequestHeader header = HeaderFactory.of("inquireCreditCardTransactionList", apiKey, ssafyUserKey);
+
+        ObjectNode root = objectMapper.createObjectNode();
+        root.set("Header", objectMapper.valueToTree(header));
+        ObjectNode body = objectMapper.convertValue(request, ObjectNode.class);
+        root.setAll(body);
+
+        try {
+            String reqJson = objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(root);
+            log.info("[CreditCardAPI][inquireCreditCardTransactionList] request JSON = \n{}", reqJson);
+
+            String raw = webClient.post()
+                    .uri(baseUrl + transactionListPath)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .bodyValue(root)
+                    .retrieve()
+                    .onStatus(status -> status.isError(), clientResponse ->
+                            clientResponse.bodyToMono(String.class).flatMap(errorBody -> {
+                                log.error("[CreditCardAPI][inquireCreditCardTransactionList] error body = \n{}", errorBody);
+                                try {
+                                    ResponseEnvelope<?> errorResp = objectMapper.readValue(
+                                            errorBody,
+                                            objectMapper.getTypeFactory().constructParametricType(ResponseEnvelope.class, Object.class)
+                                    );
+                                    return Mono.error(new BankApiException(errorResp));
+                                } catch (Exception parseEx) {
+                                    return Mono.error(new RuntimeException("CreditCard API error, raw=" + errorBody, parseEx));
+                                }
+                            })
+                    )
+                    .bodyToMono(String.class)
+                    .block();
+
+            log.info("[CreditCardAPI][inquireCreditCardTransactionList] raw response = \n{}", raw);
+
+            return objectMapper.readValue(
+                    raw,
+                    objectMapper.getTypeFactory().constructParametricType(
+                            ResponseEnvelope.class, InquireCreditCardTransactionListRec.class
+                    )
+            );
+
+        } catch (Exception e) {
+            log.error("[CreditCardAPI][inquireCreditCardTransactionList] error", e);
+            throw new RuntimeException("CreditCard API call failed", e);
+        }
     }
 
     @Override

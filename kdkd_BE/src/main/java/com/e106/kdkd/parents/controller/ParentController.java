@@ -45,7 +45,7 @@ public class ParentController {
         return ResponseEntity.ok(childAccounts);
     }
 
-    @GetMapping("/parents/{childUuid}/payments")
+    @GetMapping("/{childUuid}/payments")
     @Operation(summary = "자녀 결제 내역 조회")
     public ResponseEntity<PaymentResponse> getChildPayments(
         @PathVariable String childUuid,
@@ -65,7 +65,7 @@ public class ParentController {
         return ResponseEntity.ok(paymentResponse);
     }
 
-    @GetMapping("/parents/{childUuid}/payments/{accountItemSeq}")
+    @GetMapping("/{childUuid}/payments/{accountItemSeq}")
     @Operation(summary = "자녀 결제 내역 상세 조회")
     public ResponseEntity<ChildPaymentDetail> getChildPaymentDetail(
         @PathVariable String childUuid,
@@ -82,7 +82,7 @@ public class ParentController {
         return ResponseEntity.ok(childPaymentDetail);
     }
 
-    @GetMapping("/parents/{childUuid}/pattern")
+    @GetMapping("/{childUuid}/pattern")
     @Operation(summary = "자녀 소비 패턴 조회")
     public ResponseEntity<TwoMonthPattern> getChildPattern(
         @PathVariable String childUuid,
@@ -100,7 +100,7 @@ public class ParentController {
         return ResponseEntity.ok(twoMonthPattern);
     }
 
-    @GetMapping("/parents/{childUuid}/feedback")
+    @GetMapping("/{childUuid}/feedback")
     @Operation(summary = "자녀 소비 내역 AI 피드백 조회")
     @Hidden
     public ResponseEntity<?> getAiFeedback(
@@ -113,16 +113,13 @@ public class ParentController {
         return ResponseEntity.ok("OK");
     }
 
-    //    @PostMapping("/children/{childUuid}")
-//    @Operation(summary = "자녀 등록 API")
-//    public ResponseEntity<String> registerChild(
-//        @PathVariable String childUuid
-//    ) {
-//        log.debug("자녀 등록");
-//        parentService.registerChild(parentUuid, childUuid);
-//
-//        return ResponseEntity.ok("자녀 등록에 성공했습니다.");
-//    }
+    @GetMapping("/auto-transfer")
+    @Operation(summary = "자녀 용돈 자동이체 총액 조회")
+    public ResponseEntity<?> getAutoTransferAmount(
+        @AuthenticationPrincipal CustomPrincipal principal) {
+        String parentUuid = principal.userUuid();
 
+        return ResponseEntity.ok(parentService.getAutoTransferAmount(parentUuid));
+    }
 
 }
