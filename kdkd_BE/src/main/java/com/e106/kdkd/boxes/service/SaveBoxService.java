@@ -24,4 +24,9 @@ public interface SaveBoxService {
     void successSaveBox(String childUuid, String boxUuid);
 
     void deleteSaveBox(String childUuid, String boxUuid);
+
+    /**
+     * 자동이체 성공 후, 자녀의 모든 진행중 상자에 saving 만큼 자동 적립하고 적립내역 생성
+     */
+    void applyAutoSavingForChild(String childUuid, String payName);
 }

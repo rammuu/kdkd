@@ -2,6 +2,7 @@ package com.e106.kdkd.account.service;
 
 import com.e106.kdkd.account.repository.AccountRepository;
 import com.e106.kdkd.account.repository.AutoTransferRepository;
+import com.e106.kdkd.boxes.service.SaveBoxService;
 import com.e106.kdkd.global.common.entity.Account;
 import com.e106.kdkd.global.common.entity.AutoTransfer;
 import com.e106.kdkd.global.common.entity.ParentRelation;
@@ -24,6 +25,7 @@ public class AutoTransferRunner {
     private final AccountRepository accountRepository;     // 기본 계좌 조회
     private final ApiAccountService apiAccountService;     // 잔액검증 + 이체
     private final AutoTransferRepository autoTransferRepository;
+    private final SaveBoxService saveBoxService;
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void executeById(String ruleUuid, LocalDate today) {
@@ -65,6 +67,12 @@ public class AutoTransferRunner {
                 memo, memo
             );
             log.info("[AutoTransfer] success rule={} date={} amount={}", ruleUuid, today, amount);
+
+            try {
+                saveBoxService.applyAutoSavingForChild(childUuid, "정기적금");
+            } catch (Exception e) {
+                log.error("[SaveBox] auto saving failed childUuid={}", childUuid, e);
+            }
 
         } catch (InsufficientFundsException e) {
             // 잔액 부족: 재시도 무의미 → 로그만 남기고 예외 재전파(스케줄러 상위에서 잡아 로그/알림)

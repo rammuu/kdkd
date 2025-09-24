@@ -21,11 +21,13 @@ import com.e106.kdkd.global.exception.UserNotFoundException;
 import com.e106.kdkd.s3.exception.FileUploadFailureException;
 import com.e106.kdkd.s3.service.S3Service;
 import com.e106.kdkd.users.repository.UserRepository;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -204,4 +206,64 @@ public class SaveBoxServiceImpl implements SaveBoxService {
             throw new PermissionDeniedException("해당 save box에 접근할 수 없는 사용자입니다.");
         }
     }
+
+    /**
+     * 자녀의 모든 진행중 상자(IN_PROGRESS)에 대해 각 상자의 'saving'만큼 자동 적립하고 save_box_item 내역을 한 건씩 생성한다.
+     * <p>
+     * 규칙: - toAdd = min(saving, target - remain) (목표 초과 금지) - toAdd <= 0 이면 스킵 - remain 업데이트 후 목표
+     * 도달 시 status = SUCCESS
+     * <p>
+     * 트랜잭션을 분리(REQUIRES_NEW)하여 은행 이체 성공과 분리 보장.
+     */
+    @Override
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void applyAutoSavingForChild(String childUuid, String payName) {
+        // 진행중 상자들에 쓰기 락
+        List<SaveBox> boxes = saveBoxRepository.findAllInProgressForChildForUpdate(childUuid);
+        if (boxes.isEmpty()) {
+            log.info("[SaveBox] no in-progress boxes for child={}", childUuid);
+            return;
+        }
+
+        LocalDateTime now = LocalDateTime.now(java.time.ZoneId.of("Asia/Seoul"));
+
+        for (SaveBox box : boxes) {
+            long remain = nz(box.getRemain());
+            long target = nz(box.getTarget());
+            long saving = Math.max(0, nz(box.getSaving()));
+
+            long capacity =
+                target > 0 ? Math.max(0, target - remain) : saving; // target=0이면 제한 없음으로 간주
+            long toAdd = Math.min(saving, capacity);
+
+            if (toAdd <= 0) {
+                continue;
+            }
+
+            // remain 업데이트 (더티체킹)
+            long newRemain = remain + toAdd;
+            box.setRemain(newRemain);
+
+            if (target > 0 && newRemain >= target) {
+                box.setStatus(BoxStatus.SUCCESS);
+            }
+
+            // 적립 내역 생성
+            SaveBoxItem item = new SaveBoxItem();
+            item.setBox(box);                    // 연관관계: SaveBox 엔티티 자체 설정
+            item.setBoxPayName(payName);
+            item.setBoxTransferDate(now);
+            item.setBoxAmount(toAdd);
+
+            saveBoxItemRepository.save(item);
+        }
+
+        log.info("[SaveBox] applied auto saving for child={}, boxes={}", childUuid, boxes.size());
+    }
+
+    private long nz(Long v) {
+        return v == null ? 0L : v;
+    }
+
+
 }
