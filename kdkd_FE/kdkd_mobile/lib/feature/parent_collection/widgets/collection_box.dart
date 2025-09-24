@@ -1,77 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:kdkd_mobile/common/progress/custom_progress_bar.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
-import 'package:kdkd_mobile/routes/app_routes.dart';
-
-class CollectionBox extends StatelessWidget {
-  const CollectionBox({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final collectionItems = [
-      {
-        'name': '자전거',
-        'price': 150000,
-        'saved': 75000,
-        'image': 'assets/images/kids_duck.png',
-      },
-      {
-        'name': '게임기',
-        'price': 500000,
-        'saved': 100000,
-        'image': 'assets/images/kids_duck.png',
-      },
-      {
-        'name': '운동화',
-        'price': 120000,
-        'saved': 110000,
-        'image': 'assets/images/kids_duck.png',
-      },
-    ];
-
-    return SliverToBoxAdapter(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 36.0),
-            child: Text(
-              '모으기 상자',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                letterSpacing: -1,
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          SizedBox(
-            height: 126.62,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 36),
-              itemCount: collectionItems.length,
-              itemBuilder: (context, index) {
-                final item = collectionItems[index];
-                return CollectionBoxItem(
-                  onTap: () {
-                    context.push(AppRoutes.parentCollectionDetail);
-                  },
-                  name: item['name'] as String,
-                  price: item['price'] as int,
-                  saved: item['saved'] as int,
-                  image: item['image'] as String,
-                );
-              },
-            ),
-          ),
-          const SizedBox(height: 48),
-        ],
-      ),
-    );
-  }
-}
+import 'package:kdkd_mobile/core/theme/padding.dart';
 
 class CollectionBoxItem extends StatelessWidget {
   final String name;
@@ -97,22 +27,17 @@ class CollectionBoxItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final progress = saved / price;
+    final progress = remain! / price;
     final remaining = remain ?? (price - saved);
 
     return GestureDetector(
       onTap: onTap,
-      //  () {
-      //   context.push(AppRoutes.parentCollectionDetail);
-      // },
       child: Container(
-        // width: 320,
         height: 145,
         margin: isHorizontal
             ? const EdgeInsets.only(right: 8)
             : EdgeInsets.symmetric(
-                horizontal: 36,
-                vertical: 8,
+                horizontal: AppConst.padding,
               ),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
@@ -143,8 +68,7 @@ class CollectionBoxItem extends StatelessWidget {
                         ? Image.network(
                             image,
                             fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) =>
-                                Image.asset('assets/images/collection.png'),
+                            errorBuilder: (context, error, stackTrace) => Image.asset('assets/images/collection.png'),
                           )
                         : Image.asset(image),
                   ),
@@ -222,7 +146,7 @@ class CollectionBoxItem extends StatelessWidget {
             if (showProgress)
               Padding(
                 padding: const EdgeInsets.only(top: 8.0),
-                child: CustomProgressBar(value: .5),
+                child: CustomProgressBar(value: progress),
               ),
           ],
         ),

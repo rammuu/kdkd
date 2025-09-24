@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:kdkd_mobile/feature/child_loan/models/loan_status_response.dart';
+
 class ChildAccountModel {
   final String childUuid;
   final int? accountSeq;
@@ -12,7 +14,7 @@ class ChildAccountModel {
   final int? autoDebitDay;
   final String? autoDebitTime;
 
-  final bool? isLoan;
+  final LoanStatus? loanStatus;
   final int? loanMoney;
   final DateTime? loanDay;
 
@@ -26,7 +28,7 @@ class ChildAccountModel {
     this.autoDebitMoney,
     this.autoDebitDay,
     this.autoDebitTime,
-    this.isLoan,
+    this.loanStatus,
     this.loanMoney,
     this.loanDay,
   });
@@ -41,7 +43,7 @@ class ChildAccountModel {
     int? autoDebitMoney,
     int? autoDebitDay,
     String? autoDebitTime,
-    bool? isLoan,
+    LoanStatus? loanStatus,
     int? loanMoney,
     DateTime? loanDay,
   }) {
@@ -55,7 +57,7 @@ class ChildAccountModel {
       autoDebitMoney: autoDebitMoney ?? this.autoDebitMoney,
       autoDebitDay: autoDebitDay ?? this.autoDebitDay,
       autoDebitTime: autoDebitTime ?? this.autoDebitTime,
-      isLoan: isLoan ?? this.isLoan,
+      loanStatus: loanStatus ?? this.loanStatus,
       loanMoney: loanMoney ?? this.loanMoney,
       loanDay: loanDay ?? this.loanDay,
     );
@@ -72,26 +74,26 @@ class ChildAccountModel {
       'autoDebitMoney': autoDebitMoney,
       'autoDebitDay': autoDebitDay,
       'autoDebitTime': autoDebitTime,
-      'isLoan': isLoan,
+      'loanStatus': loanStatus?.toMap(),
       'loanMoney': loanMoney,
-      'loanDay': loanDay?.millisecondsSinceEpoch,
+      'loanDay': loanDay?.toIso8601String(),
     };
   }
 
   factory ChildAccountModel.fromMap(Map<String, dynamic> map) {
     return ChildAccountModel(
       childUuid: map['childUuid'] as String,
-      accountSeq: map['accountSeq'] != null ? map['accountSeq'] as int : null,
+      accountSeq: (map['accountSeq'] as num?)?.toInt(),
       childName: map['childName'] as String,
-      accountNumber: map['childAccountNumber'] != null ? map['childAccountNumber'] as String : null,
-      childRemain: map['childRemain'] != null ? map['childRemain'] as int : null,
-      isAutoDebit: map['isAutoDebit'] != null ? map['isAutoDebit'] as bool : null,
-      autoDebitMoney: map['autoDebitMoney'] != null ? map['autoDebitMoney'] as int : null,
-      autoDebitDay: map['autoDebitDay'] != null ? map['autoDebitDay'] as int : null,
-      autoDebitTime: map['autoDebitTime'] != null ? map['autoDebitTime'] as String : null,
-      isLoan: map['isLoan'] != null ? map['isLoan'] as bool : null,
-      loanMoney: map['loanMoney'] != null ? map['loanMoney'] as int : null,
-      loanDay: map['loanDay'] != null ? DateTime.fromMillisecondsSinceEpoch(map['loanDay'] as int) : null,
+      accountNumber: map['accountNumber'] as String?,
+      childRemain: (map['childRemain'] as num?)?.toInt(),
+      isAutoDebit: map['isAutoDebit'] as bool?,
+      autoDebitMoney: (map['autoDebitMoney'] as num?)?.toInt(),
+      autoDebitDay: (map['autoDebitDay'] as num?)?.toInt(),
+      autoDebitTime: map['autoDebitTime'] as String?,
+      loanStatus: map['loanStatus'] != null ? LoanStatusExtension.fromMap(map['loanStatus']) : null,
+      loanMoney: (map['loanMoney'] as num?)?.toInt(),
+      loanDay: map['loanDay'] != null ? DateTime.tryParse(map['loanDay'].toString()) : null,
     );
   }
 
@@ -102,7 +104,7 @@ class ChildAccountModel {
 
   @override
   String toString() {
-    return 'ChildAccountModel(childUuid: $childUuid, accountSeq: $accountSeq, childName: $childName, accountNumber: $accountNumber, childRemain: $childRemain, isAutoDebit: $isAutoDebit, autoDebitMoney: $autoDebitMoney, autoDebitDay: $autoDebitDay, autoDebitTime: $autoDebitTime, isLoan: $isLoan, loanMoney: $loanMoney, loanDay: $loanDay)';
+    return 'ChildAccountModel(childUuid: $childUuid, accountSeq: $accountSeq, childName: $childName, accountNumber: $accountNumber, childRemain: $childRemain, isAutoDebit: $isAutoDebit, autoDebitMoney: $autoDebitMoney, autoDebitDay: $autoDebitDay, autoDebitTime: $autoDebitTime, loanStatus: $loanStatus, loanMoney: $loanMoney, loanDay: $loanDay)';
   }
 
   @override
@@ -118,7 +120,7 @@ class ChildAccountModel {
         other.autoDebitMoney == autoDebitMoney &&
         other.autoDebitDay == autoDebitDay &&
         other.autoDebitTime == autoDebitTime &&
-        other.isLoan == isLoan &&
+        other.loanStatus == loanStatus &&
         other.loanMoney == loanMoney &&
         other.loanDay == loanDay;
   }
@@ -134,7 +136,7 @@ class ChildAccountModel {
         autoDebitMoney.hashCode ^
         autoDebitDay.hashCode ^
         autoDebitTime.hashCode ^
-        isLoan.hashCode ^
+        loanStatus.hashCode ^
         loanMoney.hashCode ^
         loanDay.hashCode;
   }

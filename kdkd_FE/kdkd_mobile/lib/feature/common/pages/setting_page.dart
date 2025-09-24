@@ -76,7 +76,6 @@ class SettingPage extends ConsumerWidget {
                     onTap: () {
                       context.push(AppRoutes.childLoanPage);
                     },
-                    desc: '매월 15일',
                   ),
                 SettingItem(
                   title: 'QR Scanner',

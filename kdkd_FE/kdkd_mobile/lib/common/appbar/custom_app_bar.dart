@@ -88,9 +88,10 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       case AppBarActionType.edit:
         appBarActions.add(
           IconButton(
-            icon: const Icon(
-              Icons.edit,
-              size: 24,
+            icon: SvgPicture.asset(
+              'assets/svgs/edit.svg',
+              width: 24,
+              height: 24,
             ),
             onPressed: onActionPressed,
           ),

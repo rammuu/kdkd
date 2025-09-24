@@ -73,10 +73,10 @@ class LoanModel {
       loanAmount: map['loanAmount'] != null ? map['loanAmount'] as int : null,
       loanInterest: map['loanInterest'] != null ? map['loanInterest'] as int : null,
       loanContent: map['loanContent'] != null ? map['loanContent'] as String : null,
-      createdAt: map['createdAt'] != null ? DateTime.fromMillisecondsSinceEpoch(map['createdAt'] as int) : null,
-      loanDue: map['loanDue'] != null ? DateTime.fromMillisecondsSinceEpoch(map['loanDue'] as int) : null,
+      createdAt: map['createdAt'] != null ? DateTime.parse(map['createdAt'] as String) : null,
+      loanDue: map['loanDue'] != null ? DateTime.parse(map['loanDue'] as String) : null,
       signImageUrl: map['signImageUrl'] != null ? map['signImageUrl'] as String : null,
-      loanDate: map['loanDate'] != null ? DateTime.fromMillisecondsSinceEpoch(map['loanDate'] as int) : null,
+      loanDate: map['loanDate'] != null ? DateTime.parse(map['loanDate'] as String) : null,
       currentInterestAmount: map['currentInterestAmount'] != null ? map['currentInterestAmount'] as int : null,
     );
   }

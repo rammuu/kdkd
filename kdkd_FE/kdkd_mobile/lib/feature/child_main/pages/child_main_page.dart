@@ -11,6 +11,7 @@ import 'package:kdkd_mobile/feature/auth/models/profile_model.dart';
 import 'package:kdkd_mobile/feature/auth/providers/profile_provider.dart';
 import 'package:kdkd_mobile/feature/child_main/models/account_info.dart';
 import 'package:kdkd_mobile/feature/child_main/models/loan_info.dart';
+import 'package:kdkd_mobile/feature/child_main/models/transaction.dart';
 import 'package:kdkd_mobile/feature/child_main/providers/transaction_provider.dart';
 import 'package:kdkd_mobile/feature/child_main/widgets/child_account_card_widget.dart';
 import 'package:kdkd_mobile/feature/child_main/widgets/monthly_and_expense_card_widget.dart';
@@ -125,6 +126,9 @@ class _ChildMainPageState extends ConsumerState<ChildMainPage> {
     final transactionState = ref.watch(transactionHistoryProvider);
     final profileState = ref.watch(profileProvider);
     final missionState = ref.watch(missionProvider);
+    final userAccountState = ref.watch(userAccountProvider);
+
+    print(userAccountState.dataOrNull);
 
     return SafeArea(
       child: CustomScrollView(
@@ -144,15 +148,19 @@ class _ChildMainPageState extends ConsumerState<ChildMainPage> {
                       },
                       child: AspectRatio(
                         aspectRatio: 148 / 216,
-                        child: transactionState.when(
-                          success: (data, isFallback, fromCache) =>
-                              MonthlyAndExpenseCardWidget(
-                            recentTransactions: data.list.take(5).toList(),
+                        child: MonthlyAndExpenseCardWidget(
+                          accountBalance: userAccountState.when(
+                            idle: () => null,
+                            loading: () => null,
+                            success: (account, isFallback, fromCache) => account.balance,
+                            failure: (error, message) => null,
                           ),
-                          loading: () => const MonthlyAndExpenseCardWidget(),
-                          failure: (error, message) =>
-                              const MonthlyAndExpenseCardWidget(),
-                          idle: () => const MonthlyAndExpenseCardWidget(),
+                          recentTransactions: transactionState.when(
+                            success: (data, isFallback, fromCache) => data.list.take(5).toList(),
+                            loading: () => <Transaction>[],
+                            failure: (error, message) => <Transaction>[],
+                            idle: () => <Transaction>[],
+                          ),
                         ),
                       ),
                     ),

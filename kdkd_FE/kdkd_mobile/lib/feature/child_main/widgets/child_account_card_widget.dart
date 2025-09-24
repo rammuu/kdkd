@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kdkd_mobile/common/format/account_format.dart';
 import 'package:kdkd_mobile/common/state/ui_state.dart';
 import 'package:kdkd_mobile/feature/auth/providers/profile_provider.dart';
 import 'package:kdkd_mobile/feature/common/providers/user_account_provider.dart';
@@ -27,7 +28,7 @@ class ChildAccountCardWidget extends ConsumerWidget {
           }
         },
         accountName: profile.dataOrNull?.name ?? "이름",
-        accountNumber: userAccount.dataOrNull?.accountNumber,
+        accountNumber: StringFormat.formatAccountNumber(userAccount.dataOrNull?.accountNumber),
       ),
     );
   }
