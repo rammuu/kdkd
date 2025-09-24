@@ -234,6 +234,16 @@ public class SaveBoxServiceImpl implements SaveBoxService {
 
         log.debug("더티 체크 업데이트");
         saveBox.setSaving(saveBox.getSaving() + savingAmount);
+
+        log.debug("SaveBoxItem 생성 및 저장");
+        SaveBoxItem saveBoxItem = SaveBoxItem.builder()
+            .box(saveBox)
+            .boxPayName("자유적금")
+            .boxTransferDate(LocalDateTime.now())
+            .boxAmount(savingAmount)
+            .build();
+
+        saveBoxItemRepository.save(saveBoxItem);
     }
 
     private void checkSaveBoxStatusInProgress(SaveBox saveBox) {
