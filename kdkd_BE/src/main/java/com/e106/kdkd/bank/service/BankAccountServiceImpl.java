@@ -2,7 +2,9 @@ package com.e106.kdkd.bank.service;
 
 import com.e106.kdkd.account.repository.AccountRepository;
 import com.e106.kdkd.bank.dto.*;
+import com.e106.kdkd.boxes.repository.SaveBoxRepository;
 import com.e106.kdkd.global.common.entity.Account;
+import com.e106.kdkd.global.common.entity.SaveBox;
 import com.e106.kdkd.global.common.entity.User;
 import com.e106.kdkd.ssafy.dto.DemandDepositAccountBalance;
 import com.e106.kdkd.ssafy.dto.ResponseEnvelope;
@@ -11,12 +13,15 @@ import com.e106.kdkd.ssafy.dto.card.CreateCreditCardRequest;
 import com.e106.kdkd.ssafy.service.BankService;
 import com.e106.kdkd.ssafy.service.CreditCardService;
 import com.e106.kdkd.users.repository.UserRepository;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class BankAccountServiceImpl implements BankAccountService {
@@ -25,12 +30,48 @@ public class BankAccountServiceImpl implements BankAccountService {
     private final CreditCardService creditCardService;
     private final BankService bankService;
     private final AccountRepository accountRepository;
+    private final SaveBoxRepository saveBoxRepository;
+
 
     @Value("${DEFAULT_CARD_UNIQUE_NO}")
     private String defaultCardUniqueNo;
 
     @Value("${DEFAULT_WITHDRAWAL_DATE}")
     private String defaultWithdrawalDate;
+
+    @Transactional(readOnly = true)
+    @Override
+    public BalanceWithOffsetsResponse inquireDemandDepositAccountBalanceWithOffsets(String accountNo, String userUuid) {
+
+        // 1) 외부 은행 API 호출 (기존 service 사용)
+        ResponseEnvelope<DemandDepositAccountBalance> raw =
+            bankService.inquireDemandDepositAccountBalance(accountNo, userUuid);
+
+        // 2) 우리 DB 집계
+        List<Account> accounts = accountRepository.findAllByUser_UserUuid(userUuid);
+        int totalUsePayment = accounts.stream()
+            .mapToInt(acc -> acc.getTotalUsePayment() != null ? acc.getTotalUsePayment() : 0)
+            .sum();
+
+        List<SaveBox> boxes = saveBoxRepository.findAllByChildren_UserUuid(userUuid);
+        long totalRemain = boxes.stream()
+            .mapToLong(SaveBox::getRemain)
+            .sum();
+
+        long diff = (long) totalUsePayment - totalRemain;
+
+        log.info("[BalanceWithOffsets] userUuid={} totalUsePayment={} totalRemain={} diff={}",
+            userUuid, totalUsePayment, totalRemain, diff);
+
+        // 3) 조립 DTO 반환
+        return BalanceWithOffsetsResponse.builder()
+            .raw(raw)
+            .totalUsePayment(totalUsePayment)
+            .totalRemain(totalRemain)
+            .diff(diff)
+            .build();
+    }
+
 
     @Override
     @Transactional(readOnly = true)

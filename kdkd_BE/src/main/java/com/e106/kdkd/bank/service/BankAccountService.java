@@ -11,4 +11,7 @@ public interface BankAccountService {
     void delete(String userUuid, AccountDeleteRequest request);
 
     AccountInquiryResponse inquireMyAccount(String userUuid);
+
+    BalanceWithOffsetsResponse inquireDemandDepositAccountBalanceWithOffsets(String accountNo, String userUuid);
+
 }

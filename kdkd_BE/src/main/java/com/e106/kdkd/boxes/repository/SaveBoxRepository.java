@@ -12,4 +12,5 @@ public interface SaveBoxRepository extends JpaRepository<SaveBox, String> {
     List<SaveBox> findAllByChildren_UserUuidAndStatusOrderByCreatedAtDesc(String childUuid,
         BoxStatus boxStatus);
 
+    List<SaveBox> findAllByChildren_UserUuid(String userUuid);
 }
