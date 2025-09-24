@@ -24,4 +24,6 @@ public interface SaveBoxService {
     void successSaveBox(String childUuid, String boxUuid);
 
     void deleteSaveBox(String childUuid, String boxUuid);
+
+    void saveAmount(String childUuid, String boxUuid, Long savingAmount);
 }
