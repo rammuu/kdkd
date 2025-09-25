@@ -16,6 +16,7 @@ class CustomBottomNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ConvexAppBar(
+      key: ValueKey(currentIndex), // currentIndex가 변경될 때마다 위젯 재생성
       height: 56,
       style: TabStyle.fixedCircle,
       backgroundColor: AppColors.grayBG,

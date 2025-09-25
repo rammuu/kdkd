@@ -64,13 +64,19 @@ class CollectionBoxItem extends StatelessWidget {
                     ),
                     height: 90,
                     width: 90,
-                    child: image.startsWith('http')
-                        ? Image.network(
-                            image,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) => Image.asset('assets/images/collection.png'),
-                          )
-                        : Image.asset(image),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: image.startsWith('http')
+                          ? Image.network(
+                              image,
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) => Image.asset('assets/images/collection.png'),
+                            )
+                          : Image.asset(
+                              image,
+                              fit: BoxFit.cover,
+                            ),
+                    ),
                   ),
                   SizedBox(
                     width: 16,

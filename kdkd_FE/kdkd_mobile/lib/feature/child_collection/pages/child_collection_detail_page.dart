@@ -6,6 +6,7 @@ import 'package:kdkd_mobile/common/modal/custom_popup_modal.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
 import 'package:kdkd_mobile/feature/child_collection/models/collection_model.dart';
+import 'package:kdkd_mobile/feature/child_collection/providers/collection_provider.dart';
 import 'package:kdkd_mobile/feature/child_collection/repositories/collection_api.dart';
 import 'package:kdkd_mobile/feature/parent_collection/widgets/collection_detail_header.dart';
 import 'package:kdkd_mobile/feature/parent_collection/widgets/deposit_history_list.dart';
@@ -75,14 +76,17 @@ class ChildCollectionDetailPage extends ConsumerWidget {
           'remaining': collection.target - collection.remain, // 남은 금액
         };
 
-        // TODO: API에서 입금 내역 받아오도록 수정
-        final depositHistory = [
-          {'date': '09.10', 'amount': 10000, 'memo': '용돈'},
-          {'date': '09.03', 'amount': 10000, 'memo': '용돈'},
-          {'date': '08.27', 'amount': 5000, 'memo': '심부름 보상'},
-          {'date': '08.20', 'amount': 10000, 'memo': '용돈'},
-          {'date': '08.13', 'amount': 10000, 'memo': '용돈'},
-        ];
+        // saveBoxItemInfoList를 depositHistory 형식으로 변환
+        final depositHistory = collection.saveBoxItemInfoList
+            .map(
+              (item) => {
+                'date':
+                    '${item.boxTransferDate.month.toString().padLeft(2, '0')}.${item.boxTransferDate.day.toString().padLeft(2, '0')}',
+                'amount': item.boxAmount,
+                'memo': item.boxPayName,
+              },
+            )
+            .toList();
 
         void showCancelModal() {
           CustomPopupModal.show(
@@ -91,8 +95,22 @@ class ChildCollectionDetailPage extends ConsumerWidget {
             confirmText: '더모으기',
             confirmText2: '해지하기',
             onConfirm: () {
-              Navigator.pop(context);
-              // TODO: 해지 API 호출
+              Navigator.pop(context); // 모달 닫기
+            },
+            onConfirm2: () async {
+              final success = await ref.read(collectionProvider.notifier).deleteCollection(boxUuid!);
+              Navigator.pop(context); // 모달 닫기
+
+              if (success) {
+                context.pop(); // 상세 페이지 닫기
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('모으기 상자가 해지되었습니다')),
+                );
+              } else {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('해지에 실패했습니다')),
+                );
+              }
             },
             child: CancelModal(),
           );
@@ -104,8 +122,6 @@ class ChildCollectionDetailPage extends ConsumerWidget {
             useBackspace: true,
             actionType: AppBarActionType.edit,
             onActionPressed: () {
-              print('Edit button pressed!');
-              print('Collection data: ${collection.boxName}');
               context.push(AppRoutes.childCollectionEdit, extra: collection);
             },
           ),

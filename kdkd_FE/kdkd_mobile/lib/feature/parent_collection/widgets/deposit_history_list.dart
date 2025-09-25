@@ -9,6 +9,15 @@ class DepositHistoryList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (depositHistory.isEmpty) {
+      return SliverToBoxAdapter(
+        child: Container(
+          margin: EdgeInsets.only(top: 100),
+          child: Center(child: Text('저축 내역이 없습니다.')),
+        ),
+      );
+    }
+
     return SliverToBoxAdapter(
       child: Container(
         child: Column(

@@ -25,7 +25,6 @@ class CollectionContent extends ConsumerWidget {
             /// 자녀 선택 드롭 박스
             CollectionAppBar(),
 
-            //! TODO
             /// 자동 이체 관련 박스
             CollectionAutoDebit(
               isAutoDebit: selectedChild?.isAutoDebit ?? false,
@@ -46,17 +45,18 @@ class CollectionContent extends ConsumerWidget {
             ),
           ],
         ),
+        if (selectedChild?.childAccountNumber != null)
 
-        /// 소비 패턴
-        Positioned(
-          bottom: 0,
-          left: 0,
-          right: 0,
-          child: CollectionAnalysisButton(
-            buttonAreaHeight: buttonAreaHeight,
-            buttonAreaMargin: buttonAreaMargin,
+          /// 소비 패턴
+          Positioned(
+            bottom: 0,
+            left: 0,
+            right: 0,
+            child: CollectionAnalysisButton(
+              buttonAreaHeight: buttonAreaHeight,
+              buttonAreaMargin: buttonAreaMargin,
+            ),
           ),
-        ),
       ],
     );
   }

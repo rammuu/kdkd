@@ -7,6 +7,7 @@ import 'package:kdkd_mobile/common/button/custom_button_half_round.dart';
 import 'package:kdkd_mobile/common/card/custom_card.dart';
 import 'package:kdkd_mobile/common/modal/custom_bottom_modal.dart';
 import 'package:kdkd_mobile/common/text_field/custom_text_field_with_label.dart';
+import 'package:kdkd_mobile/core/theme/padding.dart';
 import 'package:kdkd_mobile/feature/common/providers/account_registration_provider.dart';
 import 'package:kdkd_mobile/feature/common/providers/user_account_provider.dart';
 
@@ -43,7 +44,7 @@ class _RegisterAccountPageState extends ConsumerState<RegisterAccountPage> {
               SliverToBoxAdapter(
                 child: Padding(
                   padding: EdgeInsetsGeometry.symmetric(
-                    horizontal: 36,
+                    horizontal: AppConst.padding,
                     vertical: 24,
                   ),
                   child: CustomCard(
