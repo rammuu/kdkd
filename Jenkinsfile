@@ -146,7 +146,7 @@ FORCE_ALL : ${env.FORCE_ALL}
               set -e
               mkdir -p src/main/resources
 
-              FIREBASE_JSON_NAME="kdkd-471601-firebase-adminsdk-fbsvc-7aef684b70"
+              FIREBASE_JSON_NAME="kdkd-471601-firebase-adminsdk-fbsvc-7aef684b70.json"
 
               cp "\$FIREBASE_JSON" "src/main/resources/\$FIREBASE_JSON_NAME"
               echo "[BE] Firebase credential copied to src/main/resources/\$FIREBASE_JSON_NAME"
