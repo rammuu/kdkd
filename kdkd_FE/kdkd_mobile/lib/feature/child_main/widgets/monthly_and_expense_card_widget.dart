@@ -3,7 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:kdkd_mobile/common/format/string_format.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
-import 'package:kdkd_mobile/feature/Child_main/models/Child_Latest_payment_model.dart';
+import 'package:kdkd_mobile/feature/child_main/models/child_latest_payment_model.dart';
 import 'package:kdkd_mobile/feature/child_main/models/transaction.dart';
 import 'package:kdkd_mobile/feature/child_main/models/transaction_history.dart';
 
