@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kdkd_mobile/core/network/dio_client.dart';
-import 'package:kdkd_mobile/feature/parent_main/models/parent_Latest_payment_model.dart';
+import 'package:kdkd_mobile/feature/parent_main/models/parent_latest_payment_model.dart';
 
 class ParentLatestPaymentApi {
   final Dio dio;
