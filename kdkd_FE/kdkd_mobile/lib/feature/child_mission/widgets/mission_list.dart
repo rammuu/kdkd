@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
+import 'package:kdkd_mobile/core/theme/padding.dart';
 import 'package:kdkd_mobile/feature/parent_mission/models/mission_model.dart';
 
 import './mission_list_item.dart';
@@ -28,9 +29,9 @@ class MissionList extends StatelessWidget {
     }
 
     return ListView.builder(
-      padding: const EdgeInsets.symmetric(
+      padding: EdgeInsets.symmetric(
         vertical: 16.0,
-        horizontal: 36,
+        horizontal: AppConst.padding,
       ),
       itemCount: missions.length,
       itemBuilder: (context, index) {

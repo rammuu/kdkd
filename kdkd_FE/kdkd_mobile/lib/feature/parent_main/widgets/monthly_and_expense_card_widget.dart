@@ -126,7 +126,9 @@ class MonthlyAndExpenseCardWidget extends StatelessWidget {
         Text(
           textAlign: TextAlign.end,
           latestPayment.merchantName,
-          style: AppFonts.titleLarge,
+          style: AppFonts.titleLarge.copyWith(
+            fontSize: 16,
+          ),
         ),
         Spacer(),
         Text(
@@ -134,6 +136,7 @@ class MonthlyAndExpenseCardWidget extends StatelessWidget {
           latestPayment.childName,
           style: AppFonts.titleLarge.copyWith(
             fontWeight: FontWeight.w400,
+            fontSize: 16,
           ),
         ),
         Text(
