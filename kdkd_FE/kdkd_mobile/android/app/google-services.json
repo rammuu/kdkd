@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "572372883616-4mh45mds2dk1q3bgbg36kvi57i3m7s2q.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.sunshinemoongit.kdkd_mobile",
+            "certificate_hash": "3e0fc811ac162881de8d46d42299bb45f0c955ce"
+          }
+        },
+        {
           "client_id": "572372883616-435ss9l4rd0bg3f0ufr0mip7o7uk1rv7.apps.googleusercontent.com",
           "client_type": 3
         }
