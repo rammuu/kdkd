@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:kdkd_mobile/common/format/string_format.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
-import 'package:kdkd_mobile/feature/parent_main/models/parent_Latest_payment_model.dart';
+import 'package:kdkd_mobile/feature/parent_main/models/parent_latest_payment_model.dart';
 
 class MonthlyAndExpenseCardWidget extends StatelessWidget {
   const MonthlyAndExpenseCardWidget({
