@@ -19,8 +19,8 @@ class AuthInterceptor extends Interceptor {
       '/auth/onboard',
     ];
 
-    final shouldSkipAuth = authNotRequiredPaths.any((path) =>
-      options.path.contains(path)
+    final shouldSkipAuth = authNotRequiredPaths.any(
+      (path) => options.path.contains(path),
     );
 
     if (!shouldSkipAuth) {

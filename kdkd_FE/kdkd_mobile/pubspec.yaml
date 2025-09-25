@@ -65,6 +65,8 @@ dependencies:
   kakao_flutter_sdk: ^1.9.7+3
   flutter_animate: ^4.5.2
   image_picker: ^1.2.0
+  geolocator: ^14.0.2
+  geocoding: ^4.0.0
 
 dev_dependencies:
   flutter_launcher_icons: ^0.14.4

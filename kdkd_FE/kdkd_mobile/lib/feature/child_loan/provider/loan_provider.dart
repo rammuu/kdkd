@@ -1,26 +1,55 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kdkd_mobile/feature/child_loan/models/loan_status_response.dart';
+import 'package:kdkd_mobile/feature/child_loan/models/request_loan_info.dart';
+import 'package:kdkd_mobile/feature/child_loan/repositories/loan_api.dart';
 
-class LoanOption {
-  final double rate;
-  final int amount;
-  final String period;
-
-  LoanOption({
-    required this.rate,
-    required this.amount,
-    required this.period,
-  });
-}
-
-// 선택된 옵션 상태
-final selectedLoanOptionProvider = StateProvider<LoanOption?>((ref) => null);
-
-// 옵션 리스트 (고정 값이면 Provider로)
-final loanOptionsProvider = Provider<List<LoanOption>>((ref) {
-  return [
-    LoanOption(rate: 2, amount: 159000, period: "3개월 기준"),
-    LoanOption(rate: 3, amount: 159000, period: "2개월"),
-    LoanOption(rate: 5, amount: 159000, period: "1개월 보름"),
-    LoanOption(rate: 6, amount: 159000, period: "1개월"),
-  ];
+final loanStatusProvider = StateNotifierProvider<LoanStatusNotifier, AsyncValue<LoanStatusResponse?>>((ref) {
+  final loanApi = ref.watch(loanApiProvider);
+  return LoanStatusNotifier(loanApi);
 });
+
+class LoanStatusNotifier extends StateNotifier<AsyncValue<LoanStatusResponse?>> {
+  final LoanApi _loanApi;
+
+  LoanStatusNotifier(this._loanApi) : super(const AsyncValue.loading()) {
+    getLoanStatus();
+  }
+
+  Future<void> getLoanStatus() async {
+    state = const AsyncValue.loading();
+    try {
+      final loanStatus = await _loanApi.getLoanStatus();
+      state = AsyncValue.data(loanStatus);
+    } catch (error, stackTrace) {
+      state = AsyncValue.error(error, stackTrace);
+    }
+  }
+
+  Future<bool> applyLoan(RequestLoanInfo requestLoanInfo) async {
+    try {
+      final success = await _loanApi.applyLoan(requestLoanInfo: requestLoanInfo);
+      if (success) {
+        await getLoanStatus();
+      }
+      return success;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  Future<String?> paybackLoan(String loanUuid) async {
+    try {
+      final result = await _loanApi.paybackLoan(loanUuid: loanUuid);
+      if (result != null) {
+        await getLoanStatus();
+      }
+      return result;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  void refresh() {
+    getLoanStatus();
+  }
+}

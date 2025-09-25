@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:intl/intl.dart';
 import 'package:kdkd_mobile/common/appbar/custom_app_bar.dart';
+import 'package:kdkd_mobile/common/date_picker/custom_date_picker.dart';
 import 'package:kdkd_mobile/common/progress/custom_progress_bar.dart';
 import 'package:kdkd_mobile/common/text_field/custom_text_field_with_label.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
 import 'package:kdkd_mobile/feature/auth/models/sign_up_model.dart';
 import 'package:kdkd_mobile/feature/auth/providers/sign_up_provider.dart';
-import 'package:table_calendar/table_calendar.dart';
 
 class SignUpStep2Page extends ConsumerStatefulWidget {
   const SignUpStep2Page({super.key});
@@ -21,9 +20,16 @@ class SignUpStep2Page extends ConsumerStatefulWidget {
 class _SignUpStep2PageState extends ConsumerState<SignUpStep2Page> {
   final _nameController = TextEditingController();
   final _phoneController = TextEditingController();
-  DateTime? _birthDate;
   DateTime _selectedDate = DateTime.now();
-  bool _showCalendar = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // 초기 생년월일 설정을 위젯 빌드 후 실행
+    Future(() {
+      _onDateSelected(_selectedDate);
+    });
+  }
 
   @override
   void dispose() {
@@ -32,11 +38,9 @@ class _SignUpStep2PageState extends ConsumerState<SignUpStep2Page> {
     super.dispose();
   }
 
-  void _onDateSelected(DateTime selectedDay, DateTime focusedDay) {
+  void _onDateSelected(DateTime selectedDay) {
     setState(() {
-      _birthDate = selectedDay;
       _selectedDate = selectedDay;
-      _showCalendar = false;
     });
     final birthDateString =
         "${selectedDay.year}-${selectedDay.month.toString().padLeft(2, '0')}-${selectedDay.day.toString().padLeft(2, '0')}";
@@ -79,8 +83,8 @@ class _SignUpStep2PageState extends ConsumerState<SignUpStep2Page> {
                         CustomTextFieldWithLabel(
                           title: "이름",
                           keyboardType: TextInputType.text,
+                          controller: _nameController,
                           onChanged: (val) {
-                            _nameController.text = val;
                             ref.read(signUpProvider.notifier).setName(val);
                           },
                         ),
@@ -109,62 +113,13 @@ class _SignUpStep2PageState extends ConsumerState<SignUpStep2Page> {
                                     color: AppColors.darkGray,
                                   ),
                                 ),
-                                GestureDetector(
-                                  onTap: () => setState(() => _showCalendar = !_showCalendar),
-                                  child: Container(
-                                    padding: EdgeInsets.all(8),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.grayBorder,
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: Text(
-                                      DateFormat('yyyy년 MM월 dd일').format(_selectedDate),
-                                      style: AppFonts.titleSmall.copyWith(
-                                        color: AppColors.blueAccent,
-                                      ),
-                                    ),
-                                  ),
+                                CustomDatePicker(
+                                  selectedDate: _selectedDate,
+                                  onDateChanged: _onDateSelected,
+                                  maximumDate: DateTime.now(),
                                 ),
                               ],
                             ),
-                            if (_showCalendar) ...[
-                              const SizedBox(height: 16),
-                              Container(
-                                decoration: BoxDecoration(
-                                  border: Border.all(color: AppColors.grayBorder),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: TableCalendar(
-                                  locale: 'ko_KR',
-                                  firstDay: DateTime(1900),
-                                  lastDay: DateTime.now(),
-                                  focusedDay: _selectedDate,
-                                  selectedDayPredicate: (day) => isSameDay(_birthDate, day),
-                                  onDaySelected: _onDateSelected,
-                                  headerStyle: HeaderStyle(
-                                    titleCentered: true,
-                                    titleTextFormatter: (date, locale) => DateFormat.yMMMM(locale).format(date),
-                                    formatButtonVisible: false,
-                                    titleTextStyle: const TextStyle(
-                                      fontSize: 18.0,
-                                      color: AppColors.black,
-                                    ),
-                                    headerPadding: const EdgeInsets.symmetric(vertical: 8.0),
-                                    leftChevronIcon: const Icon(Icons.arrow_left, size: 30.0),
-                                    rightChevronIcon: const Icon(Icons.arrow_right, size: 30.0),
-                                  ),
-                                  calendarStyle: const CalendarStyle(
-                                    todayDecoration: BoxDecoration(),
-                                    todayTextStyle: TextStyle(color: AppColors.black, fontSize: 14.0),
-                                    selectedTextStyle: TextStyle(color: AppColors.white, fontSize: 14.0),
-                                    selectedDecoration: BoxDecoration(
-                                      color: AppColors.violet,
-                                      shape: BoxShape.circle,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
                           ],
                         ),
                       ],
@@ -177,13 +132,11 @@ class _SignUpStep2PageState extends ConsumerState<SignUpStep2Page> {
                   width: double.infinity,
                   height: 56,
                   child: ElevatedButton(
-                    onPressed: ref.read(signUpProvider.notifier).canComplete
+                    onPressed: ref.watch(signUpProvider.notifier).canComplete
                         ? () {
                             ref.read(signUpProvider.notifier).completeSignUp(context);
                           }
-                        : () {
-                            print(ref.watch(signUpProvider).toString());
-                          },
+                        : null,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.violet,
                       shape: RoundedRectangleBorder(

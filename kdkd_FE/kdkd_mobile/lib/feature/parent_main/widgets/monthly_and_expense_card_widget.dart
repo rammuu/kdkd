@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:kdkd_mobile/common/format/string_format.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
-import 'package:kdkd_mobile/feature/child_main/models/account_balance.dart';
 import 'package:kdkd_mobile/feature/child_main/models/transaction.dart';
 import 'package:kdkd_mobile/feature/child_main/models/transaction_history.dart';
 
@@ -13,7 +13,7 @@ class MonthlyAndExpenseCardWidget extends StatelessWidget {
     this.recentTransactions,
   });
 
-  final AccountBalance? accountBalance;
+  final int? accountBalance;
   final TransactionHistory? transactionHistory;
   final List<Transaction>? recentTransactions;
 
@@ -52,12 +52,13 @@ class MonthlyAndExpenseCardWidget extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  accountBalance?.balance != null ? '${accountBalance!.balance}원' : '조회중...',
+                  accountBalance != null ? StringFormat.formatMoney(accountBalance) : '조회중...',
                   style: const TextStyle(
                     fontFamily: 'Pretendard',
                     fontWeight: FontWeight.w700,
                     fontSize: 20,
                     color: Colors.white,
+                    letterSpacing: -1,
                   ),
                   textAlign: TextAlign.end,
                 ),

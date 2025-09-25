@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
-import 'package:kdkd_mobile/common/format/account_format.dart';
+import 'package:kdkd_mobile/common/format/string_format.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
 
@@ -34,7 +34,7 @@ class CustomCard extends StatelessWidget {
         child: Container(
           clipBehavior: Clip.antiAlias, // overflow: hidden
           decoration: BoxDecoration(
-            color: color ?? AppColors.primary,
+            color: color ?? AppColors.violet,
             borderRadius: BorderRadius.circular(16),
             boxShadow: const [
               BoxShadow(
@@ -82,7 +82,7 @@ class CustomCard extends StatelessWidget {
                 top: 43,
                 left: 18,
                 child: Text(
-                  StringFormat.formatAccountNumber(accountNumber),
+                  accountNumber != "" ? StringFormat.formatAccountNumber(accountNumber) : "계좌가 없습니다.",
                   style: AppFonts.bodySmall.copyWith(color: AppColors.white),
                 ),
               ),
@@ -91,7 +91,7 @@ class CustomCard extends StatelessWidget {
                 bottom: 15,
                 left: 18,
                 child: Text(
-                  balance == null ? "" : '${NumberFormat('#,###').format(balance)}원',
+                  balance == null || balance == 0 ? "" : '${NumberFormat('#,###').format(balance)}원',
                   style: AppFonts.headlineMedium.copyWith(
                     color: AppColors.white,
                   ),

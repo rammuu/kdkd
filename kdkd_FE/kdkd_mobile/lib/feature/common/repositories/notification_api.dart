@@ -24,9 +24,22 @@ class NotificationApi {
 
       final data = Map<String, dynamic>.from(response.data);
       return NotificationListResponse.fromMap(data);
+      // return NotificationMockData.getMockNotifications();
     } catch (e) {
       print('알림 조회 실패: $e');
       return null;
+    }
+  }
+
+  /// 알림 전체 삭제
+  Future<void> deleteNotificationList() async {
+    try {
+      await dio.delete(
+        '/alert',
+      );
+    } catch (e) {
+      print('알림 제거 실패: $e');
+      return;
     }
   }
 }

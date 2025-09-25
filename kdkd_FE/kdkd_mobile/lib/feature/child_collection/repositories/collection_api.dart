@@ -54,36 +54,18 @@ class CollectionApi {
         queryParams['boxStatus'] = boxStatus.value;
       }
 
-      print('🔍 모으기 상자 조회 API 호출');
-      print('🔍 엔드포인트: /children/boxes/list');
-      print('🔍 쿼리 파라미터: $queryParams');
-      print('🔍 현재 시간: ${DateTime.now()}');
-
       final response = await dio.get(
         '/children/boxes/list',
         queryParameters: queryParams,
       );
 
-      print('🔍 API 응답 상태코드: ${response.statusCode}');
-      print('🔍 API 응답 데이터: ${response.data}');
-
       final List<dynamic> data = response.data as List<dynamic>;
-      print('🔍 파싱된 리스트 길이: ${data.length}');
 
-      final collections = data
-          .map((json) => CollectionModel.fromJson(json as Map<String, dynamic>))
-          .toList();
-
-      print('🔍 최종 CollectionModel 리스트: ${collections.length}개');
-      for (int i = 0; i < collections.length; i++) {
-        print(
-          '🔍 [$i] ${collections[i].boxName} - ${collections[i].status.value}',
-        );
-      }
+      final collections = data.map((json) => CollectionModel.fromJson(json as Map<String, dynamic>)).toList();
 
       return collections;
     } catch (e) {
-      print('🔍 모으기 상자 조회 API 에러: $e');
+      print(' 모으기 상자 조회 API 에러: $e');
       rethrow;
     }
   }

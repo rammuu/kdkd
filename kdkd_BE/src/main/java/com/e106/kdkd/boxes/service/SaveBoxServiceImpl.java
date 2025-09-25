@@ -1,5 +1,6 @@
 package com.e106.kdkd.boxes.service;
 
+import com.e106.kdkd.account.repository.AccountRepository;
 import com.e106.kdkd.boxes.dto.request.RequestSaveBoxInfo;
 import com.e106.kdkd.boxes.dto.response.SaveBoxDetail;
 import com.e106.kdkd.boxes.dto.response.SaveBoxInfo;
@@ -9,6 +10,7 @@ import com.e106.kdkd.boxes.repository.SaveBoxRepository;
 import com.e106.kdkd.character.service.CharacterService;
 import com.e106.kdkd.children.dto.request.AutoDistributionRequest;
 import com.e106.kdkd.children.dto.request.AutoDistributionRequestItem;
+import com.e106.kdkd.global.common.entity.Account;
 import com.e106.kdkd.global.common.entity.SaveBox;
 import com.e106.kdkd.global.common.entity.SaveBoxItem;
 import com.e106.kdkd.global.common.entity.User;
@@ -20,12 +22,15 @@ import com.e106.kdkd.global.exception.ResourceNotFoundException;
 import com.e106.kdkd.global.exception.UserNotFoundException;
 import com.e106.kdkd.s3.exception.FileUploadFailureException;
 import com.e106.kdkd.s3.service.S3Service;
+import com.e106.kdkd.ssafy.service.backend.ApiAccountService;
 import com.e106.kdkd.users.repository.UserRepository;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -39,6 +44,8 @@ public class SaveBoxServiceImpl implements SaveBoxService {
     private final SaveBoxRepository saveBoxRepository;
     private final S3Service s3Service;
     private final SaveBoxItemRepository saveBoxItemRepository;
+    private final ApiAccountService apiAccountService;
+    private final AccountRepository accountRepository;
 
     @Transactional
     @Override
@@ -202,15 +209,41 @@ public class SaveBoxServiceImpl implements SaveBoxService {
         saveBoxRepository.deleteById(boxUuid);
     }
 
+    @Transactional
     @Override
     public void saveAmount(String childUuid, String boxUuid, Long savingAmount) {
-//        SaveBox saveBox = saveBoxRepository.findById(boxUuid).orElseThrow(
-//            () -> new ResourceNotFoundException("해당 boxUuid가 존재하지 않습니다."));
-//
-//        if (!saveBox.getChildren().getUserUuid().equals(childUuid)) {
-//            throw new PermissionDeniedException("요청 사용자는 해당 모으기 상자에 대한 권한이 없습니다.");
-//        }
+        SaveBox saveBox = saveBoxRepository.findById(boxUuid).orElseThrow(
+            () -> new ResourceNotFoundException("해당 boxUuid가 존재하지 않습니다."));
 
+        if (!saveBox.getChildren().getUserUuid().equals(childUuid)) {
+            throw new PermissionDeniedException("요청 사용자는 해당 모으기 상자에 대한 권한이 없습니다.");
+        }
+
+        User child = userRepository.findById(childUuid).orElseThrow(
+            () -> new UserNotFoundException("존재하지 않는 childUuid 입니다."));
+
+        Account account = accountRepository.findByUser_UserUuid(childUuid);
+
+        if (account == null) {
+            throw new ResourceNotFoundException("해당 자녀의 계좌가 존재하지 않습니다.");
+        }
+
+        log.debug("계좌에서 저축할 금액이 있는지 확인 및 계좌이체");
+        apiAccountService.checkUserCanTransfer(child, account,
+            savingAmount);
+
+        log.debug("더티 체크 업데이트");
+        saveBox.setSaving(saveBox.getSaving() + savingAmount);
+
+        log.debug("SaveBoxItem 생성 및 저장");
+        SaveBoxItem saveBoxItem = SaveBoxItem.builder()
+            .box(saveBox)
+            .boxPayName("자유적금")
+            .boxTransferDate(LocalDateTime.now())
+            .boxAmount(savingAmount)
+            .build();
+
+        saveBoxItemRepository.save(saveBoxItem);
     }
 
     private void checkSaveBoxStatusInProgress(SaveBox saveBox) {
@@ -230,4 +263,64 @@ public class SaveBoxServiceImpl implements SaveBoxService {
             throw new IllegalArgumentException("자동 저축 금액이 목표금액보다 클 수 없습니다.");
         }
     }
+
+    /**
+     * 자녀의 모든 진행중 상자(IN_PROGRESS)에 대해 각 상자의 'saving'만큼 자동 적립하고 save_box_item 내역을 한 건씩 생성한다.
+     * <p>
+     * 규칙: - toAdd = min(saving, target - remain) (목표 초과 금지) - toAdd <= 0 이면 스킵 - remain 업데이트 후 목표
+     * 도달 시 status = SUCCESS
+     * <p>
+     * 트랜잭션을 분리(REQUIRES_NEW)하여 은행 이체 성공과 분리 보장.
+     */
+    @Override
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void applyAutoSavingForChild(String childUuid, String payName) {
+        // 진행중 상자들에 쓰기 락
+        List<SaveBox> boxes = saveBoxRepository.findAllInProgressForChildForUpdate(childUuid);
+        if (boxes.isEmpty()) {
+            log.info("[SaveBox] no in-progress boxes for child={}", childUuid);
+            return;
+        }
+
+        LocalDateTime now = LocalDateTime.now(java.time.ZoneId.of("Asia/Seoul"));
+
+        for (SaveBox box : boxes) {
+            long remain = nz(box.getRemain());
+            long target = nz(box.getTarget());
+            long saving = Math.max(0, nz(box.getSaving()));
+
+            long capacity =
+                target > 0 ? Math.max(0, target - remain) : saving; // target=0이면 제한 없음으로 간주
+            long toAdd = Math.min(saving, capacity);
+
+            if (toAdd <= 0) {
+                continue;
+            }
+
+            // remain 업데이트 (더티체킹)
+            long newRemain = remain + toAdd;
+            box.setRemain(newRemain);
+
+            if (target > 0 && newRemain >= target) {
+                box.setStatus(BoxStatus.SUCCESS);
+            }
+
+            // 적립 내역 생성
+            SaveBoxItem item = new SaveBoxItem();
+            item.setBox(box);                    // 연관관계: SaveBox 엔티티 자체 설정
+            item.setBoxPayName(payName);
+            item.setBoxTransferDate(now);
+            item.setBoxAmount(toAdd);
+
+            saveBoxItemRepository.save(item);
+        }
+
+        log.info("[SaveBox] applied auto saving for child={}, boxes={}", childUuid, boxes.size());
+    }
+
+    private long nz(Long v) {
+        return v == null ? 0L : v;
+    }
+
+
 }

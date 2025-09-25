@@ -3,8 +3,18 @@ import 'package:flutter/material.dart';
 class CustomToggle extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onToggle;
+  final Color backgroundColor;
+  final Color textColor;
+  final bool isParent;
 
-  const CustomToggle({super.key, required this.selectedIndex, required this.onToggle});
+  const CustomToggle({
+    super.key,
+    required this.selectedIndex,
+    required this.onToggle,
+    required this.backgroundColor,
+    required this.textColor,
+    this.isParent = true,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +56,7 @@ class CustomToggle extends StatelessWidget {
                 width: width / 2,
                 height: height,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF9B6BFF), // 보라색
+                  color: backgroundColor, // 보라색
                   borderRadius: BorderRadius.circular(40),
                 ),
               ),
@@ -63,7 +73,7 @@ class CustomToggle extends StatelessWidget {
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
-                        color: selectedIndex == 0 ? Colors.white : Colors.black,
+                        color: isParent ? (selectedIndex == 0 ? Colors.white : Colors.black) : Colors.black,
                       ),
                       child: const Text("결제"),
                     ),
@@ -78,7 +88,7 @@ class CustomToggle extends StatelessWidget {
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
-                        color: selectedIndex == 1 ? Colors.white : Colors.black,
+                        color: isParent ? (selectedIndex == 1 ? Colors.white : Colors.black) : Colors.black,
                       ),
                       child: const Text("태깅"),
                     ),

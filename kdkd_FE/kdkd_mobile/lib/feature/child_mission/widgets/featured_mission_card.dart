@@ -8,11 +8,9 @@ class FeaturedMissionCard extends StatelessWidget {
   const FeaturedMissionCard({
     super.key,
     required this.featureMission,
-    required this.onTap,
   });
 
   final MissionModel featureMission;
-  final Function(MissionModel) onTap;
 
   @override
   Widget build(BuildContext context) {

@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kdkd_mobile/common/state/ui_state.dart';
-import 'package:kdkd_mobile/feature/child_mission/data/mock_data.dart';
 import 'package:kdkd_mobile/feature/child_mission/repositories/mission_api.dart';
 import 'package:kdkd_mobile/feature/parent_mission/models/mission_model.dart';
 
@@ -19,8 +18,7 @@ class MissionNotifier extends StateNotifier<UiState<List<MissionModel>>> {
       state = Success(data);
     } catch (e) {
       print(e);
-      state = Success(mockMissions);
-      // state = Failure(e, message: e.toString());
+      state = Failure(e, message: e.toString());
     }
   }
 

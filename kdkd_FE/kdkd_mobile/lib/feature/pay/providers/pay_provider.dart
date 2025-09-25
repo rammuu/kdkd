@@ -38,6 +38,8 @@ class PayNotifier extends StateNotifier<UiState<bool>> {
   Future<bool> postPay({
     required String childUuid,
     required int amount,
+    double? latitude,
+    double? longitude,
   }) async {
     state = const Loading();
 
@@ -45,6 +47,8 @@ class PayNotifier extends StateNotifier<UiState<bool>> {
       final success = await _payApi.postPay(
         childUuid: childUuid,
         amount: amount,
+        latitude: latitude,
+        longitude: longitude,
       );
       return success;
     } catch (e) {

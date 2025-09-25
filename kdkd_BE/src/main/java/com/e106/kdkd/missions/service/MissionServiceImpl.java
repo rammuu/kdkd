@@ -115,7 +115,7 @@ public class MissionServiceImpl implements MissionService {
         Account childAccount = accountRepository.findByUser(child);
 
         log.debug("미션 보상 금액 이체");
-        apiAccountService.CustomAccountTransfer(parentAccount, childAccount, mission.getReward(),
+        apiAccountService.customAccountTransfer(parentAccount, childAccount, mission.getReward(),
             parent.getSsafyUserKey(), "(수시입출금) : 입금(미션 보상 금액 이체)"
             , "(수시입출금) : 출금(미션 보상 금액 이체)");
 

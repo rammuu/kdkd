@@ -7,6 +7,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:kdkd_mobile/common/appbar/custom_app_bar.dart';
 import 'package:kdkd_mobile/common/state/ui_state.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
+import 'package:kdkd_mobile/core/theme/padding.dart';
 import 'package:kdkd_mobile/feature/parent_main/providers/connection_code_provider.dart';
 
 class ParentMainCreateCodePage extends ConsumerStatefulWidget {
@@ -56,9 +57,13 @@ class _ParentMainCreateCodePageState extends ConsumerState<ParentMainCreateCodeP
   Widget build(BuildContext context) {
     final codeState = ref.watch(connectionCodeProvider);
     return Scaffold(
-      appBar: CustomAppBar(title: "자녀등록", useBackspace: true),
+      appBar: CustomAppBar(
+        title: "자녀등록",
+        useBackspace: true,
+        actionType: AppBarActionType.none,
+      ),
       body: Padding(
-        padding: const EdgeInsets.all(36.0),
+        padding: EdgeInsets.all(AppConst.padding),
         child: codeState.when(
           idle: () => const Center(child: CircularProgressIndicator()),
           loading: () => const Center(child: CircularProgressIndicator()),

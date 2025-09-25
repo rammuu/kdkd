@@ -2,6 +2,7 @@ package com.e106.kdkd.account.repository;
 
 import com.e106.kdkd.account.repository.custom.CustomAutoTransferRepository;
 import com.e106.kdkd.global.common.entity.AutoTransfer;
+import com.e106.kdkd.global.common.entity.ParentRelation;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
@@ -37,4 +38,6 @@ public interface AutoTransferRepository extends JpaRepository<AutoTransfer, Stri
             WHERE at.transferTime = :time
         """)
     List<AutoTransfer> findAllByExactTime(@Param("time") LocalTime time);
+
+    AutoTransfer findByRelation(ParentRelation relation);
 }

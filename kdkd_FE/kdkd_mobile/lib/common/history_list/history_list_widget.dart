@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:kdkd_mobile/common/appbar/custom_app_bar.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
+import 'package:kdkd_mobile/core/theme/padding.dart';
 import 'package:kdkd_mobile/feature/parent_common/models/payment_model.dart';
 
 class HistoryListWidget extends StatelessWidget {
@@ -8,10 +10,14 @@ class HistoryListWidget extends StatelessWidget {
     super.key,
     required this.appbarTitle,
     required this.data,
+    this.currentMonth,
+    this.onMonthChanged,
   });
 
   final String appbarTitle;
   final List<PaymentModel> data;
+  final int? currentMonth;
+  final Function(int)? onMonthChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -19,10 +25,15 @@ class HistoryListWidget extends StatelessWidget {
       appBar: CustomAppBar(
         title: appbarTitle,
         useBackspace: true,
+        actionType: AppBarActionType.none,
       ),
       body: CustomScrollView(
         slivers: [
-          _HistoryAppBar(transactions: data),
+          _HistoryAppBar(
+            transactions: data,
+            currentMonth: currentMonth,
+            onMonthChanged: onMonthChanged,
+          ),
           const SliverToBoxAdapter(child: SizedBox(height: 20)),
           if (data.isEmpty) const _EmptyTransactionMessage() else _TransactionList(transactions: data),
         ],
@@ -32,9 +43,15 @@ class HistoryListWidget extends StatelessWidget {
 }
 
 class _HistoryAppBar extends StatelessWidget {
-  const _HistoryAppBar({required this.transactions});
+  const _HistoryAppBar({
+    required this.transactions,
+    this.currentMonth,
+    this.onMonthChanged,
+  });
 
   final List<PaymentModel> transactions;
+  final int? currentMonth;
+  final Function(int)? onMonthChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -44,8 +61,8 @@ class _HistoryAppBar extends StatelessWidget {
       elevation: 12.0,
       automaticallyImplyLeading: false,
       flexibleSpace: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 36,
+        padding: EdgeInsets.symmetric(
+          horizontal: AppConst.padding,
           vertical: 16,
         ),
         decoration: BoxDecoration(
@@ -58,12 +75,51 @@ class _HistoryAppBar extends StatelessWidget {
             ],
           ),
         ),
-        child: Text(
-          "9월",
-          style: TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.w700,
-          ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            if (onMonthChanged != null)
+              GestureDetector(
+                onTap: () {
+                  final month = currentMonth ?? DateTime.now().month;
+                  final newMonth = month == 1 ? 12 : month - 1;
+                  onMonthChanged!(newMonth);
+                },
+                child: SvgPicture.asset(
+                  'assets/svgs/left_tri.svg',
+                  height: 24,
+                  width: 24,
+                  color: AppColors.darkGray,
+                ),
+              )
+            else
+              const SizedBox(width: 28),
+            SizedBox(width: 8),
+            Text(
+              "${currentMonth ?? DateTime.now().month}월",
+              style: const TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            SizedBox(width: 8),
+            if (onMonthChanged != null)
+              GestureDetector(
+                onTap: () {
+                  final month = currentMonth ?? DateTime.now().month;
+                  final newMonth = month == 12 ? 1 : month + 1;
+                  onMonthChanged!(newMonth);
+                },
+                child: SvgPicture.asset(
+                  'assets/svgs/right_tri.svg',
+                  height: 24,
+                  width: 24,
+                  color: AppColors.darkGray,
+                ),
+              )
+            else
+              const SizedBox(width: 28),
+          ],
         ),
       ),
       bottom: PreferredSize(
@@ -135,8 +191,8 @@ class _TransactionList extends StatelessWidget {
     return SliverFillRemaining(
       hasScrollBody: true,
       child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 36,
+        padding: EdgeInsets.symmetric(
+          horizontal: AppConst.padding,
           vertical: 24,
         ),
         color: AppColors.white,
@@ -199,7 +255,7 @@ class _TransactionDetailRow extends StatelessWidget {
 
   String _formatAmount(int amount) {
     final sign = amount >= 0 ? '+' : '';
-    return '$sign${amount.toString().replaceAllMapped(
+    return '- ${amount.toString().replaceAllMapped(
           RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
           (Match m) => '${m[1]},',
         )}원';
