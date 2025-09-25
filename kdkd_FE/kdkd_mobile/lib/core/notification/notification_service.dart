@@ -13,12 +13,12 @@ class NotificationService with WidgetsBindingObserver {
   static final FlutterLocalNotificationsPlugin _plugin = flutterLocalNotificationsPlugin;
   static bool _isAppInForeground = true;
   static NotificationService? _instance;
-  static WidgetRef? _ref;
+  static ProviderContainer? _container;
 
   /// 초기화 (앱 실행 시 1회 호출)
-  static Future<void> initialize([WidgetRef? ref]) async {
+  static Future<void> initialize(ProviderContainer container) async {
     _instance ??= NotificationService();
-    _ref = ref;
+    _container = container;
     WidgetsBinding.instance.addObserver(_instance!);
     const androidInit = AndroidInitializationSettings('@drawable/ic_stat_notification');
     const iosInit = DarwinInitializationSettings();
@@ -78,13 +78,13 @@ class NotificationService with WidgetsBindingObserver {
       WidgetsBinding.instance.removeObserver(_instance!);
       _instance = null;
     }
-    _ref = null;
+    _container = null;
   }
 
   /// FCM 메시지 처리
   static Future<void> _handleMessage(RemoteMessage message) async {
     // 앱이 포그라운드에 있을 때만 처리
-    if (_isAppInForeground && _ref != null) {
+    if (_isAppInForeground && _container != null) {
       final title = message.notification?.title ?? '';
       final body = message.notification?.body ?? '';
 
@@ -100,17 +100,17 @@ class NotificationService with WidgetsBindingObserver {
 
   /// 빌리기 데이터 새로고침
   static Future<void> _refreshLoanData() async {
-    if (_ref == null) return;
+    if (_container == null) return;
 
     try {
       // 선택된 자녀가 있으면 빌리기 상태 새로고침
-      final selectedChild = _ref!.read(selectedChildProvider);
+      final selectedChild = _container!.read(selectedChildProvider);
       if (selectedChild != null) {
         // 방법 1: parent_loan_provider 직접 새로고침
-        await _ref!.read(parentLoanProvider.notifier).getLoanStatus(selectedChild.childUuid);
+        await _container!.read(parentLoanProvider.notifier).getLoanStatus(selectedChild.childUuid);
 
         // 방법 2: selected_child_provider 새로고침으로 연쇄 효과 (필요시 활성화)
-        // _ref!.read(selectedChildProvider.notifier).selectChild(selectedChild.childUuid);
+        // _container!.read(selectedChildProvider.notifier).selectChild(selectedChild.childUuid);
 
         print('빌리기 신청 알림 감지 - ${selectedChild.childName} 데이터 새로고침');
       } else {

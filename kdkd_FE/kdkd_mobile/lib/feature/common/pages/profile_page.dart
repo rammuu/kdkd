@@ -18,7 +18,15 @@ class ProfilePage extends ConsumerWidget {
         children: [
           CircleAvatar(
             radius: 50,
-            child: Image.asset('assets/images/kids_duck.png'),
+            child: profile.dataOrNull?.profileImageUrl != null && profile.dataOrNull!.profileImageUrl!.isNotEmpty
+                ? Image.network(
+                    profile.dataOrNull!.profileImageUrl!,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) {
+                      return Image.asset('assets/images/kids_duck.png', fit: BoxFit.cover);
+                    },
+                  )
+                : Image.asset('assets/images/kids_duck.png', fit: BoxFit.cover),
           ),
           SizedBox(
             height: 24,
