@@ -14,6 +14,7 @@ import 'package:kdkd_mobile/feature/child_main/models/account_info.dart';
 import 'package:kdkd_mobile/feature/child_main/models/loan_info.dart';
 import 'package:kdkd_mobile/feature/child_main/models/transaction.dart';
 import 'package:kdkd_mobile/feature/child_main/providers/auto_transfer_provider.dart';
+import 'package:kdkd_mobile/feature/child_main/providers/latest_payment_provider.dart';
 import 'package:kdkd_mobile/feature/child_main/providers/transaction_provider.dart';
 import 'package:kdkd_mobile/feature/child_main/widgets/child_account_card_widget.dart';
 import 'package:kdkd_mobile/feature/child_main/widgets/monthly_and_expense_card_widget.dart';
@@ -57,6 +58,7 @@ class _ChildMainPageState extends ConsumerState<ChildMainPage> {
       ref.read(profileProvider.notifier).loadProfile(),
       ref.read(userAccountProvider.notifier).loadUserAccount(),
       ref.read(autoTransferProvider.notifier).fetchAutoTransfer(),
+      ref.read(childLatestPaymentProvider.notifier).getLatestPayment(),
     ]);
   }
 
@@ -138,6 +140,7 @@ class _ChildMainPageState extends ConsumerState<ChildMainPage> {
     final missionState = ref.watch(missionProvider);
     final userAccount = ref.watch(userAccountProvider);
     final bool hasAccountNumber = userAccount.dataOrNull?.accountNumber != null;
+    final latestPayment = ref.watch(childLatestPaymentProvider);
 
     return SafeArea(
       child: RefreshIndicator(
@@ -158,6 +161,7 @@ class _ChildMainPageState extends ConsumerState<ChildMainPage> {
                       child: AspectRatio(
                         aspectRatio: 148 / 216,
                         child: MonthlyAndExpenseCardWidget(
+                          latestPayment: latestPayment.dataOrNull,
                           hasAccountNumber: hasAccountNumber,
                           accountBalance: userAccount.when(
                             idle: () => null,
