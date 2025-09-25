@@ -1,9 +1,11 @@
 package com.e106.kdkd.parents.controller;
 
+import com.e106.kdkd.account.service.AccountService;
 import com.e106.kdkd.children.dto.response.PaymentResponse;
 import com.e106.kdkd.children.service.ChildrenService;
 import com.e106.kdkd.global.security.CustomPrincipal;
 import com.e106.kdkd.parents.dto.response.ChildAccount;
+import com.e106.kdkd.parents.dto.response.ChildLatestPaymetntInfo;
 import com.e106.kdkd.parents.dto.response.ChildPaymentDetail;
 import com.e106.kdkd.parents.dto.response.TwoMonthPattern;
 import com.e106.kdkd.parents.service.ParentService;
@@ -32,6 +34,7 @@ public class ParentController {
 
     private final ParentService parentService;
     private final ChildrenService childrenService;
+    private final AccountService accountService;
 
     @GetMapping("/children/accounts")
     @Operation(summary = "자녀 계좌 목록 조회")
@@ -120,6 +123,17 @@ public class ParentController {
         String parentUuid = principal.userUuid();
 
         return ResponseEntity.ok(parentService.getAutoTransferAmount(parentUuid));
+    }
+
+    @GetMapping("/latest-payment")
+    @Operation(summary = "자녀들 중 제일 최근 결제 조회 API")
+    public ResponseEntity<?> queryLatestPayment(
+        @AuthenticationPrincipal CustomPrincipal principal
+    ) {
+        String parentUuid = principal.userUuid();
+
+        ChildLatestPaymetntInfo info = accountService.queryLatestPaymentByParent(parentUuid);
+        return ResponseEntity.ok(info);
     }
 
 }

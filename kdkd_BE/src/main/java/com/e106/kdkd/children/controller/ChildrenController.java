@@ -1,8 +1,10 @@
 package com.e106.kdkd.children.controller;
 
+import com.e106.kdkd.account.service.AccountService;
 import com.e106.kdkd.children.dto.request.ChildrenRegisterRequest;
 import com.e106.kdkd.children.service.ChildrenService;
 import com.e106.kdkd.global.security.CustomPrincipal;
+import com.e106.kdkd.parents.dto.response.ChildLatestPaymetntInfo;
 import io.swagger.v3.oas.annotations.Hidden;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -27,6 +29,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class ChildrenController {
 
     private final ChildrenService childrenService;
+    private final AccountService accountService;
 
     @PostMapping("/register")
     @Operation(summary = "자녀 신청 API")
@@ -57,4 +60,16 @@ public class ChildrenController {
         return ResponseEntity.ok(
             childrenService.getPayments(currentUserUuid, month.atDay(1), pageNum, display));
     }
+
+    @GetMapping("/latest-payment")
+    @Operation(summary = "자녀 자신의 제일 최근 결제 조회 API")
+    public ResponseEntity<?> queryLatestPayment(
+        @AuthenticationPrincipal CustomPrincipal principal
+    ) {
+        String childUuid = principal.userUuid();
+
+        ChildLatestPaymetntInfo info = accountService.queryLatestPaymentByChild(childUuid);
+        return ResponseEntity.ok(info);
+    }
+
 }

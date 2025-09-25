@@ -2,9 +2,13 @@ package com.e106.kdkd.account.repository.custom;
 
 import com.e106.kdkd.children.dto.response.PaymentResponseItem;
 import com.e106.kdkd.global.common.entity.AccountItem;
+import com.e106.kdkd.global.common.entity.QAccount;
 import com.e106.kdkd.global.common.entity.QAccountItem;
 import com.e106.kdkd.global.common.entity.QLifestyleMerchant;
+import com.e106.kdkd.global.common.entity.QParentRelation;
+import com.e106.kdkd.global.common.entity.QUser;
 import com.e106.kdkd.parents.dto.AccountItemWithSubcategory;
+import com.e106.kdkd.parents.dto.response.ChildLatestPaymetntInfo;
 import com.querydsl.core.types.Projections;
 import com.querydsl.core.types.dsl.Wildcard;
 import com.querydsl.jpa.impl.JPAQueryFactory;
@@ -14,6 +18,7 @@ import java.time.LocalTime;
 import java.time.YearMonth;
 import java.time.temporal.TemporalAdjusters;
 import java.util.List;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -28,6 +33,11 @@ public class CustomAccountItemRepositoryImpl implements CustomAccountItemReposit
 
     private final QAccountItem accountItem = QAccountItem.accountItem;
     private final QLifestyleMerchant lifestyleMerchant = QLifestyleMerchant.lifestyleMerchant;
+    private final QParentRelation parentRelation = QParentRelation.parentRelation;
+
+    private final QUser user = QUser.user;
+    private final QAccount account = QAccount.account;
+
 
     @Override
     public List<AccountItem> findAllByAccountSeqAndDate(Long accountSeq, LocalDate date) {
@@ -110,5 +120,52 @@ public class CustomAccountItemRepositoryImpl implements CustomAccountItemReposit
                 accountItem.transactedAt.lt(endExclusive)
             )
             .fetch();
+    }
+
+    @Override
+    public Optional<ChildLatestPaymetntInfo> findLatestPaymentByParentUuid(String parentUuid) {
+        ChildLatestPaymetntInfo row = queryFactory
+            .select(Projections.constructor(
+                ChildLatestPaymetntInfo.class,
+                user.userUuid,           // String childUuid
+                user.name,               // String childName
+                accountItem.accountItemSeq,    // Long accountItemSeq
+                accountItem.merchantName,      // String merchantName
+                accountItem.paymentBalance,    // Long paymentBalance
+                accountItem.transactedAt       // LocalDateTime transactedAt
+            ))
+            .from(parentRelation)
+            .join(parentRelation.child, user)
+            .join(account).on(account.user.eq(user))
+            .join(accountItem).on(accountItem.account.eq(account))
+            .where(parentRelation.parent.userUuid.eq(parentUuid))
+            .orderBy(accountItem.transactedAt.desc(), accountItem.accountItemSeq.desc())
+            .limit(1)
+            .fetchOne();
+
+        return Optional.ofNullable(row);
+    }
+
+    @Override
+    public Optional<ChildLatestPaymetntInfo> findLatestPaymentByChildUuid(String childUuid) {
+        ChildLatestPaymetntInfo row = queryFactory
+            .select(Projections.constructor(
+                ChildLatestPaymetntInfo.class,
+                user.userUuid,           // String childUuid
+                user.name,               // String childName
+                accountItem.accountItemSeq,    // Long accountItemSeq
+                accountItem.merchantName,      // String merchantName
+                accountItem.paymentBalance,    // Long paymentBalance
+                accountItem.transactedAt       // LocalDateTime transactedAt
+            ))
+            .from(accountItem)
+            .join(accountItem.account, account)
+            .join(account.user, user)
+            .where(user.userUuid.eq(childUuid))
+            .orderBy(accountItem.transactedAt.desc(), accountItem.accountItemSeq.desc())
+            .limit(1)
+            .fetchOne();
+
+        return Optional.ofNullable(row);
     }
 }
