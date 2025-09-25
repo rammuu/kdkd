@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kdkd_mobile/common/state/ui_state.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
+import 'package:kdkd_mobile/core/theme/padding.dart';
 import 'package:kdkd_mobile/feature/auth/providers/profile_provider.dart';
 
 class ProfilePage extends ConsumerWidget {
@@ -12,7 +13,7 @@ class ProfilePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final UiState profile = ref.watch(profileProvider);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 24),
+      padding: EdgeInsets.symmetric(horizontal: AppConst.padding, vertical: 24),
       child: Column(
         children: [
           CircleAvatar(

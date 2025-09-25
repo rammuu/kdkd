@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:kdkd_mobile/common/button/custom_button_round_basic.dart';
 import 'package:kdkd_mobile/common/progress/custom_progress_bar.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
+import 'package:kdkd_mobile/core/theme/padding.dart';
 
 class CollectionDetailHeader extends StatelessWidget {
   final Map<String, dynamic> collectionItem;
@@ -37,8 +38,7 @@ class CollectionDetailHeader extends StatelessWidget {
             return Center(
               child: CircularProgressIndicator(
                 value: loadingProgress.expectedTotalBytes != null
-                    ? loadingProgress.cumulativeBytesLoaded /
-                        loadingProgress.expectedTotalBytes!
+                    ? loadingProgress.cumulativeBytesLoaded / loadingProgress.expectedTotalBytes!
                     : null,
               ),
             );
@@ -78,7 +78,7 @@ class CollectionDetailHeader extends StatelessWidget {
         // 상품 - 배경 primary
         Container(
           height: 176,
-          padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 36),
+          padding: EdgeInsets.symmetric(vertical: 24, horizontal: AppConst.padding),
           color: AppColors.primary,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -167,7 +167,7 @@ class CollectionDetailHeader extends StatelessWidget {
         ),
         // 총금액, 만기일 - 배경 white
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 16),
+          padding: EdgeInsets.symmetric(horizontal: AppConst.padding, vertical: 16),
           color: Colors.white,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

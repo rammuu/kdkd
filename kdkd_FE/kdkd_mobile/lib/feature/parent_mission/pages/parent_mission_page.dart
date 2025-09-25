@@ -8,6 +8,7 @@ import 'package:kdkd_mobile/common/modal/custom_popup_modal.dart';
 import 'package:kdkd_mobile/common/state/ui_state.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
+import 'package:kdkd_mobile/core/theme/padding.dart';
 import 'package:kdkd_mobile/feature/parent_common/providers/child_accounts_provider.dart';
 import 'package:kdkd_mobile/feature/parent_common/providers/selected_child_provider.dart';
 import 'package:kdkd_mobile/feature/parent_mission/models/mission_model.dart';
@@ -187,7 +188,7 @@ class ParentMissionPage extends ConsumerWidget {
                 if (filteredMissions.isEmpty)
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: const EdgeInsets.all(36),
+                      padding: EdgeInsets.all(AppConst.padding),
                       child: CustomContainer(
                         width: double.infinity,
                         height: 100,

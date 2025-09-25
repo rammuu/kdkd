@@ -42,7 +42,6 @@ class CustomBottomModal extends StatelessWidget {
               // 내용 영역 (스크롤 가능)
               Flexible(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [child],

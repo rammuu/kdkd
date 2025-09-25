@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kdkd_mobile/common/appbar/custom_app_bar.dart';
+import 'package:kdkd_mobile/common/format/string_format.dart';
 import 'package:kdkd_mobile/common/state/ui_state.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
+import 'package:kdkd_mobile/core/theme/padding.dart';
 import 'package:kdkd_mobile/feature/parent_collection/models/spending_item.dart';
 import 'package:kdkd_mobile/feature/parent_collection/providers/spending_pattern_provider.dart';
 import 'package:kdkd_mobile/feature/parent_collection/widgets/analysis_summary.dart';
@@ -50,7 +52,7 @@ class _ParentCollectionAnalysisPageState extends ConsumerState<ParentCollectionA
           slivers: [
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 36),
+                padding: EdgeInsets.symmetric(vertical: 16.0, horizontal: AppConst.padding),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -134,40 +136,32 @@ class _ParentCollectionAnalysisPageState extends ConsumerState<ParentCollectionA
       {'name': '기타', 'amount': spendingData.etcAmount},
     ];
 
+    // amount 높은 순서대로 정렬
+    categoryData.sort((a, b) => (b['amount'] as int).compareTo(a['amount'] as int));
+
     return Column(
       children: categoryData.map((category) {
+        if (category['amount'] as int == 0) {
+          return SizedBox();
+        }
         return Container(
-          padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 16.0),
-          margin: const EdgeInsets.only(bottom: 8.0),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.grey.withValues(alpha: 0.1),
-                spreadRadius: 1,
-                blurRadius: 3,
-                offset: const Offset(0, 1),
-              ),
-            ],
-          ),
+          padding: const EdgeInsets.symmetric(vertical: 12.0),
           child: Row(
             children: [
               Expanded(
                 child: Text(
                   category['name'] as String,
                   style: const TextStyle(
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w500,
                     fontSize: 16,
                   ),
                 ),
               ),
               Text(
-                '${(category['amount'] as int).toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}원',
+                StringFormat.formatMoney(category['amount'] as int),
                 style: const TextStyle(
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w500,
                   fontSize: 16,
-                  color: AppColors.primary,
                 ),
               ),
             ],

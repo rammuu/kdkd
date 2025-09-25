@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:kdkd_mobile/common/format/string_format.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
+import 'package:kdkd_mobile/core/theme/padding.dart';
 
 class DepositHistoryItem extends StatelessWidget {
   final String date;
@@ -11,14 +13,14 @@ class DepositHistoryItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 16),
+      padding: EdgeInsets.symmetric(horizontal: AppConst.padding, vertical: 16),
       child: Row(
         children: [
           Text(date, style: const TextStyle(color: AppColors.grayMedium, fontSize: 14)),
           const SizedBox(width: 24),
           Expanded(child: Text(memo, style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 16))),
           Text(
-            '+$amount원',
+            '+${StringFormat.formatMoney(amount)}',
             style: const TextStyle(
               color: AppColors.primary,
               fontWeight: FontWeight.bold,

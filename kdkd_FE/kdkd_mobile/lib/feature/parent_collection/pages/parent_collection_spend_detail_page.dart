@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:kdkd_mobile/common/appbar/custom_app_bar.dart';
 import 'package:kdkd_mobile/common/state/ui_state.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
+import 'package:kdkd_mobile/core/theme/padding.dart';
 import 'package:kdkd_mobile/feature/parent_common/models/payment_detail_model.dart';
 import 'package:kdkd_mobile/feature/parent_common/providers/payments_detail_provider.dart';
 
@@ -68,9 +69,8 @@ class _ParentCollectionSpendDetailPageState extends ConsumerState<ParentCollecti
           addressParts.add(place.subThoroughfare!);
         }
 
-        String finalAddress = addressParts.isNotEmpty
-            ? addressParts.join(' ')
-            : '${place.name ?? ''} ${place.street ?? ''}'.trim();
+        String finalAddress =
+            addressParts.isNotEmpty ? addressParts.join(' ') : '${place.name ?? ''} ${place.street ?? ''}'.trim();
 
         setState(() {
           address = finalAddress.isNotEmpty ? finalAddress : '상세 주소를 확인할 수 없습니다';
@@ -116,7 +116,7 @@ class _ParentCollectionSpendDetailPageState extends ConsumerState<ParentCollecti
               ),
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 36),
+                  padding: EdgeInsets.symmetric(horizontal: AppConst.padding),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -217,7 +217,7 @@ class _Map extends StatelessWidget {
     final safeAreaPadding = MediaQuery.paddingOf(context);
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 24),
+      padding: EdgeInsets.symmetric(horizontal: AppConst.padding, vertical: 24),
       child: SizedBox(
         height: 320,
         child: NaverMap(

@@ -81,6 +81,22 @@ class CollectionNotifier extends StateNotifier<UiState<List<CollectionModel>>> {
       return null;
     }
   }
+
+  /// 모으기 상자 삭제
+  Future<bool> deleteCollection(String boxUuid) async {
+    try {
+      await api.deleteCollection(boxUuid: boxUuid);
+
+      // 삭제 성공 후 목록 새로고침
+      await fetchCollections();
+
+      return true;
+    } catch (e) {
+      // 에러 발생 시에도 상태 업데이트
+      state = Failure(e, message: e.toString());
+      return false;
+    }
+  }
 }
 
 /// 전체 모으기 상자 목록 Provider

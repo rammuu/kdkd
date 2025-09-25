@@ -254,7 +254,6 @@ class _TransactionDetailRow extends StatelessWidget {
   final PaymentModel transaction;
 
   String _formatAmount(int amount) {
-    final sign = amount >= 0 ? '+' : '';
     return '- ${amount.toString().replaceAllMapped(
           RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
           (Match m) => '${m[1]},',
