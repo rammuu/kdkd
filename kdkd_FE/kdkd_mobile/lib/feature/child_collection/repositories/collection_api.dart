@@ -20,22 +20,13 @@ class CollectionApi {
   /// Returns [CollectionModel] 모으기 상자 상세 정보
   Future<CollectionModel> getCollectionDetail(String boxUuid) async {
     try {
-      print('🔍 모으기 상자 상세 조회 API 호출');
-      print('🔍 엔드포인트: /children/boxes/$boxUuid');
-      print('🔍 현재 시간: ${DateTime.now()}');
-
       final response = await dio.get('/children/boxes/$boxUuid');
-
-      print('🔍 API 응답 상태코드: ${response.statusCode}');
-      print('🔍 API 응답 데이터: ${response.data}');
 
       final collection = CollectionModel.fromJson(response.data as Map<String, dynamic>);
 
-      print('🔍 파싱된 CollectionModel: ${collection.boxName} - ${collection.status.value}');
-
       return collection;
     } catch (e) {
-      print('🔍 모으기 상자 상세 조회 API 에러: $e');
+      print('모으기 상자 상세 조회 API 에러: $e');
       rethrow;
     }
   }
@@ -81,9 +72,6 @@ class CollectionApi {
     String? imageFilePath,
   }) async {
     try {
-      print('🔍 모으기 상자 생성 API 호출');
-      print('🔍 엔드포인트: /children/boxes');
-
       // 1) JSON 파트: 반드시 application/json 으로 보냅니다.
       final jsonBytes = utf8.encode(
         jsonEncode({
@@ -117,11 +105,9 @@ class CollectionApi {
         options: tempOptions,
       );
 
-      print('🔍 상태: ${response.statusCode}');
-      print('🔍 응답: ${response.data}');
       return response.data as String;
     } catch (e) {
-      print('🔍 모으기 상자 생성 API 에러: $e');
+      print('모으기 상자 생성 API 에러: $e');
       rethrow;
     }
   }
@@ -139,9 +125,6 @@ class CollectionApi {
     String? imageFilePath,
   }) async {
     try {
-      print('🔍 모으기 상자 수정 API 호출');
-      print('🔍 엔드포인트: /children/boxes/$boxUuid');
-
       final jsonBytes = utf8.encode(
         jsonEncode({
           'boxName': request.boxName,
@@ -172,11 +155,24 @@ class CollectionApi {
         options: tempOptions,
       );
 
-      print('🔍 상태: ${response.statusCode}');
-      print('🔍 응답: ${response.data}');
       return response.data as String;
     } catch (e) {
-      print('🔍 모으기 상자 수정 API 에러: $e');
+      print('모으기 상자 수정 API 에러: $e');
+      rethrow;
+    }
+  }
+
+  Future<void> deleteCollection({
+    required String boxUuid,
+  }) async {
+    try {
+      await dio.delete(
+        '/children/boxes/$boxUuid',
+      );
+
+      return;
+    } catch (e) {
+      print('모으기 상자 해지 API 에러: $e');
       rethrow;
     }
   }

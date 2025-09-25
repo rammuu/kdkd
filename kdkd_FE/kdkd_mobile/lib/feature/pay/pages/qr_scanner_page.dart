@@ -5,6 +5,7 @@ import 'package:kdkd_mobile/common/appbar/custom_app_bar.dart';
 import 'package:kdkd_mobile/common/button/custom_button_Large.dart';
 import 'package:kdkd_mobile/common/text_field/custom_text_field_with_label.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
+import 'package:kdkd_mobile/core/theme/padding.dart';
 import 'package:kdkd_mobile/feature/pay/providers/pay_provider.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
@@ -177,7 +178,7 @@ class _QrScannerPageState extends ConsumerState<QrScannerPage> {
         actionType: AppBarActionType.none,
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.all(AppConst.padding),
         child: Column(
           children: [
             // 카메라 영역

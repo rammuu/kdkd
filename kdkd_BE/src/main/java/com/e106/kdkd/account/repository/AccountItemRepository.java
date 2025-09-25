@@ -10,4 +10,5 @@ public interface AccountItemRepository extends JpaRepository<AccountItem, Long>,
     CustomAccountItemRepository {
 
     List<AccountItem> findAllByAccount(Account account);
+
 }

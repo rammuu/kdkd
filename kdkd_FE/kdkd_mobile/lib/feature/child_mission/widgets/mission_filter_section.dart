@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
+import 'package:kdkd_mobile/core/theme/padding.dart';
 
 class MissionFilterSection extends StatelessWidget {
   final int selectedIndex;
@@ -11,7 +12,7 @@ class MissionFilterSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 36),
+      padding: EdgeInsets.symmetric(horizontal: AppConst.padding),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [

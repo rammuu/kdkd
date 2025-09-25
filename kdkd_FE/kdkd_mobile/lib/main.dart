@@ -95,6 +95,10 @@ class MyApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     debugPrintFcmToken();
+
+    // NotificationService에 ref 전달 (빌리기 알림 처리용)
+    NotificationService.initialize(ref);
+
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
       routerConfig: appRouter,

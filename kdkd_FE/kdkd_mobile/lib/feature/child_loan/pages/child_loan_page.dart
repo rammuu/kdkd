@@ -8,6 +8,7 @@ import 'package:kdkd_mobile/common/date_picker/custom_date_picker.dart';
 import 'package:kdkd_mobile/common/text_field/custom_input_field.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
+import 'package:kdkd_mobile/core/theme/padding.dart';
 import 'package:kdkd_mobile/feature/child_loan/models/loan_status_response.dart';
 import 'package:kdkd_mobile/feature/child_loan/models/request_loan_info.dart';
 import 'package:kdkd_mobile/feature/child_loan/provider/loan_provider.dart';
@@ -92,7 +93,7 @@ class _ChildLoanPageState extends ConsumerState<ChildLoanPage> {
   Widget _buildLoanRequestForm() {
     return Scaffold(
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(36.0),
+        padding: EdgeInsets.all(AppConst.padding),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
@@ -193,14 +194,15 @@ class _ChildLoanPageState extends ConsumerState<ChildLoanPage> {
 
   Widget _buildWaitingApprovalView(LoanStatusResponse loanStatus) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(36.0),
+      padding: EdgeInsets.all(AppConst.padding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           const SizedBox(height: 40),
-          Icon(
-            Icons.hourglass_empty,
-            size: 80,
+          SvgPicture.asset(
+            'assets/svgs/time.svg',
+            height: 80,
+            width: 80,
             color: AppColors.yellow,
           ),
           const SizedBox(height: 24),
@@ -247,14 +249,15 @@ class _ChildLoanPageState extends ConsumerState<ChildLoanPage> {
   Widget _buildActiveLoanView(LoanStatusResponse loanStatus) {
     return Scaffold(
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(36.0),
+        padding: EdgeInsets.all(AppConst.padding),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             const SizedBox(height: 20),
-            Icon(
-              Icons.account_balance_wallet,
-              size: 80,
+            SvgPicture.asset(
+              'assets/svgs/money_bag.svg',
+              height: 80,
+              width: 80,
               color: AppColors.blueAccent,
             ),
             const SizedBox(height: 24),
@@ -272,7 +275,6 @@ class _ChildLoanPageState extends ConsumerState<ChildLoanPage> {
             ),
             const SizedBox(height: 32),
             Container(
-              padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 color: AppColors.grayBG,
                 borderRadius: BorderRadius.circular(12),

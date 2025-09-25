@@ -1,14 +1,31 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kdkd_mobile/feature/child_main/repositories/character_api.dart';
+import 'package:kdkd_mobile/common/state/ui_state.dart';
+import 'package:kdkd_mobile/feature/child_main/providers/character_provider.dart';
+import 'package:kdkd_mobile/feature/child_main/providers/child_tab_provider.dart';
 
-class CharacterDisplay extends ConsumerWidget {
+class CharacterDisplay extends ConsumerStatefulWidget {
   const CharacterDisplay({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    ref.read(characterApiProvider).getCharacterData();
+  ConsumerState<CharacterDisplay> createState() => _CharacterDisplayState();
+}
+
+class _CharacterDisplayState extends ConsumerState<CharacterDisplay> {
+  @override
+  void initState() {
+    super.initState();
+    // 페이지 진입 시마다 캐릭터 데이터 호출
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(characterProvider.notifier).fetchCharacterData();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final characterState = ref.watch(characterProvider);
+
     return Scaffold(
       body: SafeArea(
         top: false,
@@ -25,7 +42,7 @@ class CharacterDisplay extends ConsumerWidget {
                 // 하단 1/2: 상태바 + 상호작용 영역
                 Expanded(
                   flex: 1,
-                  child: _buildBottomSection(context),
+                  child: _buildBottomSection(context, ref),
                 ),
               ],
             ),
@@ -38,7 +55,15 @@ class CharacterDisplay extends ConsumerWidget {
   }
 
   Widget _buildGameBackground(BuildContext context) {
+    final characterState = ref.watch(characterProvider);
     final screenHeight = MediaQuery.of(context).size.height;
+
+    // 캐릭터 이미지 가져오기 (기본값: assets/images/character.png)
+    final characterImage = switch (characterState) {
+      Success(data: final character) => character.characterImage ?? "assets/images/character.png",
+      Refreshing(previous: final character) => character.characterImage ?? "assets/images/character.png",
+      _ => "assets/images/character.png",
+    };
 
     return Container(
       decoration: const BoxDecoration(
@@ -56,7 +81,7 @@ class CharacterDisplay extends ConsumerWidget {
             children: [
               // 캐릭터
               Image.asset(
-                "assets/images/character.png",
+                characterImage,
                 height: screenHeight * 0.3,
                 filterQuality: FilterQuality.none,
               )
@@ -83,7 +108,7 @@ class CharacterDisplay extends ConsumerWidget {
   }
 
   // This new widget will structure the bottom half of the screen.
-  Widget _buildBottomSection(BuildContext context) {
+  Widget _buildBottomSection(BuildContext context, WidgetRef ref) {
     return Container(
       decoration: const BoxDecoration(
         image: DecorationImage(
@@ -96,8 +121,8 @@ class CharacterDisplay extends ConsumerWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
-            _buildStatusBar(context),
-            _buildBottomInteractionArea(context),
+            _buildStatusBar(context, ref),
+            _buildBottomInteractionArea(context, ref),
           ],
         ),
       ),
@@ -130,9 +155,17 @@ class CharacterDisplay extends ConsumerWidget {
     );
   }
 
-  Widget _buildStatusBar(BuildContext context) {
+  Widget _buildStatusBar(BuildContext context, WidgetRef ref) {
+    final characterState = ref.watch(characterProvider);
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
+
+    // 캐릭터 데이터에서 레벨 가져오기 (기본값: 1)
+    final level = switch (characterState) {
+      Success(data: final character) => character.level,
+      Refreshing(previous: final character) => character.level,
+      _ => 1,
+    };
 
     return Container(
       margin: EdgeInsets.symmetric(horizontal: screenWidth * 0.04),
@@ -153,21 +186,42 @@ class CharacterDisplay extends ConsumerWidget {
               _buildStatusItem(
                 icon: Icons.star_rounded,
                 label: "레벨",
-                value: "5",
+                value: level.toString(),
                 color: Colors.orangeAccent,
               ),
             ],
           ),
           SizedBox(height: screenHeight * 0.01),
-          _buildExperienceBar(context),
+          _buildExperienceBar(context, ref),
         ],
       ),
     );
   }
 
-  Widget _buildExperienceBar(BuildContext context) {
+  Widget _buildExperienceBar(BuildContext context, WidgetRef ref) {
+    final characterState = ref.watch(characterProvider);
     final screenHeight = MediaQuery.of(context).size.height;
-    const double progress = 0.7;
+
+    // 캐릭터 데이터에서 경험치 가져오기 (기본값: 0)
+    final experience = switch (characterState) {
+      Success(data: final character) => character.experience,
+      Refreshing(previous: final character) => character.experience,
+      _ => 0,
+    };
+
+    // 레벨별 경험치 계산
+    final level = switch (characterState) {
+      Success(data: final character) => character.level,
+      Refreshing(previous: final character) => character.level,
+      _ => 1,
+    };
+
+    // 현재 레벨에서의 경험치 (총 경험치에서 이전 레벨들의 경험치를 뺀 값)
+    final prevLevelExp = (level - 1) * 1000; // 이전 레벨까지의 총 경험치
+    final currentExp = experience - prevLevelExp; // 현재 레벨에서의 경험치
+    final maxExpForLevel = 1000; // 각 레벨당 필요 경험치
+    final progress = (currentExp / maxExpForLevel).clamp(0.0, 1.0); // 진행률
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -185,7 +239,7 @@ class CharacterDisplay extends ConsumerWidget {
                 ),
               ),
               Text(
-                "700 / 1000 XP",
+                "$currentExp / $maxExpForLevel XP",
                 style: TextStyle(
                   fontFamily: 'Chab',
                   fontSize: 12,
@@ -278,7 +332,7 @@ class CharacterDisplay extends ConsumerWidget {
     );
   }
 
-  Widget _buildBottomInteractionArea(BuildContext context) {
+  Widget _buildBottomInteractionArea(BuildContext context, WidgetRef ref) {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
 
@@ -301,7 +355,9 @@ class CharacterDisplay extends ConsumerWidget {
             subtitle: "일일 퀘스트",
             color: const Color.fromARGB(255, 142, 204, 255),
             onTap: () {
-              // 미션 페이지로 이동
+              // 미션 페이지로 이동 (탭 인덱스 2)
+              ChildTabNotifier.navigateToMission(ref);
+              Navigator.of(context).pop();
             },
           ),
           SizedBox(height: screenHeight * 0.01),
@@ -312,7 +368,9 @@ class CharacterDisplay extends ConsumerWidget {
             subtitle: "저축 챌린지",
             color: const Color.fromARGB(255, 188, 255, 140),
             onTap: () {
-              // 모으기 상자 페이지로 이동
+              // 모으기 상자 페이지로 이동 (탭 인덱스 1)
+              ChildTabNotifier.navigateToCollection(ref);
+              Navigator.of(context).pop();
             },
           ),
         ],

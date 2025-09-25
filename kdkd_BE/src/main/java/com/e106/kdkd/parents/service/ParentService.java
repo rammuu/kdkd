@@ -26,4 +26,6 @@ public interface ParentService {
     TwoMonthPattern queryChildPattern(String childUuid, YearMonth yearMonth);
 
     AutoTransferAmountResponse getAutoTransferAmount(String parentUuid);
+
+
 }

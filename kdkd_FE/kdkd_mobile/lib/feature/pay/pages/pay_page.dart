@@ -6,6 +6,7 @@ import 'package:kdkd_mobile/common/state/ui_state.dart';
 import 'package:kdkd_mobile/common/toggle/custom_toggle.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
+import 'package:kdkd_mobile/core/theme/padding.dart';
 import 'package:kdkd_mobile/feature/auth/models/profile_model.dart';
 import 'package:kdkd_mobile/feature/auth/providers/profile_provider.dart';
 import 'package:kdkd_mobile/feature/pay/widgets/payment.dart';
@@ -54,7 +55,7 @@ class _PayPageState extends ConsumerState<PayPage> {
         automaticallyImplyLeading: false,
         titleSpacing: 0,
         title: Padding(
-          padding: EdgeInsetsGeometry.only(left: 36),
+          padding: EdgeInsetsGeometry.only(left: AppConst.padding),
           child: Text(
             '키득 페이 NFC',
             style: AppFonts.headlineMedium.copyWith(
@@ -67,7 +68,7 @@ class _PayPageState extends ConsumerState<PayPage> {
           GestureDetector(
             onTap: () => context.pop(),
             child: Padding(
-              padding: EdgeInsetsGeometry.only(right: 36),
+              padding: EdgeInsetsGeometry.only(right: AppConst.padding),
               child: SvgPicture.asset(
                 'assets/svgs/close.svg',
                 color: textColor,

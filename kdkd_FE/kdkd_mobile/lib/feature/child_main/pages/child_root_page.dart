@@ -1,22 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kdkd_mobile/common/appbar/custom_app_bar.dart';
 import 'package:kdkd_mobile/common/bottom_navigation_bar/custom_bottom_nav_bar.dart';
 import 'package:kdkd_mobile/feature/child_collection/pages/child_collection_page.dart';
 import 'package:kdkd_mobile/feature/child_main/pages/child_main_page.dart';
+import 'package:kdkd_mobile/feature/child_main/providers/child_tab_provider.dart';
 import 'package:kdkd_mobile/feature/child_mission/pages/child_mission_page.dart';
 import 'package:kdkd_mobile/feature/common/pages/profile_page.dart';
 import 'package:kdkd_mobile/routes/app_routes.dart';
 
-class ChildRootPage extends StatefulWidget {
+class ChildRootPage extends ConsumerStatefulWidget {
   const ChildRootPage({super.key});
 
   @override
-  State<ChildRootPage> createState() => _ChildRootPageState();
+  ConsumerState<ChildRootPage> createState() => _ChildRootPageState();
 }
 
-class _ChildRootPageState extends State<ChildRootPage> {
-  int _selectedIndex = 0;
+class _ChildRootPageState extends ConsumerState<ChildRootPage> {
   final PageController _pageController = PageController();
 
   final List<Widget> _widgetOptions = <Widget>[
@@ -28,7 +29,7 @@ class _ChildRootPageState extends State<ChildRootPage> {
 
   static const List<String> _appBarTitles = [
     '', // 홈
-    '모으기 통장',
+    '모으기 상자',
     '미션천국',
     '마이',
   ];
@@ -40,15 +41,17 @@ class _ChildRootPageState extends State<ChildRootPage> {
       return;
     }
 
-    setState(() {
-      _selectedIndex = index;
-    });
+    // provider 상태 업데이트 (ref.listen에서 페이지 변경 처리됨)
+    ref.read(childTabProvider.notifier).state = index;
+  }
 
-    _pageController.animateToPage(
-      index > 2 ? index - 1 : index, // NFC 제외 인덱스 매핑
-      duration: const Duration(milliseconds: 300),
-      curve: Curves.easeInOut,
-    );
+  @override
+  void initState() {
+    super.initState();
+    // provider 초기값 설정
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(childTabProvider.notifier).state = 0;
+    });
   }
 
   @override
@@ -59,27 +62,38 @@ class _ChildRootPageState extends State<ChildRootPage> {
 
   @override
   Widget build(BuildContext context) {
-    int pageIndex = _selectedIndex > 2 ? _selectedIndex - 1 : _selectedIndex;
+    final selectedIndex = ref.watch(childTabProvider);
+
+    // provider 상태 구독하여 외부에서 탭 변경 시 처리
+    ref.listen<int>(childTabProvider, (previous, next) {
+      if (previous != null && previous != next) {
+        _pageController.animateToPage(
+          next > 2 ? next - 1 : next,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeInOut,
+        );
+      }
+    });
+
+    int pageIndex = selectedIndex > 2 ? selectedIndex - 1 : selectedIndex;
 
     return Scaffold(
       appBar: CustomAppBar(
-        isLogo: _selectedIndex == 0,
-        title: (_selectedIndex == 0 || _selectedIndex == 2) ? null : _appBarTitles[pageIndex],
-        actionType: _selectedIndex == 4 ? AppBarActionType.setting : AppBarActionType.notification,
+        isLogo: selectedIndex == 0,
+        title: (selectedIndex == 0 || selectedIndex == 2) ? null : _appBarTitles[pageIndex],
+        actionType: selectedIndex == 4 ? AppBarActionType.setting : AppBarActionType.notification,
       ),
       body: PageView(
         physics: NeverScrollableScrollPhysics(),
         controller: _pageController,
         onPageChanged: (pageIndex) {
-          int navIndex = pageIndex >= 2 ? pageIndex + 1 : pageIndex;
-          setState(() {
-            _selectedIndex = navIndex;
-          });
+          // PageView의 물리적 페이지 변경은 ref.listen에서 처리하므로
+          // 여기서는 provider 업데이트 불필요
         },
         children: _widgetOptions,
       ),
       bottomNavigationBar: CustomBottomNavBar(
-        currentIndex: _selectedIndex,
+        currentIndex: selectedIndex,
         onTap: _onItemTapped,
       ),
     );
