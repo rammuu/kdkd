@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:kdkd_mobile/common/format/date_format.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
 import 'package:kdkd_mobile/feature/parent_mission/models/mission_model.dart';
@@ -54,7 +55,7 @@ class FeaturedMissionCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  '9월 5일 09:00 ~ 9월 5일 11:59',
+                  DateFormatter.range(featureMission.createdAt, featureMission.endAt),
                   style: AppFonts.labelSmall.copyWith(fontWeight: FontWeight.w500),
                 ),
                 Text(
@@ -78,8 +79,11 @@ class FeaturedMissionCard extends StatelessWidget {
             child: Align(
               alignment: Alignment.centerRight,
               child: Text(
-                "+ ${NumberFormat('#,###').format(featureMission.reward)} 원",
-                style: AppFonts.displaySmall,
+                "${NumberFormat('#,###').format(featureMission.reward)} 원",
+                style: AppFonts.displaySmall.copyWith(
+                  letterSpacing: -1,
+                  fontSize: 28,
+                ),
               ),
             ),
           ),

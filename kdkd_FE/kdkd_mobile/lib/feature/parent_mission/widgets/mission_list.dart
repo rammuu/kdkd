@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:kdkd_mobile/core/theme/padding.dart';
 import 'package:kdkd_mobile/feature/child_mission/widgets/mission_list_item.dart';
 import 'package:kdkd_mobile/feature/parent_mission/models/mission_model.dart';
 
@@ -11,7 +12,7 @@ class MissionList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SliverPadding(
-      padding: const EdgeInsets.symmetric(horizontal: 36.0, vertical: 24.0),
+      padding: EdgeInsets.symmetric(horizontal: AppConst.padding, vertical: 24.0),
       sliver: SliverList(
         delegate: SliverChildBuilderDelegate(
           (context, index) {

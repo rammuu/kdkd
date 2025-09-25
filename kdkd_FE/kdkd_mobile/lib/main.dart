@@ -34,8 +34,7 @@ Future<void> main() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
-  // FCM 알림 초기화
-  await NotificationService.initialize();
+  // 알림 권한 요청
   await NotificationPermission.ensurePermission();
 
   await dotenv.load(fileName: ".env");
@@ -60,16 +59,23 @@ Future<void> main() async {
     },
   );
 
-  runApp(
-    ProviderScope(
-      overrides: [
-        appConfigProvider.overrideWithValue(
-          const AppConfig(
-            baseUrl: 'http://j13e106.p.ssafy.io:8080/',
-            enableLog: true,
-          ),
+  final container = ProviderContainer(
+    overrides: [
+      appConfigProvider.overrideWithValue(
+        const AppConfig(
+          baseUrl: 'http://j13e106.p.ssafy.io:8080/',
+          enableLog: true,
         ),
-      ],
+      ),
+    ],
+  );
+
+  // FCM 알림 서비스 초기화 (ProviderContainer 전달)
+  await NotificationService.initialize(container);
+
+  runApp(
+    UncontrolledProviderScope(
+      container: container,
       child: const MyApp(),
     ),
   );
@@ -95,9 +101,6 @@ class MyApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     debugPrintFcmToken();
-
-    // NotificationService에 ref 전달 (빌리기 알림 처리용)
-    NotificationService.initialize(ref);
 
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,

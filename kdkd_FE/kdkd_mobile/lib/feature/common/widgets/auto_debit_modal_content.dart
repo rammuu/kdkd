@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kdkd_mobile/common/state/ui_state.dart';
+import 'package:kdkd_mobile/core/theme/padding.dart';
 import 'package:kdkd_mobile/feature/parent_common/models/auto_debit_model.dart';
-import 'package:kdkd_mobile/feature/parent_common/providers/auto_debit_provider.dart';
 import 'package:kdkd_mobile/feature/parent_common/models/child_account_model.dart';
+import 'package:kdkd_mobile/feature/parent_common/providers/auto_debit_provider.dart';
 import 'package:kdkd_mobile/feature/parent_common/providers/child_accounts_provider.dart';
 import 'package:kdkd_mobile/feature/parent_common/repositories/auto_debit_api.dart';
 
@@ -52,30 +53,33 @@ class _AutoDebitModalContentState extends ConsumerState<AutoDebitModalContent> {
   Widget build(BuildContext context) {
     final childAccounts = ref.watch(childAccountsProvider);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          widget.editingAutoDebit != null ? '자동이체 수정' : '자동이체 추가',
-          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 20),
+    return Padding(
+      padding: EdgeInsets.all(AppConst.padding),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            widget.editingAutoDebit != null ? '자동이체 수정' : '자동이체 추가',
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 20),
 
-        // 자녀 선택 드롭다운
-        _buildChildDropdown(childAccounts),
-        const SizedBox(height: 16),
+          // 자녀 선택 드롭다운
+          _buildChildDropdown(childAccounts),
+          const SizedBox(height: 16),
 
-        // 날짜 선택 (1~31)
-        _buildDateSelector(),
-        const SizedBox(height: 16),
+          // 날짜 선택 (1~31)
+          _buildDateSelector(),
+          const SizedBox(height: 16),
 
-        // 시간 선택 (0~23)
-        _buildHourSelector(),
-        const SizedBox(height: 16),
+          // 시간 선택 (0~23)
+          _buildHourSelector(),
+          const SizedBox(height: 16),
 
-        // 금액 입력
-        _buildAmountInput(),
-      ],
+          // 금액 입력
+          _buildAmountInput(),
+        ],
+      ),
     );
   }
 
@@ -131,14 +135,12 @@ class _AutoDebitModalContentState extends ConsumerState<AutoDebitModalContent> {
                 contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               ),
               hint: const Text('자녀를 선택하세요'),
-              items: uniqueChildrenList
-                  .map<DropdownMenuItem<String>>((child) {
-                    return DropdownMenuItem<String>(
-                      value: child.childUuid,
-                      child: Text(child.childName),
-                    );
-                  })
-                  .toList(),
+              items: uniqueChildrenList.map<DropdownMenuItem<String>>((child) {
+                return DropdownMenuItem<String>(
+                  value: child.childUuid,
+                  child: Text(child.childName),
+                );
+              }).toList(),
               onChanged: (value) {
                 setState(() {
                   selectedChildUuid = value;

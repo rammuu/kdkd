@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:kdkd_mobile/common/format/string_format.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
+import 'package:kdkd_mobile/feature/Child_main/models/Child_Latest_payment_model.dart';
 import 'package:kdkd_mobile/feature/child_main/models/transaction.dart';
 import 'package:kdkd_mobile/feature/child_main/models/transaction_history.dart';
 
@@ -12,12 +14,14 @@ class MonthlyAndExpenseCardWidget extends StatelessWidget {
     this.transactionHistory,
     this.recentTransactions,
     required this.hasAccountNumber,
+    this.latestPayment,
   });
 
   final bool hasAccountNumber;
   final int? accountBalance;
   final TransactionHistory? transactionHistory;
   final List<Transaction>? recentTransactions;
+  final ChildLatestPaymentModel? latestPayment;
 
   String _formatBalance(int? balance) {
     if (balance == null) return '잔액 조회중...';
@@ -103,7 +107,7 @@ class MonthlyAndExpenseCardWidget extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 Expanded(
-                  child: _buildTransactionList(),
+                  child: _buildTransactionList(latestPayment: latestPayment),
                 ),
               ],
             ),
@@ -113,16 +117,11 @@ class MonthlyAndExpenseCardWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildTransactionList() {
-    List<Transaction> transactions = [];
-
-    if (recentTransactions != null && recentTransactions!.isNotEmpty) {
-      transactions = recentTransactions!;
-    } else if (transactionHistory != null && transactionHistory!.list.isNotEmpty) {
-      transactions = transactionHistory!.list;
-    }
-
-    if (transactions.isEmpty) {
+  Widget _buildTransactionList({
+    ChildLatestPaymentModel? latestPayment,
+  }) {
+    print('latestPayment : $latestPayment');
+    if (latestPayment == null) {
       return const Center(
         child: Text(
           '소비내역이 없습니다',
@@ -136,39 +135,25 @@ class MonthlyAndExpenseCardWidget extends StatelessWidget {
         ),
       );
     }
-
-    final displayTransactions = transactions.take(3).toList();
-
-    return ListView.separated(
-      itemCount: displayTransactions.length,
-      separatorBuilder: (context, index) => const SizedBox(height: 8),
-      itemBuilder: (context, index) {
-        final transaction = displayTransactions[index];
-        return Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: Text(
-                transaction.transactionSummary,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w500,
-                  fontSize: 13,
-                  color: Color(0xFF333333),
-                ),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            Text(
-              '-${transaction.transactionBalance}원',
-              style: const TextStyle(
-                fontWeight: FontWeight.w600,
-                fontSize: 13,
-                color: Color(0xFF9B6BFF),
-              ),
-            ),
-          ],
-        );
-      },
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          textAlign: TextAlign.end,
+          latestPayment.merchantName,
+          style: AppFonts.titleLarge.copyWith(
+            fontSize: 16,
+          ),
+        ),
+        Spacer(),
+        Text(
+          textAlign: TextAlign.end,
+          StringFormat.formatMoney(latestPayment.paymentBalance),
+          style: AppFonts.labelMedium.copyWith(
+            fontWeight: FontWeight.w400,
+          ),
+        ),
+      ],
     );
   }
 }

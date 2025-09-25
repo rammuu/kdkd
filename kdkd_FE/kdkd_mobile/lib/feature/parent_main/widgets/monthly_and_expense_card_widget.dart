@@ -2,20 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:kdkd_mobile/common/format/string_format.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
-import 'package:kdkd_mobile/feature/child_main/models/transaction.dart';
-import 'package:kdkd_mobile/feature/child_main/models/transaction_history.dart';
+import 'package:kdkd_mobile/feature/parent_main/models/parent_Latest_payment_model.dart';
 
 class MonthlyAndExpenseCardWidget extends StatelessWidget {
   const MonthlyAndExpenseCardWidget({
     super.key,
     this.accountBalance,
-    this.transactionHistory,
-    this.recentTransactions,
+    this.latestPayment,
   });
 
   final int? accountBalance;
-  final TransactionHistory? transactionHistory;
-  final List<Transaction>? recentTransactions;
+  final ParentLatestPaymentModel? latestPayment;
 
   @override
   Widget build(BuildContext context) {
@@ -95,7 +92,7 @@ class MonthlyAndExpenseCardWidget extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 Expanded(
-                  child: _buildTransactionList(),
+                  child: _buildTransactionList(latestPayment: latestPayment),
                 ),
               ],
             ),
@@ -105,16 +102,10 @@ class MonthlyAndExpenseCardWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildTransactionList() {
-    List<Transaction> transactions = [];
-
-    if (recentTransactions != null && recentTransactions!.isNotEmpty) {
-      transactions = recentTransactions!;
-    } else if (transactionHistory != null && transactionHistory!.list.isNotEmpty) {
-      transactions = transactionHistory!.list;
-    }
-
-    if (transactions.isEmpty) {
+  Widget _buildTransactionList({
+    ParentLatestPaymentModel? latestPayment,
+  }) {
+    if (latestPayment == null) {
       return const Center(
         child: Text(
           '소비내역이 없습니다',
@@ -129,38 +120,33 @@ class MonthlyAndExpenseCardWidget extends StatelessWidget {
       );
     }
 
-    final displayTransactions = transactions.take(3).toList();
-
-    return ListView.separated(
-      itemCount: displayTransactions.length,
-      separatorBuilder: (context, index) => const SizedBox(height: 8),
-      itemBuilder: (context, index) {
-        final transaction = displayTransactions[index];
-        return Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: Text(
-                transaction.transactionSummary,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w500,
-                  fontSize: 13,
-                  color: Color(0xFF333333),
-                ),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            Text(
-              '-${transaction.transactionBalance}원',
-              style: const TextStyle(
-                fontWeight: FontWeight.w600,
-                fontSize: 13,
-                color: Color(0xFF9B6BFF),
-              ),
-            ),
-          ],
-        );
-      },
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          textAlign: TextAlign.end,
+          latestPayment.merchantName,
+          style: AppFonts.titleLarge.copyWith(
+            fontSize: 16,
+          ),
+        ),
+        Spacer(),
+        Text(
+          textAlign: TextAlign.end,
+          latestPayment.childName,
+          style: AppFonts.titleLarge.copyWith(
+            fontWeight: FontWeight.w400,
+            fontSize: 16,
+          ),
+        ),
+        Text(
+          textAlign: TextAlign.end,
+          StringFormat.formatMoney(latestPayment.paymentBalance),
+          style: AppFonts.labelMedium.copyWith(
+            fontWeight: FontWeight.w400,
+          ),
+        ),
+      ],
     );
   }
 }

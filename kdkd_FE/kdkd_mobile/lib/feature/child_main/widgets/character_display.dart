@@ -58,11 +58,17 @@ class _CharacterDisplayState extends ConsumerState<CharacterDisplay> {
     final characterState = ref.watch(characterProvider);
     final screenHeight = MediaQuery.of(context).size.height;
 
-    // 캐릭터 이미지 가져오기 (기본값: assets/images/character.png)
+    final characterImages = [
+      'assets/images/character_1.png',
+      'assets/images/character_2.png',
+      'assets/images/character_3.png',
+      'assets/images/character_4.png',
+    ];
+
     final characterImage = switch (characterState) {
-      Success(data: final character) => character.characterImage ?? "assets/images/character.png",
-      Refreshing(previous: final character) => character.characterImage ?? "assets/images/character.png",
-      _ => "assets/images/character.png",
+      Success(data: final character) => characterImages[character.level.clamp(1, 4) - 1],
+      Refreshing(previous: final character) => characterImages[character.level.clamp(1, 4) - 1],
+      _ => "assets/images/character_1.png", // 기본 1레벨 이미지
     };
 
     return Container(
@@ -79,27 +85,28 @@ class _CharacterDisplayState extends ConsumerState<CharacterDisplay> {
             alignment: Alignment.center,
             clipBehavior: Clip.none,
             children: [
-              // 캐릭터
-              Image.asset(
-                characterImage,
-                height: screenHeight * 0.3,
-                filterQuality: FilterQuality.none,
-              )
-                  .animate(onPlay: (controller) => controller.repeat(reverse: true))
-                  .moveY(begin: -8, end: 8, duration: 1500.ms, curve: Curves.easeInOut),
-
-              // 하트 애니메이션 (캐릭터 위에)
-              Positioned(
-                top: -screenHeight * 0.05,
-                child: Image.asset(
-                  "assets/images/heart.png",
-                  height: screenHeight * 0.09,
+              if (characterState is Success)
+                // 캐릭터
+                Image.asset(
+                  characterImage,
+                  height: screenHeight * 0.3,
                   filterQuality: FilterQuality.none,
                 )
                     .animate(onPlay: (controller) => controller.repeat(reverse: true))
-                    .moveY(begin: -5, end: 5, duration: 1000.ms, curve: Curves.easeInOut)
-                    .scale(begin: Offset(0.8, 0.8), end: Offset(1.2, 1.2), duration: 1500.ms),
-              ),
+                    .moveY(begin: -8, end: 8, duration: 1500.ms, curve: Curves.easeInOut),
+              if (characterState is Success)
+                // 하트 애니메이션 (캐릭터 위에)
+                Positioned(
+                  top: -screenHeight * 0.05,
+                  child: Image.asset(
+                    "assets/images/heart.png",
+                    height: screenHeight * 0.09,
+                    filterQuality: FilterQuality.none,
+                  )
+                      .animate(onPlay: (controller) => controller.repeat(reverse: true))
+                      .moveY(begin: -5, end: 5, duration: 1000.ms, curve: Curves.easeInOut)
+                      .scale(begin: Offset(0.8, 0.8), end: Offset(1.2, 1.2), duration: 1500.ms),
+                ),
             ],
           ),
         ),
