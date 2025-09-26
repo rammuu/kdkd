@@ -161,6 +161,10 @@
 
 ## 👧 **자녀화면**
 
+| <img src="exec/readMePng/Screenshot_20250926_104006.jpg" alt="메인" width="300"/> |
+| --- |
+| **메인** <br> 자녀 계좌, 내 계좌 잔고 등의 정보를 한 눈에 볼 수 있습니다. |
+
 | <img src="exec/readMePng/KakaoTalk_20250926_122818008.jpg" alt="알림" width="300"/> |
 | --- |
 | **알림** <br> 부모가 등록한 미션을 실시간 알림으로 받을 수 있습니다. |
@@ -185,29 +189,6 @@
 | --- | --- |
 | **키득 페이** <br> QR을 통해 결제가 가능합니다. | **키득 태깅** <br> 부모와 태깅을 통해서 용돈을 받을 수 있습니다. |
 
-| <img src="exec/readMePng/KakaoTalk_20250926_122818008.jpg" alt="알림" width="300"/> |
-| --- |
-| **알림** <br> 부모가 등록한 미션을 실시간 알림으로 받을 수 있습니다. |
-
-| <img src="exec/readMePng/Screenshot_20250926_103945.jpg" alt="프로필" width="300"/> |
-| --- |
-| **프로필** <br> 이름, 이메일, 나이, 생일 정보를 찾아볼 수 있습니다. |
-
-| <img src="exec/readMePng/Screenshot_20250926_103644.jpg" alt="키우기" width="300"/> |
-| --- |
-| **키우기** <br> 키덕이 키우기를 통해 경험치를 확인할 수 있습니다. |
-
-| <img src="exec/readMePng/Screenshot_20250926_103918.jpg" alt="모으기 통장" width="300"/> | <img src="exec/readMePng/KakaoTalk_20250926_122922422.jpg" alt="모으기 통장 완료" width="300"/> |
-| --- | --- |
-| **모으기 통장** <br> 모으기 통장 생성 및 진행중인 모으기 통장을 확인할 수 있습니다. | **모으기 통장 완료** <br> 완료된 모으기 통장을 확인할 수 있습니다. |
-
-| <img src="exec/readMePng/Screenshot_20250926_103939.jpg" alt="진행 중 미션" width="300"/> | <img src="exec/readMePng/Screenshot_20250926_103942.jpg" alt="완료 미션" width="300"/> |
-| --- | --- |
-| **진행 중 미션** <br> 진행중인 모으기 미션을 확인할 수 있습니다. | **완료 미션** <br> 완료된 미션을 확인할 수 있습니다. |
-
-| <img src="exec/readMePng/Screenshot_20250926_103952.jpg" alt="키득 페이" width="300"/> | <img src="exec/readMePng/Screenshot_20250926_103955.jpg" alt="키득 태깅" width="300"/> |
-| --- | --- |
-| **키득 페이** <br> QR을 통해 결제가 가능합니다. | **키득 태깅** <br> 부모와 태깅을 통해서 용돈을 받을 수 있습니다. |
 
 ## 🏠 **부모 화면**
 
