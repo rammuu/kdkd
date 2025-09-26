@@ -39,12 +39,13 @@
 ![장준혁](exec/readMePng/junhyeok.png)
 
 - **이메일**
-    - 이메일
+    - wnsgur9578@naver.com
 - **담당**
-    - FRONTEND
-        - 프론트
     - BACKEND
-        - 백엔드
+        - 자동이체 로직 작성
+        - 소비 내역 카드 및 계좌 통합 구현
+        - 싸피 금융망 연결
+        - DB 로직 작성  
 
 ---
 
@@ -163,7 +164,7 @@
 
 | <img src="exec/readMePng/Screenshot_20250926_104006.jpg" alt="메인" width="300"/> |
 | --- |
-| **메인** <br> 자녀 계좌, 내 계좌 잔고 등의 정보를 한 눈에 볼 수 있습니다. |
+| **메인** <br> 계좌, 용돈 등의 정보를 한 눈에 볼 수 있습니다. |
 
 | <img src="exec/readMePng/KakaoTalk_20250926_122818008.jpg" alt="알림" width="300"/> |
 | --- |
