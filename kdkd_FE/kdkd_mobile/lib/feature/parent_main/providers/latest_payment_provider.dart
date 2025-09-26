@@ -6,7 +6,9 @@ import 'package:kdkd_mobile/feature/parent_main/repositories/latest_payment_api.
 class ParentLatestPaymentNotifier extends StateNotifier<UiState<ParentLatestPaymentModel>> {
   final ParentLatestPaymentApi _api;
 
-  ParentLatestPaymentNotifier(this._api) : super(const Idle());
+  ParentLatestPaymentNotifier(this._api) : super(const Idle()) {
+    getLatestPayment();
+  }
 
   Future<void> getLatestPayment() async {
     state = const Loading();
@@ -23,7 +25,8 @@ class ParentLatestPaymentNotifier extends StateNotifier<UiState<ParentLatestPaym
   }
 }
 
-final parentLatestPaymentProvider = StateNotifierProvider<ParentLatestPaymentNotifier, UiState<ParentLatestPaymentModel>>((ref) {
+final parentLatestPaymentProvider =
+    StateNotifierProvider<ParentLatestPaymentNotifier, UiState<ParentLatestPaymentModel>>((ref) {
   final api = ref.watch(parentlatestPaymentApiProvider);
   return ParentLatestPaymentNotifier(api);
 });

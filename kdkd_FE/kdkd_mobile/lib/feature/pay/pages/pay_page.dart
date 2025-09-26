@@ -43,8 +43,12 @@ class _PayPageState extends ConsumerState<PayPage> {
     );
 
     // 역할에 따른 배경색 설정
-    Color backgroundColor = isParent ? AppColors.primary : const Color.fromARGB(255, 255, 243, 135);
+    Color backgroundColor = AppColors.primary;
     Color textColor = isParent ? AppColors.white : AppColors.black;
+
+    if (_selectedIndex == 1 && isParent == false) {
+      backgroundColor = const Color.fromARGB(255, 255, 243, 135);
+    }
 
     return Scaffold(
       backgroundColor: backgroundColor,
