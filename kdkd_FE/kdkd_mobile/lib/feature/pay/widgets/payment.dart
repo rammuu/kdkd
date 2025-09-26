@@ -65,20 +65,16 @@ class _PaymentState extends ConsumerState<Payment> {
       refreshing: (prev) => true,
     );
 
-    // 역할에 따른 배경색 설정
-    Color backgroundColor = isParent ? AppColors.primary : const Color.fromARGB(255, 255, 243, 135);
-    Color textColor = isParent ? AppColors.white : AppColors.primary;
-
     return Center(
       child: SizedBox(
         width: 280,
         height: 280,
         child: PrettyQrView(
           qrImage: qrImage,
-          decoration: PrettyQrDecoration(
+          decoration: const PrettyQrDecoration(
             // 둥글둥글한 심볼 스타일
             shape: PrettyQrSmoothSymbol(
-              color: textColor,
+              color: AppColors.white,
               roundFactor: 1, // 최대 둥글게
             ),
             // 로고 이미지 삽입

@@ -5,21 +5,16 @@ import 'package:go_router/go_router.dart';
 import 'package:kdkd_mobile/common/button/custom_button_add.dart';
 import 'package:kdkd_mobile/common/modal/custom_bottom_modal.dart';
 import 'package:kdkd_mobile/common/state/ui_state.dart';
-import 'package:kdkd_mobile/common/text_field/custom_text_field.dart';
-import 'package:kdkd_mobile/common/text_field/custom_text_field_with_label.dart';
 import 'package:kdkd_mobile/core/theme/colors.dart';
 import 'package:kdkd_mobile/core/theme/fonts.dart';
 import 'package:kdkd_mobile/core/theme/padding.dart';
-import 'package:kdkd_mobile/feature/auth/providers/profile_provider.dart';
 import 'package:kdkd_mobile/feature/child_collection/models/collection_model.dart';
 import 'package:kdkd_mobile/feature/child_collection/models/create_collection_request.dart';
 import 'package:kdkd_mobile/feature/child_collection/providers/collection_provider.dart';
-import 'package:kdkd_mobile/feature/child_main/providers/auto_transfer_provider.dart';
-import 'package:kdkd_mobile/feature/child_mission/widgets/mission_detail_modal.dart';
+import 'package:kdkd_mobile/feature/child_collection/widgets/collection_add_form_1.dart';
+import 'package:kdkd_mobile/feature/child_collection/widgets/collection_add_form_2.dart';
 import 'package:kdkd_mobile/feature/child_mission/widgets/mission_filter_section.dart';
-import 'package:kdkd_mobile/feature/common/providers/user_account_provider.dart';
 import 'package:kdkd_mobile/feature/parent_collection/widgets/collection_box.dart';
-import 'package:kdkd_mobile/feature/parent_mission/widgets/mission_add_form.dart';
 import 'package:kdkd_mobile/routes/app_routes.dart';
 
 class ChildCollectionPage extends ConsumerStatefulWidget {
@@ -48,16 +43,16 @@ class _ChildCollectionPageState extends ConsumerState<ChildCollectionPage> {
   }
 
   void _loadCollections() {
-    CollectionStatus? status;
+    CollectionStatus status;
     switch (_selectedFilterIndex) {
       case 0:
-        status = null; // 전체
-        break;
-      case 1:
         status = CollectionStatus.inProgress; // 진행중
         break;
-      case 2:
+      case 1:
         status = CollectionStatus.success; // 완료
+        break;
+      default:
+        status = CollectionStatus.inProgress; // 기본값
         break;
     }
     ref.read(collectionProvider.notifier).fetchCollections(status: status);
@@ -89,7 +84,7 @@ class _ChildCollectionPageState extends ConsumerState<ChildCollectionPage> {
         Navigator.pop(context);
         _showAddAccountStep2Modal();
       },
-      child: AccountAddForm1(
+      child: CollectionAddForm1(
         initialBoxName: tempBoxName,
         initialTargetAmount: tempTargetAmount,
         onNameChanged: (value) {
@@ -163,7 +158,7 @@ class _ChildCollectionPageState extends ConsumerState<ChildCollectionPage> {
           }
         }
       },
-      child: AccountAddForm2(
+      child: CollectionAddForm2(
         initialSavingAmount: tempSavingAmount,
         onPriceChanged: (value) {
           tempSavingAmount = value;
@@ -211,6 +206,7 @@ class _ChildCollectionPageState extends ConsumerState<ChildCollectionPage> {
                     setState(() {
                       _selectedFilterIndex = index;
                     });
+                    _loadCollections(); // 필터 변경 시 데이터 다시 로드
                   },
                 ),
               ),
@@ -317,237 +313,6 @@ class _ChildCollectionPageState extends ConsumerState<ChildCollectionPage> {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class AccountAddForm1 extends StatefulWidget {
-  final String initialBoxName;
-  final String initialTargetAmount;
-  final ValueChanged<String> onNameChanged;
-  final ValueChanged<String> onPriceChanged;
-  final Function(String?) onBankSelected;
-  final Function(String?)? onImageSelected;
-
-  const AccountAddForm1({
-    super.key,
-    this.initialBoxName = '',
-    this.initialTargetAmount = '',
-    required this.onNameChanged,
-    required this.onPriceChanged,
-    required this.onBankSelected,
-    this.onImageSelected,
-  });
-
-  @override
-  State<AccountAddForm1> createState() => _AccountAddForm1State();
-}
-
-class _AccountAddForm1State extends State<AccountAddForm1> {
-  // final List<String> _banks = ['KB국민은행', '신한은행', '우리은행', '하나은행']; // 사용하지 않으므로 주석 처리
-  // String? _selectedBank; // 사용하지 않으므로 주석 처리
-  late TextEditingController _boxNameController;
-  late TextEditingController _targetAmountController;
-
-  @override
-  void initState() {
-    super.initState();
-    _boxNameController = TextEditingController(text: widget.initialBoxName);
-    _targetAmountController = TextEditingController(text: widget.initialTargetAmount);
-
-    // 초기값 콜백 호출
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (widget.initialBoxName.isNotEmpty) {
-        widget.onNameChanged(widget.initialBoxName);
-      }
-      if (widget.initialTargetAmount.isNotEmpty) {
-        widget.onPriceChanged(widget.initialTargetAmount);
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _boxNameController.dispose();
-    _targetAmountController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(20.0),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          CustomTextFieldWithLabel(
-            title: "통장이름",
-            controller: _boxNameController,
-            onChanged: widget.onNameChanged,
-          ),
-          DottedLineSeparator(),
-          CustomTextFieldWithLabel(
-            title: "목표금액",
-            controller: _targetAmountController,
-            onChanged: widget.onPriceChanged,
-            keyboardType: TextInputType.number,
-            autoFormat: true,
-          ),
-          DottedLineSeparator(),
-          SelectPictureWidget(
-            onImageSelected: widget.onImageSelected,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class AccountAddForm2 extends ConsumerStatefulWidget {
-  const AccountAddForm2({
-    super.key,
-    this.initialSavingAmount = '',
-    required this.onPriceChanged,
-  });
-
-  final String initialSavingAmount;
-  final ValueChanged<String> onPriceChanged;
-
-  @override
-  ConsumerState<AccountAddForm2> createState() => _AccountAddForm2State();
-}
-
-class _AccountAddForm2State extends ConsumerState<AccountAddForm2> {
-  late TextEditingController _savingAmountController;
-
-  @override
-  void initState() {
-    super.initState();
-    _savingAmountController = TextEditingController(text: widget.initialSavingAmount);
-
-    // 초기값 콜백 호출
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (widget.initialSavingAmount.isNotEmpty) {
-        widget.onPriceChanged(widget.initialSavingAmount);
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _savingAmountController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    // 이름 용
-    final profile = ref.watch(profileProvider);
-
-    // 계좌 잔액용
-    final accountBalance = ref.watch(userAccountProvider);
-
-    // 매달 용돈 조회용
-    final autoTransfer = ref.watch(autoTransferProvider);
-
-    // 사용자 이름 가져오기
-    final userName = profile.when(
-      idle: () => '사용자',
-      loading: () => '사용자',
-      success: (data, isFallback, fromCache) => data.name ?? '사용자',
-      failure: (error, message) => '사용자',
-    );
-
-    // 자동이체 금액 가져오기
-    final autoTransferAmount = autoTransfer.when(
-      data: (amount) => amount ?? 0,
-      loading: () => 0,
-      error: (_, __) => 0,
-    );
-
-    // 계좌 잔액 가져오기
-    final balance = accountBalance.when(
-      idle: () => 0,
-      loading: () => 0,
-      success: (data, isFallback, fromCache) => data.balance ?? 0,
-      failure: (error, message) => 0,
-    );
-
-    return Padding(
-      padding: EdgeInsetsGeometry.symmetric(vertical: 24),
-      child: Column(
-        children: [
-          Text(
-            '$userName 님이 현재 정기 적금에 이체되고 있는',
-            style: AppFonts.titleMedium.copyWith(fontSize: 16),
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                '금액은 매달',
-                style: AppFonts.titleMedium.copyWith(fontSize: 16),
-              ),
-              Text(
-                " ${autoTransferAmount.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}원 ",
-                style: AppFonts.headlineMedium.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.primary,
-                ),
-              ),
-              Text(
-                "이에요",
-                style: AppFonts.titleMedium.copyWith(fontSize: 16),
-              ),
-            ],
-          ),
-          Divider(
-            height: 60,
-            thickness: 1.5,
-            color: AppColors.primary,
-          ),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: AppConst.padding),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  '현재 잔액',
-                  style: AppFonts.titleMedium.copyWith(fontSize: 16),
-                ),
-                Text(
-                  '${balance.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}원',
-                  style: AppFonts.titleMedium.copyWith(fontSize: 16),
-                ),
-              ],
-            ),
-          ),
-          SizedBox(
-            height: 8,
-          ),
-          Text(
-            '생성할 모으기 상자에 매달 저금할 금액을 입력해주세요',
-            style: AppFonts.titleMedium.copyWith(fontSize: 14),
-          ),
-          SizedBox(
-            height: 8,
-          ),
-          CustomTextField(
-            controller: _savingAmountController,
-            onChanged: widget.onPriceChanged,
-            keyboardType: TextInputType.number,
-          ),
-          SizedBox(
-            height: 56,
-          ),
-          Text(
-            '저금할 금액을 다음에 설정하고 싶으면 생성을 눌러주세요',
-            style: AppFonts.titleMedium.copyWith(fontSize: 14),
-          ),
-        ],
       ),
     );
   }
