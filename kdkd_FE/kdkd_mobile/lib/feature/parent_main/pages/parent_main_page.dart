@@ -9,23 +9,40 @@ import 'package:kdkd_mobile/feature/parent_main/widgets/child_card_section_widge
 import 'package:kdkd_mobile/feature/parent_main/widgets/monthly_and_expense_card_widget.dart';
 import 'package:kdkd_mobile/feature/parent_main/widgets/parent_account_card_widget.dart';
 
-class ParentMainPage extends ConsumerWidget {
+class ParentMainPage extends ConsumerStatefulWidget {
   const ParentMainPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ParentMainPage> createState() => _ParentMainPageState();
+}
+
+class _ParentMainPageState extends ConsumerState<ParentMainPage> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadInitialData();
+    });
+  }
+
+  Future<void> _loadInitialData() async {
+    await Future.wait([
+      // 총 자동이체 금액 로딩
+      ref.read(totalAutoDebitProvider.notifier).refresh(),
+      // 최신 결제 정보 로딩
+      ref.read(parentLatestPaymentProvider.notifier).getLatestPayment(),
+      ref.read(childAccountsProvider.notifier).fetchChildAccounts(),
+    ]);
+  }
+
+  Future<void> refreshData() async {
+    await _loadInitialData();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final totalAutoDebit = ref.watch(totalAutoDebitProvider);
     final latestPayment = ref.watch(parentLatestPaymentProvider);
-
-    Future<void> refreshData() async {
-      await Future.wait([
-        // 총 자동이체 금액 새로고침
-        ref.read(totalAutoDebitProvider.notifier).refresh(),
-        // 최신 결제 정보 새로고침
-        ref.read(parentLatestPaymentProvider.notifier).getLatestPayment(),
-        ref.read(childAccountsProvider.notifier).fetchChildAccounts(),
-      ]);
-    }
 
     return SafeArea(
       child: RefreshIndicator(

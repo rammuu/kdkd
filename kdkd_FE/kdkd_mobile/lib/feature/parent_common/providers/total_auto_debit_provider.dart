@@ -4,9 +4,7 @@ import 'package:kdkd_mobile/feature/parent_common/repositories/auto_debit_api.da
 class TotalAutoDebitNotifier extends StateNotifier<int?> {
   final AutoDebitApi _autoDebitApi;
 
-  TotalAutoDebitNotifier(this._autoDebitApi) : super(null) {
-    loadTotalAutoDebit();
-  }
+  TotalAutoDebitNotifier(this._autoDebitApi) : super(null);
 
   Future<void> loadTotalAutoDebit() async {
     try {

@@ -30,18 +30,19 @@ class SpendingPattern {
 
   /// 자녀 소비 내역 AI 피드백 조회
   Future<String?> getAiFeedback({required String childUuid}) async {
-    // 현재 날짜(년-월)
     final now = DateTime.now();
-    final yearMonth = "${now.year}-${now.month.toString().padLeft(2, '0')}";
+    final prevMonth = DateTime(now.year, now.month - 1);
+    final yearMonth = "${prevMonth.year}-${prevMonth.month.toString().padLeft(2, '0')}";
 
     try {
       final response = await dio.get(
-        '/parents/$childUuid/feedback',
+        '/api/ai/$childUuid/feedback',
         queryParameters: {
           "yearMonth": yearMonth,
         },
       );
 
+      print('123 : ${response.data}');
       return response.data;
     } catch (e) {
       print('자녀 소비 내역 AI 피드백 조회 에러: $e');
