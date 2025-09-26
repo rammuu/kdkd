@@ -93,31 +93,38 @@
 ---
 
 ### 👤 강태욱
+<img src="exec/readMePng/taewook.jpg" alt="강태욱" width="200"/>
 
-![강태욱]()
 
 - **이메일**
-    - 이메일
+    - sunshinemoongit@gmail.com
 - **담당**
     - FRONTEND
-        - 프론트
-    - BACKEND
-        - 백엔드
+        - APP : 소셜 로그인 + 회원가입
+        - APP : 부모 부분 제작
+        - APP : BLE 태깅
+        - APP : FCM 연결
+    - DESIGN 
+        - 피그마 디자인
 
 
 ---
 
 ### 👤 이지언
+<img src="exec/readMePng/jiun.jpg" alt="이지언" width="200"/>
 
-![이지언]()
 
 - **이메일**
-    - 이메일
+    - leejiun0102@naver.com
 - **담당**
     - FRONTEND
-        - 프론트
-    - BACKEND
-        - 백엔드
+        - WEB : Guide 페이지 제작
+        - APP : 자녀 부분 제작
+        - APP : QR 결제 
+    - DESIGN
+        - 피그마 디자인 
+        - 발표 PPT 제작
+        - 영상 포트폴리오 제작
 
 ---
 
