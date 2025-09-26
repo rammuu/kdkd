@@ -51,15 +51,17 @@
 
 ### 👤 전원균
 
-![전원균]()
+![전원균](exec/readMePng/JeonWongyun.jpg)
 
 - **이메일**
-    - 이메일
+    - spotydol7@gmail.com
 - **담당**
-    - FRONTEND
-        - 프론트
+    - INFRA
+        - 서버 환경 설정
+        - CI/CD 파이프라인 구축
     - BACKEND
-        - 백엔드
+        - FCM 알림 전송 기능 작성
+        - 자녀 API 설계 및 구현
 
 ---
 
