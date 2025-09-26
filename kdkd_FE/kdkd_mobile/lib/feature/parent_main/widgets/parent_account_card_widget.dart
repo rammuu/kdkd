@@ -21,7 +21,7 @@ class ParentAccountCardWidget extends ConsumerWidget {
         onTap: () {
           // 카드 정보가 있을 때 ->
           if (userAccount.dataOrNull != null) {
-            // context.push(AppRoutes.parentMainHistory);
+            context.push(AppRoutes.history);
           } else {
             // 카드 정보가 없을 때 ->
             context.push(AppRoutes.registerAccount);
