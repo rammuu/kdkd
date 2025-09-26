@@ -137,10 +137,10 @@
 ## 📁 문서
 
 ### 🛠 시스템 아키텍처
-![image](exec\readMePng\structure.png)
+<img src="exec/readMePng/structure.png" alt="시스템 아키텍처" width="600"/>
 
 ### 🧩 ERD
-![ERD](exec\readMePng\ERD.png)
+<img src="exec/readMePng/ERD.png" alt="ERD" width="600"/>
 
 ---
 
