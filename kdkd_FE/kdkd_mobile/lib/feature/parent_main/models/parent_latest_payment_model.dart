@@ -53,7 +53,7 @@ class ParentLatestPaymentModel {
       accountItemSeq: map['accountItemSeq'] as int,
       merchantName: map['merchantName'] as String,
       paymentBalance: map['paymentBalance'] as int,
-      transactedAt: DateTime.fromMillisecondsSinceEpoch(map['transactedAt'] as int),
+      transactedAt: DateTime.parse(map['transactedAt'] as String),
     );
   }
 
