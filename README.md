@@ -187,4 +187,32 @@
 
 ## 🏠 **부모 화면**
 
+| <img src="exec\readMePng\KakaoTalk_20250926_121225412_12.jpg" alt="메인" width="300"/> |
+| --- |
+| **메인** <br> 자녀 계좌, 내 계좌 잔고 등의 정보를 한 눈에 볼 수 있습니다. |
+
+| <img src="exec\readMePng\KakaoTalk_20250926_121225412_13.jpg" alt="프로필" width="300"/> |
+| --- |
+| **프로필** <br> 이름, 이메일, 나이, 생일 정보를 찾아볼 수 있습니다. |
+
+| <img src="exec\readMePng\KakaoTalk_20250926_121225412_11.jpg" alt="알림" width="300"/> |
+| --- |
+| **알림** <br> 자녀의 알림을 실시간으로 받아 볼 수 있습니다. |
+
+| <img src="exec\readMePng\KakaoTalk_20250926_121225412.jpg" alt="진행중 미션" width="300"/> | <img src="exec\readMePng\KakaoTalk_20250926_121225412_02.jpg" alt="완료된 미션" width="300"/> |
+| --- | --- |
+| **진행 중 미션** <br> 진행중인 미션을 확인할 수 있습니다. | **완료된 미션** <br> 자녀의 완료된 미션을 확인할 수 있습니다. |
+
+| <img src="exec\readMePng\KakaoTalk_20250926_121225412_01.jpg" alt="자동이체 등록" width="300"/> | <img src="exec\readMePng\KakaoTalk_20250926_121225412_06.jpg" alt="자동이체 목록" width="300"/> |
+| --- | --- |
+| **자동이체 등록** <br> 원하는 날짜와 시간, 금액을 선택할 수 있습니다. | **자동이체 목록** <br> 자녀에게 이체되는 자동이체를 확인할 수 있습니다. |
+
+| <img src="exec\readMePng\KakaoTalk_20250926_121225412_10.jpg" alt="소비 목록" width="300"/> | <img src="\S13P21E106\exec\readMePng\KakaoTalk_20250926_121225412_08.jpg" alt="소비 세부 내용" width="300"/> |
+| --- | --- |
+| **자녀 소비 목록** <br> 자녀의 소비 내역을 확인할 수 있습니다. | **자녀 소비 세부 내용** <br> 시간, 가게위치, 금액등을 확인할 수 있습니다. |
+
+| <img src="exec\readMePng\KakaoTalk_20250926_121225412_09.jpg" alt="자녀 지값" width="300"/> | <img src="exec\readMePng\KakaoTalk_20250926_121225412_07.jpg" alt="소비 패턴 분석" width="300"/> |
+| --- | --- |
+| **자녀 지갑** <br> 자녀의 소비 내역과 빌리기 금액을 확인할 수 있습니다. | **소비 패턴 분석** <br> 자녀의 소비 패턴을 한눈에 확인할 수 있습니다. |
+
 
