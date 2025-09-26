@@ -32,7 +32,7 @@ public class GmsController {
     private final ParentService parentService;
 
     @Operation(
-        summary = "질문하여 답변 받기 (기본 모델: gpt-5)",
+        summary = "질문하고 답변 받기 (기본 모델: gpt-5)",
         security = @SecurityRequirement(name = "bearerAuth")
     )
     @PostMapping(value = "/ask", produces = MediaType.TEXT_PLAIN_VALUE) // ← 오직 text/plain
