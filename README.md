@@ -51,7 +51,7 @@
 
 ### 👤 전원균
 
-![전원균](exec/readMePng/JeonWongyun.jpg)
+<img src="exec/readMePng/JeonWongyun.jpg" alt="전원균" width="250"/>
 
 - **이메일**
     - spotydol7@gmail.com
