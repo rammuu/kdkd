@@ -95,6 +95,12 @@ class SettingPage extends ConsumerWidget {
             _SettingCategory(
               category: '계정',
               items: [
+                SettingItem(
+                  title: '프로필 수정',
+                  onTap: () {
+                    context.push(AppRoutes.settingProfile);
+                  },
+                ),
                 SettingLogout(context: context, ref: ref),
                 SettingSignout(context: context, ref: ref),
               ],

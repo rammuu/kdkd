@@ -4,9 +4,9 @@ import 'package:kdkd_mobile/feature/auth/pages/login_page.dart';
 import 'package:kdkd_mobile/feature/auth/pages/sign_up_step_1_page.dart';
 import 'package:kdkd_mobile/feature/auth/pages/sign_up_step_2_page.dart';
 import 'package:kdkd_mobile/feature/auth/pages/sign_up_step_3_page.dart';
+import 'package:kdkd_mobile/feature/child_collection/models/collection_model.dart';
 import 'package:kdkd_mobile/feature/child_collection/pages/child_collection_detail_page.dart';
 import 'package:kdkd_mobile/feature/child_collection/pages/child_collection_edit_page.dart';
-import 'package:kdkd_mobile/feature/child_collection/models/collection_model.dart';
 import 'package:kdkd_mobile/feature/child_loan/pages/child_loan_page.dart';
 import 'package:kdkd_mobile/feature/child_main/pages/child_main_history_page.dart';
 import 'package:kdkd_mobile/feature/child_main/pages/child_register_parent.dart';
@@ -16,6 +16,7 @@ import 'package:kdkd_mobile/feature/common/pages/notification_page.dart';
 import 'package:kdkd_mobile/feature/common/pages/register_account_page.dart';
 import 'package:kdkd_mobile/feature/common/pages/setting_auto_debit_page.dart';
 import 'package:kdkd_mobile/feature/common/pages/setting_page.dart';
+import 'package:kdkd_mobile/feature/common/pages/setting_profile_page.dart';
 import 'package:kdkd_mobile/feature/common/pages/splash_page.dart';
 import 'package:kdkd_mobile/feature/parent_collection/pages/parent_collection_analysis_page.dart';
 import 'package:kdkd_mobile/feature/parent_collection/pages/parent_collection_detail_page.dart';
@@ -64,6 +65,7 @@ class AppRoutes {
 
   static const setting = '/setting';
   static const settingAutoDebit = '/setting/auto_debit';
+  static const settingProfile = '/setting/profile';
 
   static const pay = '/pay';
 
@@ -273,6 +275,13 @@ final GoRouter appRouter = GoRouter(
       path: AppRoutes.settingAutoDebit,
       pageBuilder: (context, state) => _slidePage(
         child: const SettingAutoDebitPage(),
+        key: state.pageKey,
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.settingProfile,
+      pageBuilder: (context, state) => _slidePage(
+        child: const SettingProfilePage(),
         key: state.pageKey,
       ),
     ),
