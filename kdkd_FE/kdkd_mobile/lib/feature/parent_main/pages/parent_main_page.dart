@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kdkd_mobile/common/state/ui_state.dart';
 import 'package:kdkd_mobile/core/theme/padding.dart';
+import 'package:kdkd_mobile/feature/parent_common/providers/child_accounts_provider.dart';
 import 'package:kdkd_mobile/feature/parent_common/providers/total_auto_debit_provider.dart';
 import 'package:kdkd_mobile/feature/parent_main/providers/latest_payment_provider.dart';
 import 'package:kdkd_mobile/feature/parent_main/widgets/child_card_section_widget.dart';
@@ -22,6 +23,7 @@ class ParentMainPage extends ConsumerWidget {
         ref.read(totalAutoDebitProvider.notifier).refresh(),
         // 최신 결제 정보 새로고침
         ref.read(parentLatestPaymentProvider.notifier).getLatestPayment(),
+        ref.read(childAccountsProvider.notifier).fetchChildAccounts(),
       ]);
     }
 
