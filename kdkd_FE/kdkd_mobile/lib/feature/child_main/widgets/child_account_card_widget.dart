@@ -23,7 +23,7 @@ class ChildAccountCardWidget extends ConsumerWidget {
         onTap: () {
           // 카드 정보가 있을 때 ->
           if (hasAccountNumber) {
-            // context.push(AppRoutes.childMainHistory);
+            context.push(AppRoutes.history);
           } else {
             // 카드 정보가 없을 때 ->
             context.push(AppRoutes.registerAccount);

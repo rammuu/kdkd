@@ -12,6 +12,7 @@ import 'package:kdkd_mobile/feature/child_main/pages/child_main_history_page.dar
 import 'package:kdkd_mobile/feature/child_main/pages/child_register_parent.dart';
 import 'package:kdkd_mobile/feature/child_main/pages/child_root_page.dart';
 import 'package:kdkd_mobile/feature/child_main/widgets/character_display.dart';
+import 'package:kdkd_mobile/feature/common/pages/history_page.dart';
 import 'package:kdkd_mobile/feature/common/pages/notification_page.dart';
 import 'package:kdkd_mobile/feature/common/pages/register_account_page.dart';
 import 'package:kdkd_mobile/feature/common/pages/setting_auto_debit_page.dart';
@@ -40,6 +41,8 @@ class AppRoutes {
 
   static const parentRoot = '/parent';
   static const childRoot = '/child';
+
+  static const history = '/history';
 
   static const parentMainCreateCode = '/parent/create-code';
   static const parentMainHistory = '/parent/history';
@@ -136,6 +139,10 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: AppRoutes.notification,
       pageBuilder: (context, state) => _slidePage(child: const NotificationPage(), key: state.pageKey),
+    ),
+    GoRoute(
+      path: AppRoutes.history,
+      pageBuilder: (context, state) => _slidePage(child: const HistoryPage(), key: state.pageKey),
     ),
     GoRoute(
       path: AppRoutes.parentRoot,
