@@ -23,7 +23,8 @@ class ParentLatestPaymentNotifier extends StateNotifier<UiState<ParentLatestPaym
   }
 }
 
-final parentLatestPaymentProvider = StateNotifierProvider<ParentLatestPaymentNotifier, UiState<ParentLatestPaymentModel>>((ref) {
+final parentLatestPaymentProvider =
+    StateNotifierProvider<ParentLatestPaymentNotifier, UiState<ParentLatestPaymentModel>>((ref) {
   final api = ref.watch(parentlatestPaymentApiProvider);
   return ParentLatestPaymentNotifier(api);
 });
