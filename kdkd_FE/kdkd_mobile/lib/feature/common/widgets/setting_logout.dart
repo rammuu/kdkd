@@ -8,6 +8,10 @@ import 'package:kdkd_mobile/feature/auth/providers/auth_provider.dart';
 import 'package:kdkd_mobile/feature/common/pages/setting_page.dart';
 import 'package:kdkd_mobile/routes/app_routes.dart';
 
+// 주요 Provider imports
+import 'package:kdkd_mobile/feature/common/providers/history_provider.dart';
+import 'package:kdkd_mobile/feature/common/providers/notification_provider.dart';
+
 SettingItem SettingLogout({required BuildContext context, required WidgetRef ref}) {
   return SettingItem(
     title: '로그아웃',
@@ -82,6 +86,10 @@ SettingItem SettingLogout({required BuildContext context, required WidgetRef ref
           );
 
           try {
+            // 로그아웃 전에 모든 사용자 관련 provider 상태 초기화
+            ref.invalidate(historyProvider);
+            ref.invalidate(notificationListProvider);
+
             // 실제 로그아웃 로직
             await ref.read(authStateProvider.notifier).signOut();
 
