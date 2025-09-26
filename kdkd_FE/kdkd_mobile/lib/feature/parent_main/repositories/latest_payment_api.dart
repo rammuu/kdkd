@@ -12,9 +12,7 @@ class ParentLatestPaymentApi {
     try {
       final response = await dio.get('/parents/latest-payment');
 
-      print(" $response");
-
-      return ParentLatestPaymentModel.fromJson(response.data);
+      return ParentLatestPaymentModel.fromMap(response.data);
     } catch (e) {
       return null;
     }
