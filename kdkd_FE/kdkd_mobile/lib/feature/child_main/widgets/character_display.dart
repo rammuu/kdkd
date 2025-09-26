@@ -216,17 +216,8 @@ class _CharacterDisplayState extends ConsumerState<CharacterDisplay> {
       _ => 0,
     };
 
-    // 레벨별 경험치 계산
-    final level = switch (characterState) {
-      Success(data: final character) => character.level,
-      Refreshing(previous: final character) => character.level,
-      _ => 1,
-    };
-
-    // 현재 레벨에서의 경험치 (총 경험치에서 이전 레벨들의 경험치를 뺀 값)
-    final prevLevelExp = (level - 1) * 1000; // 이전 레벨까지의 총 경험치
-    final currentExp = experience - prevLevelExp; // 현재 레벨에서의 경험치
-    final maxExpForLevel = 1000; // 각 레벨당 필요 경험치
+    final currentExp = experience;
+    final maxExpForLevel = 10000; // 각 레벨당 필요 경험치
     final progress = (currentExp / maxExpForLevel).clamp(0.0, 1.0); // 진행률
 
     return Column(
