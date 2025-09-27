@@ -2,19 +2,23 @@ package com.e106.kdkd.missions.service;
 
 import com.e106.kdkd.account.repository.AccountRepository;
 import com.e106.kdkd.alert.repository.AlertRepository;
+import com.e106.kdkd.alert.service.AlertService;
 import com.e106.kdkd.character.service.CharacterService;
+import com.e106.kdkd.fcm.service.FcmService;
 import com.e106.kdkd.global.common.entity.Account;
 import com.e106.kdkd.global.common.entity.Mission;
 import com.e106.kdkd.global.common.entity.ParentRelation;
 import com.e106.kdkd.global.common.entity.User;
 import com.e106.kdkd.global.common.enums.MissionStatus;
 import com.e106.kdkd.global.exception.ResourceNotFoundException;
+import com.e106.kdkd.global.exception.UserNotFoundException;
 import com.e106.kdkd.missions.dto.request.RequestMissionInfo;
 import com.e106.kdkd.missions.dto.response.MissionInfo;
 import com.e106.kdkd.missions.repository.MissionRepository;
 import com.e106.kdkd.parents.repository.ParentRelationRepository;
 import com.e106.kdkd.ssafy.service.backend.ApiAccountService;
 import com.e106.kdkd.users.repository.UserRepository;
+import com.google.firebase.messaging.FirebaseMessagingException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -36,6 +40,8 @@ public class MissionServiceImpl implements MissionService {
     private final AlertRepository alertRepository;
     private final ApiAccountService apiAccountService;
     private final AccountRepository accountRepository;
+    private final FcmService fcmService;
+    private final AlertService alertService;
 
 
     @Transactional
@@ -61,6 +67,25 @@ public class MissionServiceImpl implements MissionService {
             .build();
         log.debug("생성한 객체 db 저장");
         missionRepository.save(mission);
+
+        User child = userRepository.findById(requestMissionInfo.getChildUuid()).orElseThrow(
+            () -> new UserNotFoundException("존재하지 않는 child userUuid입니다."));
+        User parent = userRepository.findById(parentUuid).orElseThrow(
+            () -> new UserNotFoundException("존재하지 않는 parent userUuid입니다."));
+
+        log.debug("알림 전송");
+        String message = String.format("부모 %s(이)가 미션을 생성하였습니다.", parent.getName());
+        try {
+            fcmService.sendToUser(child.getUserUuid(), "미션 생성",
+                message);
+
+        } catch (FirebaseMessagingException e) {
+            log.warn("[FCM] 부모 미션 생성 알림 전송 실패: childUuid={}, err={}", child.getUserUuid(),
+                e.getMessage());
+        }
+
+        // 알림 DB에 저장
+        alertService.createAlert(parentUuid, child.getUserUuid(), message);
     }
 
     @Transactional
@@ -129,6 +154,20 @@ public class MissionServiceImpl implements MissionService {
         }
 
         characterService.giveExperience(child.getUserUuid(), expAmount);
+
+        log.debug("알림 전송");
+        String message = String.format("부모 %s(이)가 미션을 성공 처리하였습니다.", parent.getName());
+        try {
+            fcmService.sendToUser(child.getUserUuid(), "미션 성공 처리",
+                message);
+
+        } catch (FirebaseMessagingException e) {
+            log.warn("[FCM] 부모 미션 성공 처리 알림 전송 실패: childUuid={}, err={}", child.getUserUuid(),
+                e.getMessage());
+        }
+
+        // 알림 DB에 저장
+        alertService.createAlert(parent.getUserUuid(), child.getUserUuid(), message);
     }
 
     @Transactional
