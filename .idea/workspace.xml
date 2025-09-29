@@ -5,9 +5,7 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="61755bb6-2d07-4704-aa0b-809b59df795c" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/kdkd_FE/kdkd_mobile/lib/feature/child_main/models/transaction_history.dart" beforeDir="false" afterPath="$PROJECT_DIR$/kdkd_FE/kdkd_mobile/lib/feature/child_main/models/transaction_history.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/kdkd_FE/kdkd_mobile/lib/feature/parent_collection/pages/parent_collection_detail_page.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

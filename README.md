@@ -82,7 +82,7 @@
 
 ### 👤 신유빈
 
-![신유빈]()
+<img src="exec/readMePng/yubin.jpg" alt="신유빈" width="200"/>
 
 - **이메일**
     - syb0317timo12@gmail.com
