@@ -85,12 +85,13 @@
 ![신유빈]()
 
 - **이메일**
-    - 이메일
+    - syb0317timo12@gmail.com
 - **담당**
-    - FRONTEND
-        - 프론트
     - BACKEND
-        - 백엔드
+        - spring scheduler를 이용한 자동이체 및 자동 적금 로직 구현
+        - Google OAuth 2.0 소셜 로그인 구현
+        - JWT기반 인증/인가 체계 구현
+        - 유저 정보 관리
 
 ---
 

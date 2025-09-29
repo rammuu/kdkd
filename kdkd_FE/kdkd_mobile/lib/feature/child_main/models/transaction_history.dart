@@ -25,7 +25,7 @@ class TransactionHistory {
       'REC': {
         'totalCount': totalCount,
         'list': list.map((transaction) => transaction.toJson()).toList(),
-      }
+      },
     };
   }
 }
