@@ -67,7 +67,7 @@
 
 ### 👤 윤지욱
 
-<img src="exec/readMePng/JeonWongyun.jpg" alt="윤지욱" width="250"/>
+<img src="exec/readMePng/jiwook.jpg" alt="윤지욱" width="250"/>
 
 - **이메일**
     - wl202wl@naver.com
