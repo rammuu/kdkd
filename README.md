@@ -67,15 +67,15 @@
 
 ### 👤 윤지욱
 
-![윤지욱]()
+<img src="exec/readMePng/JeonWongyun.jpg" alt="윤지욱" width="250"/>
 
 - **이메일**
-    - 이메일
+    - wl202wl@naver.com
 - **담당**
-    - FRONTEND
-        - 프론트
     - BACKEND
-        - 백엔드
+        - Spring Boot 빌리기/미션/부모/부모&자녀 연결/qr결제/모으기 상자 도메인 API 개발
+        - Spring Converter로 개인정보 데이터 자동 암·복호화 모듈 설계·적용
+        - AWS S3 파일 관련 기능 모듈 설계·적용
 
 
 ---
